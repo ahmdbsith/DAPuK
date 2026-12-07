@@ -184,6 +184,10 @@ export function SettingsPage() {
             <p className="font-medium text-foreground">Statistik yang dipantau</p>
             <p className="mt-1 text-xs">Jumlah disposisi, Tertindaklanjuti, Tidak tertindaklanjuti, TL Tepat Waktu, TL Melebihi Waktu (berlaku keseluruhan dan per PIC).</p>
           </div>
+          <div className="rounded-xl border border-border/60 p-3">
+            <p className="font-medium text-foreground">Pengembang</p>
+            <p className="mt-1 text-xs">Ahmad Basith, S.Tr.I.P</p>
+          </div>
         </CardContent>
       </Card>
 

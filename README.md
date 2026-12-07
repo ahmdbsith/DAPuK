@@ -23,6 +23,7 @@
 - [Caching & Hemat Biaya](#caching--hemat-biaya)
 - [Deploy ke Vercel](#deploy-ke-vercel)
 - [Keamanan](#keamanan)
+- [Pengembang](#pengembang)
 - [Lisensi](#lisensi)
 
 ---
@@ -343,6 +344,12 @@ npm run tool:security
 
 - Pastikan Firestore/Storage Rules sesuai role dan kebutuhan produksi.
 - Gunakan HTTPS (Vercel otomatis HTTPS).
+
+## Pengembang
+
+Dikembangkan oleh:
+
+- **Ahmad Basith, S.Tr.I.P**
 
 ## Lisensi
 
