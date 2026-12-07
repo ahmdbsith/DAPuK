@@ -18,7 +18,7 @@ export const APP_TAGLINE = "Pengendalian Kinerja & Monitoring Tindak Lanjut Disp
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   PIMPINAN: "Pimpinan",
-  ADMIN: "Admin (Sekretariat)",
+  ADMIN: "Administrator",
   PIC: "PIC / Pelaksana",
 };
 

@@ -15,6 +15,7 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { toast } from "@/hooks/useToast";
@@ -63,6 +64,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   const displayName = profile?.displayName ?? "Pengguna";
   const role = profile?.role ?? "PIC";
@@ -207,7 +209,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
             <DropdownMenuItem onClick={() => setProfileDialog(true)} className="cursor-pointer gap-2 rounded-md py-2 text-xs font-semibold">
               <UserIcon className="h-4 w-4" /> Profil Pengguna
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => void handleLogout()} className="cursor-pointer gap-2 rounded-md py-2 text-xs font-bold text-destructive focus:text-destructive">
+            <DropdownMenuItem onClick={() => setLogoutConfirmOpen(true)} className="cursor-pointer gap-2 rounded-md py-2 text-xs font-bold text-destructive focus:text-destructive">
               <LogOut className="h-4 w-4" /> Keluar
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -301,6 +303,17 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={logoutConfirmOpen}
+        onOpenChange={setLogoutConfirmOpen}
+        title="Keluar dari Aplikasi"
+        description="Anda akan keluar dari sesi DAPuK. Lanjutkan?"
+        confirmLabel="Keluar"
+        cancelLabel="Batal"
+        variant="destructive"
+        onConfirm={async () => { setLogoutConfirmOpen(false); await handleLogout(); }}
+      />
     </div>
   );
 }
