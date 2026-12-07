@@ -1,4 +1,4 @@
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, type User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, updatePassword, type User } from "firebase/auth";
 import { firebaseApp, isFirebaseConfigured } from "./config";
 
 export const auth = isFirebaseConfigured && firebaseApp ? getAuth(firebaseApp) : null;
@@ -35,6 +35,20 @@ export async function loginFirebase(username: string, password: string) {
 export async function logoutFirebase() {
   if (!auth) return;
   await signOut(auth);
+}
+
+export async function changeOwnPassword(newPassword: string) {
+  if (!auth?.currentUser) throw new Error("Sesi login tidak ditemukan.");
+  if (!newPassword || newPassword.length < 4) throw new Error("Password minimal 4 karakter.");
+  try {
+    await updatePassword(auth.currentUser, newPassword);
+  } catch (error: any) {
+    const code = String(error?.code || "");
+    if (code === "auth/requires-recent-login") {
+      throw new Error("Sesi login sudah lama. Silakan logout lalu login kembali, kemudian coba ubah password lagi.");
+    }
+    throw new Error(code ? `Gagal mengubah password (${code}).` : "Gagal mengubah password.");
+  }
 }
 
 export function getFirebaseSessionState(): "configured" | "not_configured" {
