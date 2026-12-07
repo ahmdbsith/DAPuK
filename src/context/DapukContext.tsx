@@ -45,7 +45,7 @@ export interface CreateDisposisiInput {
   perihal: string;
   isiDisposisi: string;
   sifat: Disposisi["sifat"];
-  // admin fields (optional at creation by camat)
+  // admin fields (optional at creation by pimpinan)
   picId?: string;
   arahanTeknis?: string;
   tenggatWaktu?: string;

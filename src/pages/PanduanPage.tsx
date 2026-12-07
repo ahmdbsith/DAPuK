@@ -21,7 +21,7 @@ export function PanduanPage() {
         <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="h-4 w-4 text-primary" /> Hak Akses Pengguna</CardTitle></CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-3">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <div className="flex items-center gap-2 text-amber-800"><ShieldCheck className="h-4 w-4" /><p className="text-sm font-bold">Pimpinan (Camat)</p></div>
+            <div className="flex items-center gap-2 text-amber-800"><ShieldCheck className="h-4 w-4" /><p className="text-sm font-bold">Pimpinan</p></div>
             <ul className="mt-2 space-y-1 text-xs leading-relaxed text-amber-900">
               <li>• Memberi disposisi tugas prioritas.</li>
               <li>• Memantau progress, kendala, dan pelaporan seluruh PIC.</li>
@@ -51,8 +51,8 @@ export function PanduanPage() {
         <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><BookOpen className="h-4 w-4 text-primary" /> Alur SOP DAPuK</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {[
-            { no: "1", title: "Pemberian Disposisi (Pimpinan ke Admin)", desc: "Camat login ke aplikasi DAPuK dan menginput disposisi tugas prioritas kepada PIC melalui sistem untuk diteruskan ke akun Admin.", icon: ShieldCheck, tone: "bg-sky-100 text-sky-700" },
-            { no: "2", title: "Penetapan Parameter Tindak Lanjut (Admin ke PIC)", desc: "Admin (Sekretaris Kecamatan dan Tim) memverifikasi disposisi Camat, kemudian menetapkan PIC pelaksana, rincian arahan, serta tenggat waktu (deadline).", icon: UserCog, tone: "bg-slate-100 text-slate-700" },
+            { no: "1", title: "Pemberian Disposisi (Pimpinan ke Admin)", desc: "Pimpinan login ke aplikasi DAPuK dan menginput disposisi tugas prioritas kepada PIC melalui sistem untuk diteruskan ke akun Admin.", icon: ShieldCheck, tone: "bg-sky-100 text-sky-700" },
+            { no: "2", title: "Penetapan Parameter Tindak Lanjut (Admin ke PIC)", desc: "Admin (Sekretaris Kecamatan dan Tim) memverifikasi disposisi Pimpinan, kemudian menetapkan PIC pelaksana, rincian arahan, serta tenggat waktu (deadline).", icon: UserCog, tone: "bg-slate-100 text-slate-700" },
             { no: "3", title: "Status Awal: Belum Dibaca (Merah)", desc: "Setelah parameter ditetapkan, status awal pada akun PIC tercatat sebagai Belum Dibaca.", icon: Clock3, tone: "bg-red-100 text-red-700" },
             { no: "4", title: "PIC Membuka Disposisi → Dibaca (Biru)", desc: "Ketika PIC membuka/mengeklik disposisi masuk di dalam aplikasi, status otomatis berubah dari Belum Dibaca (Merah) menjadi Dibaca (Biru).", icon: CheckCircle2, tone: "bg-blue-100 text-blue-700" },
             { no: "5", title: "PIC Mulai Mengerjakan → Proses Tindak Lanjut (Kuning)", desc: "Saat mulai mengerjakan tugas, PIC mengubah status dari Dibaca (Biru) menjadi Proses Tindak Lanjut (Kuning).", icon: Clock3, tone: "bg-amber-100 text-amber-700" },

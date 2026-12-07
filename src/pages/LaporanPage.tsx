@@ -310,7 +310,7 @@ export function LaporanPage() {
           <div className="text-center">
             <p>Sampung, {new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>
             <p className="mt-1">Mengetahui,</p>
-            <p className="font-semibold">Camat Sampung</p>
+            <p className="font-semibold">Pimpinan</p>
             <div className="h-20" />
             <p className="font-semibold underline">BAMBANG PRIYONO, S.Sos., M.M.</p>
             <p className="text-xs">NIP. 197306151998031005</p>

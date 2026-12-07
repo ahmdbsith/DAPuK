@@ -17,7 +17,7 @@ export const SOP_LEGAL_BASIS = [
 export const APP_TAGLINE = "Pengendalian Kinerja & Monitoring Tindak Lanjut Disposisi";
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  PIMPINAN: "Pimpinan (Camat)",
+  PIMPINAN: "Pimpinan",
   ADMIN: "Admin (Sekretariat)",
   PIC: "PIC / Pelaksana",
 };
