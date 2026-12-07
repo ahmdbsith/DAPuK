@@ -15,6 +15,7 @@ const SHELL_ASSETS = [
   "/theme-init.js",
   "/dapuk.webp",
   "/dapuk.svg",
+  "/dapuk-og.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];

@@ -104,7 +104,7 @@ export function LoginPage() {
           <div className="relative">
             <div className="flex items-center gap-3 md:gap-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-lg ring-1 ring-white/30 md:h-14 md:w-14 md:rounded-2xl md:p-2">
-                <img src="/dapuk.svg" alt="Logo DAPuK" className="h-full w-full object-contain" />
+                <img src="/dapuk.svg" alt="Logo DAPuK" className="h-full w-full object-contain dark:invert" />
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-sky-200/90 md:text-[11px] md:tracking-[0.2em]">{APP_ORG}</p>

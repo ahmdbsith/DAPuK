@@ -24,6 +24,20 @@
       ]
     },
     {
+      "source": "/dapuk-og.png",
+      "headers": [
+        { "key": "Content-Type", "value": "image/png" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/dapuk-og.svg",
+      "headers": [
+        { "key": "Content-Type", "value": "image/svg+xml" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
       "source": "/theme-init.js",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, must-revalidate" }

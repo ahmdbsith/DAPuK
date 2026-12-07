@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">DAPuK Kecamatan Sampung</title>
+  <desc id="desc">Dashboard Pantau Kinerja dan monitoring tindak lanjut disposisi Kecamatan Sampung</desc>
+  <rect width="1200" height="630" fill="#0f2a4a"/>
+  <circle cx="1030" cy="80" r="250" fill="#1e4d7b" opacity=".55"/>
+  <circle cx="110" cy="570" r="220" fill="#1769aa" opacity=".25"/>
+  <rect x="90" y="105" width="155" height="155" rx="32" fill="#fff"/>
+  <image href="/dapuk.webp" x="110" y="125" width="115" height="115" preserveAspectRatio="xMidYMid meet"/>
+  <text x="90" y="350" fill="#fff" font-family="Arial, sans-serif" font-size="72" font-weight="700">DAPuK</text>
+  <text x="90" y="410" fill="#fbbf24" font-family="Arial, sans-serif" font-size="32" font-weight="700">Kecamatan Sampung</text>
+  <text x="90" y="480" fill="#dbeafe" font-family="Arial, sans-serif" font-size="25">Dashboard Pantau Kinerja</text>
+  <text x="90" y="520" fill="#dbeafe" font-family="Arial, sans-serif" font-size="25">Monitoring tindak lanjut disposisi</text>
+</svg>

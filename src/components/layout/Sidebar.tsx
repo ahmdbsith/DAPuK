@@ -118,8 +118,8 @@ export function Sidebar({ role, collapsed, onToggle, onNavigate }: SidebarProps)
     >
       {/* Header / Brand */}
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-lg shadow-black/20 ring-1 ring-white/10">
-          <img src="/dapuk.svg" alt="Logo DAPuK" className="h-full w-full object-contain" />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-lg shadow-black/20 ring-1 ring-white/10 dark:bg-slate-800">
+          <img src="/dapuk.svg" alt="Logo DAPuK" className="h-full w-full object-contain dark:invert" />
         </div>
         {!isCollapsed && (
           <div className="min-w-0">
