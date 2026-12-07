@@ -19,6 +19,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/arsip-bukti": "Arsip bukti pelaporan disposisi yang telah diunggah oleh PIC.",
   "/rekap-pic": "Rekap kinerja tindak lanjut disposisi per PIC.",
   "/kendala": "Daftar kendala pelaksanaan disposisi dan intervensi pimpinan.",
+  "/template-surat": "Kelola template surat dan dokumen administrasi.",
   "/audit-trail": "Riwayat aktivitas pengguna pada sistem DAPuK.",
   "/panduan": "Panduan penggunaan aplikasi DAPuK untuk setiap level pengguna.",
   "/pengguna": "Daftar akun pengguna dan hak akses per peran di sistem DAPuK.",

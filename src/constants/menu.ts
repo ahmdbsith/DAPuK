@@ -14,6 +14,7 @@ import {
   AlarmClock,
   FolderOpen,
   MessageSquareWarning,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types";
@@ -58,6 +59,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
       { to: "/rekap-pic", icon: Users, label: "Rekap per PIC" },
       { to: "/kendala", icon: MessageSquareWarning, label: "Kendala" },
       { to: "/audit-trail", icon: History, label: "Aktivitas" },
+      { to: "/template-surat", icon: FileText, label: "Template Surat" },
       { to: "/panduan", icon: BookOpen, label: "Panduan" },
     ],
   },

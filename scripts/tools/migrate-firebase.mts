@@ -55,6 +55,7 @@ const DEFAULT_COLLECTIONS = [
   "dapuk_activities",
   "dapuk_notifications",
   "dapuk_surat_keluar",
+  "dapuk_templates",
   "pushSubscriptions",
 ];
 
