@@ -23,6 +23,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/prioritas": "Daftar prioritas disposisi aktif berdasarkan urgensi.",
   "/arsip-bukti": "Arsip bukti pelaporan disposisi yang telah diunggah oleh PIC.",
   "/rekap-pic": "Rekap kinerja tindak lanjut disposisi per PIC.",
+  "/matriks-bulanan": "Matriks jumlah disposisi per PIC per bulan.",
   "/kendala": "Daftar kendala pelaksanaan disposisi dan intervensi pimpinan.",
   "/template-surat": "Kelola template surat dan dokumen administrasi.",
   "/audit-trail": "Riwayat aktivitas pengguna pada sistem DAPuK.",

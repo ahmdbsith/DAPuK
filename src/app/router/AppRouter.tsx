@@ -35,6 +35,7 @@ const PanduanPushPage = lazy(() => import("@/pages/PanduanPushPage").then((m) =>
 const KontakPicPage = lazy(() => import("@/pages/KontakPicPage").then((m) => ({ default: m.KontakPicPage })));
 const LaporanKeterlambatanPage = lazy(() => import("@/pages/LaporanKeterlambatanPage").then((m) => ({ default: m.LaporanKeterlambatanPage })));
 const PrioritasDisposisiPage = lazy(() => import("@/pages/PrioritasDisposisiPage").then((m) => ({ default: m.PrioritasDisposisiPage })));
+const MatriksBulananPage = lazy(() => import("@/pages/MatriksBulananPage").then((m) => ({ default: m.MatriksBulananPage })));
 
 function ProtectedLayout() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -75,6 +76,7 @@ export function AppRouter() {
           <Route path="/laporan" element={<LaporanPage />} />
           <Route path="/laporan-bulanan" element={<LaporanBulananPage />} />
           <Route path="/laporan-keterlambatan" element={<LaporanKeterlambatanPage />} />
+          <Route path="/matriks-bulanan" element={<MatriksBulananPage />} />
           <Route path="/pusat-export" element={<PusatExportPage />} />
           <Route path="/monitoring-sla" element={<MonitoringSlaPage />} />
           <Route path="/kalender-tenggat" element={<KalenderTenggatPage />} />
