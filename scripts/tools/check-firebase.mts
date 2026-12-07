@@ -70,7 +70,7 @@ async function main() {
   const app: App = getApps()[0] ?? initializeApp({ credential: cert(sa), projectId: sa.project_id });
   const db = getFirestore(app);
 
-  const collections = ["dapuk_users", "dapuk_disposisi", "dapuk_activities", "dapuk_notifications", "dapuk_surat_keluar", "pushSubscriptions"];
+  const collections = ["dapuk_users", "dapuk_disposisi", "dapuk_activities", "dapuk_notifications", "dapuk_surat_keluar", "dapuk_templates", "pushSubscriptions"];
   console.log("\n=== Ringkasan Koleksi Firestore ===");
   for (const name of collections) {
     try {

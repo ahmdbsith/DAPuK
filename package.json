@@ -18,7 +18,14 @@
     "tool:deadcode": "node --experimental-strip-types scripts/tools/check-deadcode.mts",
     "tool:firebase": "node --experimental-strip-types scripts/tools/check-firebase.mts",
     "tool:migrate": "node --experimental-strip-types scripts/tools/migrate-firebase.mts",
-    "tool:routes": "node --experimental-strip-types scripts/tools/check-routes.mts"
+    "tool:routes": "node --experimental-strip-types scripts/tools/check-routes.mts",
+    "tool:push": "node --experimental-strip-types scripts/tools/check-push.mts",
+    "tool:fcm": "node --experimental-strip-types scripts/tools/check-fcm.mts",
+    "tool:env": "node --experimental-strip-types scripts/tools/check-env.mts",
+    "tool:security": "node --experimental-strip-types scripts/tools/check-security.mts",
+    "tool:notif-flow": "node --experimental-strip-types scripts/tools/check-notification-flow.mts",
+    "tool:smoke-data": "node --experimental-strip-types scripts/tools/smoke-data.mts",
+    "tool:health": "npm run tool:env && npm run tool:security && npm run tool:notif-flow && npm run tool:routes && npm run tool:deadcode"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
