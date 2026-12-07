@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Printer, Filter, Download } from "lucide-react";
+import { Printer, Download } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk, computeStats } from "@/context/DapukContext";
 import { APP_ORG, APP_UNIT, STATUS_LABELS, STATUS_BADGE_CLASSES, STATUS_DOT_CLASSES } from "@/constants";
@@ -118,22 +118,18 @@ export function LaporanPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between print:hidden">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">Rekap & Laporan</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Rekapitulasi kinerja tindak lanjut disposisi untuk monitoring dan bahan laporan.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={exportCsv} className="gap-2">
-            <Download className="h-4 w-4" /> CSV
-          </Button>
-          <Button variant="outline" onClick={exportExcel} className="gap-2">
-            <Download className="h-4 w-4" /> Excel
-          </Button>
-          <Button variant="outline" onClick={() => window.print()} className="gap-2">
-            <Printer className="h-4 w-4" /> Cetak / Simpan PDF
-          </Button>
-        </div>
+      <div className="grid grid-cols-3 gap-2 print:hidden sm:flex sm:justify-end">
+        <Button variant="outline" onClick={exportCsv} className="h-10 gap-2 px-2 sm:px-4">
+          <Download className="h-4 w-4" /> CSV
+        </Button>
+        <Button variant="outline" onClick={exportExcel} className="h-10 gap-2 px-2 sm:px-4">
+          <Download className="h-4 w-4" /> Excel
+        </Button>
+        <Button variant="outline" onClick={() => window.print()} className="h-10 gap-2 px-2 sm:px-4">
+          <Printer className="h-4 w-4" />
+          <span className="sm:hidden">Cetak PDF</span>
+          <span className="hidden sm:inline">Cetak / Simpan PDF</span>
+        </Button>
       </div>
 
       {/* Print header */}
@@ -149,159 +145,239 @@ export function LaporanPage() {
 
       {/* Filters */}
       <Card className="border-border/60 print:hidden">
-        <CardContent className="flex flex-col gap-3 p-4 lg:flex-row lg:items-end">
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Filter className="h-4 w-4 text-muted-foreground" /> Filter
-          </div>
-          <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Status</label>
-            <Select
-              value={status}
-              onChange={(value) => setStatus(value as any)}
-              aria-label="Filter status"
-              options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-            />
-          </div>
-          {!isPic && (
-            <div className="flex-1">
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">PIC Pelaksana</label>
+        <CardContent className="p-3 sm:p-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:items-end">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">Status</label>
               <Select
-                value={picId}
-                onChange={setPicId}
-                aria-label="Filter PIC"
-                options={[{ value: "ALL", label: "Semua PIC" }, ...picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))]}
+                value={status}
+                onChange={(value) => setStatus(value as any)}
+                aria-label="Filter status"
+                options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
               />
             </div>
-          )}
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Dari Tanggal</label>
-            <DatePicker value={fromDate} onChange={setFromDate} aria-label="Dari tanggal" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
-            <DatePicker value={toDate} onChange={setToDate} aria-label="Sampai tanggal" />
+            {!isPic && (
+              <div>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">PIC Pelaksana</label>
+                <Select
+                  value={picId}
+                  onChange={setPicId}
+                  aria-label="Filter PIC"
+                  options={[{ value: "ALL", label: "Semua PIC" }, ...picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))]}
+                />
+              </div>
+            )}
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">Dari Tanggal</label>
+              <DatePicker value={fromDate} onChange={setFromDate} aria-label="Dari tanggal" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
+              <DatePicker value={toDate} onChange={setToDate} aria-label="Sampai tanggal" />
+            </div>
           </div>
         </CardContent>
       </Card>
 
       {/* Summary */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-5">
         {[
-          { label: "Jumlah Disposisi", value: stats.total, cls: "text-slate-900 bg-white border-slate-200" },
-          { label: "Tertindak Lanjuti", value: stats.tertindakLanjuti, cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
-          { label: "Tidak Tertindak Lanjuti", value: stats.tidakTertindakLanjuti, cls: "text-amber-700 bg-amber-50 border-amber-200" },
-          { label: "TL Tepat Waktu", value: stats.tepatWaktu, cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
-          { label: "TL Melebihi Waktu", value: stats.melebihiWaktu, cls: "text-red-700 bg-red-50 border-red-200" },
-        ].map((c) => (
-          <div key={c.label} className={`rounded-xl border p-4 ${c.cls}`}>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{c.label}</p>
-            <p className="mt-2 text-3xl font-black">{c.value}</p>
+          { label: "Jumlah Disposisi", value: stats.total, cls: "text-foreground bg-card border-border" },
+          { label: "Tertindak Lanjuti", value: stats.tertindakLanjuti, cls: "text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-900/60" },
+          { label: "Tidak Tertindak Lanjuti", value: stats.tidakTertindakLanjuti, cls: "text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/30 dark:border-amber-900/60" },
+          { label: "TL Tepat Waktu", value: stats.tepatWaktu, cls: "text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-900/60" },
+          { label: "TL Melebihi Waktu", value: stats.melebihiWaktu, cls: "text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/30 dark:border-red-900/60" },
+        ].map((c, i) => (
+          <div key={c.label} className={`rounded-xl border p-3 sm:p-4 ${c.cls} ${i === 4 ? "col-span-2 xl:col-span-1" : ""}`}>
+            <p className="text-[10px] font-semibold uppercase leading-tight tracking-wide opacity-80 sm:text-[11px]">{c.label}</p>
+            <p className="mt-1 text-2xl font-black leading-none sm:mt-2 sm:text-3xl">{c.value}</p>
           </div>
         ))}
       </div>
 
       {/* Per PIC recap (admin/pimpinan) */}
       {!isPic && (
-        <Card className="border-border/60">
+        <Card className="min-w-0 border-border/60">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold">Rekap per PIC (Seluruh Staf)</CardTitle>
           </CardHeader>
-          <CardContent className="overflow-x-auto p-0">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead>
-                <tr className="border-b border-border/60 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="px-4 py-3">PIC / Jabatan</th>
-                  <th className="px-4 py-3 text-center">Total</th>
-                  <th className="px-4 py-3 text-center">Tertindak Lanjuti</th>
-                  <th className="px-4 py-3 text-center">Belum TL</th>
-                  <th className="px-4 py-3 text-center">Tepat Waktu</th>
-                  <th className="px-4 py-3 text-center">Melebihi Waktu</th>
-                  <th className="px-4 py-3 text-center">% Selesai</th>
-                </tr>
-              </thead>
-              <tbody>
-                {perPic.map((r) => {
-                  const pct = r.total === 0 ? 0 : Math.round((r.tertindakLanjuti / r.total) * 100);
-                  return (
-                    <tr key={r.user.id} className="border-b border-border/40">
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-foreground">{r.user.displayName}</p>
-                        <p className="text-xs text-muted-foreground">{r.user.jabatan}</p>
-                      </td>
-                      <td className="px-4 py-3 text-center font-semibold">{r.total}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-emerald-700">{r.tertindakLanjuti}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-amber-700">{r.tidakTertindakLanjuti}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-emerald-700">{r.tepatWaktu}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-red-700">{r.melebihiWaktu}</td>
-                      <td className="px-4 py-3 text-center">
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${pct >= 80 ? "bg-emerald-100 text-emerald-800" : pct >= 50 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>{pct}%</span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <CardContent className="p-0">
+            {/* Mobile cards */}
+            <div className="divide-y divide-border/50 border-t border-border/60 print:hidden lg:hidden">
+              {perPic.map((r) => {
+                const pct = r.total === 0 ? 0 : Math.round((r.tertindakLanjuti / r.total) * 100);
+                return (
+                  <div key={r.user.id} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">{r.user.displayName}</p>
+                        <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">{r.user.jabatan}</p>
+                      </div>
+                      <span
+                        className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          pct >= 80
+                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"
+                            : pct >= 50
+                              ? "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
+                              : "bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200"
+                        }`}
+                      >
+                        {pct}%
+                      </span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-5 gap-1.5">
+                      {[
+                        { label: "Total", value: r.total, cls: "text-foreground", title: "Total disposisi" },
+                        { label: "TL", value: r.tertindakLanjuti, cls: "text-emerald-700 dark:text-emerald-300", title: "Tertindak lanjuti" },
+                        { label: "Belum", value: r.tidakTertindakLanjuti, cls: "text-amber-700 dark:text-amber-300", title: "Belum tertindak lanjuti" },
+                        { label: "Tepat", value: r.tepatWaktu, cls: "text-emerald-700 dark:text-emerald-300", title: "Tepat waktu" },
+                        { label: "Lewat", value: r.melebihiWaktu, cls: "text-red-700 dark:text-red-300", title: "Melebihi waktu" },
+                      ].map((s) => (
+                        <div key={s.label} title={s.title} className="rounded-lg bg-muted/40 px-1 py-1.5 text-center">
+                          <p className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">{s.label}</p>
+                          <p className={`mt-0.5 text-sm font-bold ${s.cls}`}>{s.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto border-t border-border/60 print:block lg:block">
+              <table className="w-full min-w-[760px] text-sm">
+                <thead>
+                  <tr className="border-b border-border/60 bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th className="px-4 py-3">PIC / Jabatan</th>
+                    <th className="px-4 py-3 text-center">Total</th>
+                    <th className="px-4 py-3 text-center">Tertindak Lanjuti</th>
+                    <th className="px-4 py-3 text-center">Belum TL</th>
+                    <th className="px-4 py-3 text-center">Tepat Waktu</th>
+                    <th className="px-4 py-3 text-center">Melebihi Waktu</th>
+                    <th className="px-4 py-3 text-center">% Selesai</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {perPic.map((r) => {
+                    const pct = r.total === 0 ? 0 : Math.round((r.tertindakLanjuti / r.total) * 100);
+                    return (
+                      <tr key={r.user.id} className="border-b border-border/40 last:border-0">
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-foreground">{r.user.displayName}</p>
+                          <p className="text-xs text-muted-foreground">{r.user.jabatan}</p>
+                        </td>
+                        <td className="px-4 py-3 text-center font-semibold">{r.total}</td>
+                        <td className="px-4 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.tertindakLanjuti}</td>
+                        <td className="px-4 py-3 text-center font-semibold text-amber-700 dark:text-amber-300">{r.tidakTertindakLanjuti}</td>
+                        <td className="px-4 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.tepatWaktu}</td>
+                        <td className="px-4 py-3 text-center font-semibold text-red-700 dark:text-red-300">{r.melebihiWaktu}</td>
+                        <td className="px-4 py-3 text-center">
+                          <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${pct >= 80 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200" : pct >= 50 ? "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200" : "bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200"}`}>{pct}%</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </CardContent>
         </Card>
       )}
 
       {/* Detail table */}
-      <Card className="border-border/60">
+      <Card className="min-w-0 border-border/60">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold">Daftar Rincian Disposisi ({filtered.length})</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto p-0">
-          <table className="w-full min-w-[980px] text-sm">
-            <thead>
-              <tr className="border-b border-border/60 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className="px-4 py-3">No</th>
-                <th className="px-4 py-3">No. Agenda / Perihal</th>
-                <th className="px-4 py-3">PIC</th>
-                <th className="px-4 py-3">Tenggat</th>
-                <th className="px-4 py-3">Progress</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Bukti</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">Tidak ada data.</td></tr>
-              ) : filtered.map((d, i) => (
-                <tr key={d.id} className="border-b border-border/40 align-top">
-                  <td className="px-4 py-3 text-muted-foreground">{i + 1}</td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-foreground">{d.perihal}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{d.nomorAgenda} • {d.asalSurat}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-foreground">{d.picNama}</p>
-                    <p className="text-xs text-muted-foreground">{d.picJabatan}</p>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <p>{formatDate(d.tenggatWaktu, "dd/MM/yyyy")}</p>
-                    <p className="text-xs text-muted-foreground">{formatDate(d.tenggatWaktu, "HH:mm")} WIB</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
-                        <div className={`h-full rounded-full ${d.progress >= 100 ? "bg-emerald-500" : "bg-sky-500"}`} style={{ width: `${d.progress}%` }} />
-                      </div>
-                      <span className="text-xs font-medium">{d.progress}%</span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold ${STATUS_BADGE_CLASSES[d.status]}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />
-                      {STATUS_LABELS[d.status]}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    {d.buktiPelaporan ? <span className="font-medium text-emerald-700">Ada</span> : <span className="text-muted-foreground">-</span>}
-                  </td>
+        <CardContent className="p-0">
+          {/* Mobile cards */}
+          <div className="divide-y divide-border/50 border-t border-border/60 print:hidden lg:hidden">
+            {filtered.length === 0 ? (
+              <div className="p-8 text-center text-sm text-muted-foreground">Tidak ada data.</div>
+            ) : filtered.map((d, i) => (
+              <div key={d.id} className="space-y-2 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="line-clamp-2 text-sm font-semibold text-foreground">{d.perihal}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">#{i + 1} • {d.nomorAgenda} • {d.asalSurat}</p>
+                  </div>
+                  <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${STATUS_BADGE_CLASSES[d.status]}`}>
+                    <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />
+                    {STATUS_LABELS[d.status]}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                  <p className="truncate">PIC: <span className="font-medium text-foreground">{d.picNama}</span></p>
+                  <p className="truncate text-right">Tenggat: <span className="font-medium text-foreground">{formatDate(d.tenggatWaktu, "dd/MM/yyyy")}</span></p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div className={`h-full rounded-full ${d.progress >= 100 ? "bg-emerald-500" : "bg-sky-500"}`} style={{ width: `${d.progress}%` }} />
+                  </div>
+                  <span className="shrink-0 text-[11px] font-semibold text-foreground">{d.progress}%</span>
+                  {d.buktiPelaporan && (
+                    <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Bukti</span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-x-auto border-t border-border/60 print:block lg:block">
+            <table className="w-full min-w-[980px] text-sm">
+              <thead>
+                <tr className="border-b border-border/60 bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <th className="px-4 py-3">No</th>
+                  <th className="px-4 py-3">No. Agenda / Perihal</th>
+                  <th className="px-4 py-3">PIC</th>
+                  <th className="px-4 py-3">Tenggat</th>
+                  <th className="px-4 py-3">Progress</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Bukti</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">Tidak ada data.</td></tr>
+                ) : filtered.map((d, i) => (
+                  <tr key={d.id} className="border-b border-border/40 align-top last:border-0">
+                    <td className="px-4 py-3 text-muted-foreground">{i + 1}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-foreground">{d.perihal}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{d.nomorAgenda} • {d.asalSurat}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-foreground">{d.picNama}</p>
+                      <p className="text-xs text-muted-foreground">{d.picJabatan}</p>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <p>{formatDate(d.tenggatWaktu, "dd/MM/yyyy")}</p>
+                      <p className="text-xs text-muted-foreground">{formatDate(d.tenggatWaktu, "HH:mm")} WIB</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+                          <div className={`h-full rounded-full ${d.progress >= 100 ? "bg-emerald-500" : "bg-sky-500"}`} style={{ width: `${d.progress}%` }} />
+                        </div>
+                        <span className="text-xs font-medium">{d.progress}%</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold ${STATUS_BADGE_CLASSES[d.status]}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />
+                        {STATUS_LABELS[d.status]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs">
+                      {d.buktiPelaporan ? <span className="font-medium text-emerald-700 dark:text-emerald-300">Ada</span> : <span className="text-muted-foreground">-</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </Card>
 
