@@ -20,6 +20,9 @@ import {
   Download,
   CalendarRange,
   CalendarDays,
+  Phone,
+  AlertTriangle,
+  Flame,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types";
@@ -60,9 +63,11 @@ export const MENU_GROUPS: AppMenuGroup[] = [
     items: [
       { to: "/laporan", icon: FileBarChart2, label: "Laporan" },
       { to: "/laporan-bulanan", icon: CalendarRange, label: "Laporan Bulanan" },
+      { to: "/laporan-keterlambatan", icon: AlertTriangle, label: "Laporan Keterlambatan" },
       { to: "/pusat-export", icon: Download, label: "Pusat Export" },
       { to: "/monitoring-sla", icon: AlarmClock, label: "Monitoring SLA" },
       { to: "/kalender-tenggat", icon: CalendarDays, label: "Kalender Tenggat" },
+      { to: "/prioritas", icon: Flame, label: "Prioritas" },
       { to: "/arsip-bukti", icon: FolderOpen, label: "Arsip Bukti" },
       { to: "/rekap-pic", icon: Users, label: "Rekap per PIC" },
       { to: "/kendala", icon: MessageSquareWarning, label: "Kendala" },

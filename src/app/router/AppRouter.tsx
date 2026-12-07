@@ -33,6 +33,8 @@ const KalenderTenggatPage = lazy(() => import("@/pages/KalenderTenggatPage").the
 const RiwayatSayaPage = lazy(() => import("@/pages/RiwayatSayaPage").then((m) => ({ default: m.RiwayatSayaPage })));
 const PanduanPushPage = lazy(() => import("@/pages/PanduanPushPage").then((m) => ({ default: m.PanduanPushPage })));
 const KontakPicPage = lazy(() => import("@/pages/KontakPicPage").then((m) => ({ default: m.KontakPicPage })));
+const LaporanKeterlambatanPage = lazy(() => import("@/pages/LaporanKeterlambatanPage").then((m) => ({ default: m.LaporanKeterlambatanPage })));
+const PrioritasDisposisiPage = lazy(() => import("@/pages/PrioritasDisposisiPage").then((m) => ({ default: m.PrioritasDisposisiPage })));
 
 function ProtectedLayout() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -72,9 +74,11 @@ export function AppRouter() {
           <Route path="/disposisi/:id/edit" element={<DisposisiFormPage />} />
           <Route path="/laporan" element={<LaporanPage />} />
           <Route path="/laporan-bulanan" element={<LaporanBulananPage />} />
+          <Route path="/laporan-keterlambatan" element={<LaporanKeterlambatanPage />} />
           <Route path="/pusat-export" element={<PusatExportPage />} />
           <Route path="/monitoring-sla" element={<MonitoringSlaPage />} />
           <Route path="/kalender-tenggat" element={<KalenderTenggatPage />} />
+          <Route path="/prioritas" element={<PrioritasDisposisiPage />} />
           <Route path="/arsip-bukti" element={<ArsipBuktiPage />} />
           <Route path="/rekap-pic" element={<RekapPicPage />} />
           <Route path="/kendala" element={<KendalaPage />} />
