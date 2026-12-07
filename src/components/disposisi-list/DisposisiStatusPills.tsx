@@ -20,7 +20,7 @@ interface Props {
 
 export function DisposisiStatusPills({ value, counts, onChange }: Props) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-1 lg:flex-wrap">
       {STATUS_OPTIONS.map((opt) => {
         const active = value === opt.value;
         const count = counts[opt.value] ?? 0;
@@ -28,10 +28,10 @@ export function DisposisiStatusPills({ value, counts, onChange }: Props) {
           <button
             key={opt.value}
             onClick={() => onChange(opt.value)}
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-10 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
               active
-                ? "border-[#0f2a4a] bg-[#0f2a4a] text-white"
-                : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:bg-muted/60 hover:text-foreground"
             }`}
           >
             {opt.label}

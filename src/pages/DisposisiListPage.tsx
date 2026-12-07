@@ -46,15 +46,14 @@ export function DisposisiListPage() {
 
   return (
     <div className="space-y-5">
-      {(role === "PIMPINAN" || role === "ADMIN") && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button onClick={() => navigate("/disposisi/baru")} className="h-10 gap-2 px-4 bg-[#0f2a4a] text-white hover:bg-[#163a63]">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+        <DisposisiStatusPills value={statusFilter} counts={counts} onChange={setStatusFilter} />
+        {(role === "PIMPINAN" || role === "ADMIN") && (
+          <Button onClick={() => navigate("/disposisi/baru")} className="h-10 shrink-0 gap-2 px-4 bg-primary text-primary-foreground shadow-sm hover:bg-primary/90">
             <Plus className="h-4 w-4" /> Buat Disposisi
           </Button>
-        </div>
-      )}
-
-      <DisposisiStatusPills value={statusFilter} counts={counts} onChange={setStatusFilter} />
+        )}
+      </div>
 
       <Card className="border-border/60">
         <CardHeader className="border-b border-border/50 pb-4">

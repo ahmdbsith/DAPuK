@@ -126,20 +126,13 @@ export function DisposisiFormPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3">
-        <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="mt-0.5 shrink-0">
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="h-10 w-10 shrink-0" aria-label="Kembali">
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
-            {isEdit ? "Ubah Disposisi" : "Buat Disposisi Baru"}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {role === "PIMPINAN"
-              ? "Input disposisi tugas prioritas. Disposisi akan masuk ke antrean Admin untuk diverifikasi dan diteruskan ke PIC."
-              : "Buat atau verifikasi disposisi, tetapkan PIC pelaksana, arahan teknis, dan tenggat waktu."}
-          </p>
-        </div>
+        <Button type="submit" disabled={saving} className="h-10 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary/90">
+          <Save className="h-4 w-4" /> {saving ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan Disposisi"}
+        </Button>
       </div>
 
       <form onSubmit={handleSubmit} className="grid gap-5 xl:grid-cols-3">
@@ -246,11 +239,8 @@ export function DisposisiFormPage() {
 
           {error && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</div>}
 
-          <div className="flex gap-3">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => navigate(-1)}>Batal</Button>
-            <Button type="submit" disabled={saving} className="flex-1 bg-[#0f2a4a] text-white hover:bg-[#163a63]">
-              <Save className="mr-2 h-4 w-4" /> {saving ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan Disposisi"}
-            </Button>
+          <div className="flex justify-end">
+            <Button type="button" variant="outline" onClick={() => navigate(-1)}>Batal</Button>
           </div>
         </div>
       </form>
