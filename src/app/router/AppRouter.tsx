@@ -29,6 +29,8 @@ const StatusSistemPage = lazy(() => import("@/pages/StatusSistemPage").then((m) 
 const LaporanBulananPage = lazy(() => import("@/pages/LaporanBulananPage").then((m) => ({ default: m.LaporanBulananPage })));
 const PusatNotifikasiPage = lazy(() => import("@/pages/PusatNotifikasiPage").then((m) => ({ default: m.PusatNotifikasiPage })));
 const PusatExportPage = lazy(() => import("@/pages/PusatExportPage").then((m) => ({ default: m.PusatExportPage })));
+const KalenderTenggatPage = lazy(() => import("@/pages/KalenderTenggatPage").then((m) => ({ default: m.KalenderTenggatPage })));
+const RiwayatSayaPage = lazy(() => import("@/pages/RiwayatSayaPage").then((m) => ({ default: m.RiwayatSayaPage })));
 
 function ProtectedLayout() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -70,6 +72,7 @@ export function AppRouter() {
           <Route path="/laporan-bulanan" element={<LaporanBulananPage />} />
           <Route path="/pusat-export" element={<PusatExportPage />} />
           <Route path="/monitoring-sla" element={<MonitoringSlaPage />} />
+          <Route path="/kalender-tenggat" element={<KalenderTenggatPage />} />
           <Route path="/arsip-bukti" element={<ArsipBuktiPage />} />
           <Route path="/rekap-pic" element={<RekapPicPage />} />
           <Route path="/kendala" element={<KendalaPage />} />
@@ -79,6 +82,7 @@ export function AppRouter() {
           <Route path="/panduan" element={<PanduanPage />} />
           <Route path="/notifikasi" element={<NotifikasiPage />} />
           <Route path="/profil" element={<ProfilPage />} />
+          <Route path="/riwayat-saya" element={<RiwayatSayaPage />} />
           <Route path="/diagnostik-notifikasi" element={<PusatNotifikasiPage />} />
           <Route path="/status-sistem" element={<StatusSistemPage />} />
           <Route path="/pengaturan" element={<SettingsPage />} />

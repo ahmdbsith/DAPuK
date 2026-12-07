@@ -482,6 +482,7 @@ export function RouteSkeleton() {
   if (pathname === "/laporan-bulanan") return <LaporanSkeleton />;
   if (pathname === "/pusat-export") return <LaporanSkeleton />;
   if (pathname === "/monitoring-sla") return <LaporanSkeleton />;
+  if (pathname === "/kalender-tenggat") return <LaporanSkeleton />;
   if (pathname === "/arsip-bukti") return <SimpleTablePageSkeleton cols={7} rows={7} actions={1} />;
   if (pathname === "/rekap-pic") return <LaporanSkeleton />;
   if (pathname === "/kendala") return <SimpleTablePageSkeleton cols={4} rows={6} actions={1} />;

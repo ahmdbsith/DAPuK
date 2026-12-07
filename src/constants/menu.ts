@@ -19,6 +19,7 @@ import {
   ServerCog,
   Download,
   CalendarRange,
+  CalendarDays,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types";
@@ -61,6 +62,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
       { to: "/laporan-bulanan", icon: CalendarRange, label: "Laporan Bulanan" },
       { to: "/pusat-export", icon: Download, label: "Pusat Export" },
       { to: "/monitoring-sla", icon: AlarmClock, label: "Monitoring SLA" },
+      { to: "/kalender-tenggat", icon: CalendarDays, label: "Kalender Tenggat" },
       { to: "/arsip-bukti", icon: FolderOpen, label: "Arsip Bukti" },
       { to: "/rekap-pic", icon: Users, label: "Rekap per PIC" },
       { to: "/kendala", icon: MessageSquareWarning, label: "Kendala" },
@@ -74,6 +76,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
     items: [
       { to: "/pengguna", icon: Users, label: "Pengguna", roles: ["PIMPINAN", "ADMIN"] },
       { to: "/profil", icon: UserCircle2, label: "Profil Saya" },
+      { to: "/riwayat-saya", icon: History, label: "Riwayat Saya" },
       { to: "/diagnostik-notifikasi", icon: BellRing, label: "Diagnostik Notifikasi" },
       { to: "/status-sistem", icon: ServerCog, label: "Status Sistem" },
       { to: "/pengaturan", icon: Settings, label: "Pengaturan" },
