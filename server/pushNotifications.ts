@@ -112,7 +112,7 @@ export async function sendPush(payload: PushPayload, filter?: (s: PushSubscripti
       failed++;
       const status = (e as { statusCode?: number }).statusCode;
       if (status === 404 || status === 410) {
-        await d.ref.delete().catch(() => undefined);
+        await d.ref.delete().catch((): void => undefined);
       }
     }
   }));
