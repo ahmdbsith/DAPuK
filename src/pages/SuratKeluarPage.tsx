@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DatePicker } from "@/components/ui/date-picker";
 import { SuratKeluarSummaryCards } from "@/components/surat-keluar/SuratKeluarSummaryCards";
 import { SuratKeluarRegisterTable } from "@/components/surat-keluar/SuratKeluarRegisterTable";
+import { PrintPreviewDialog } from "@/components/shared/PrintPreviewDialog";
 
 interface DraftSuratKeluar {
   id: string;
@@ -80,6 +81,7 @@ export function SuratKeluarPage() {
   const [statusFilter, setStatusFilter] = useState<"SEMUA" | DraftSuratKeluar["status"]>("SEMUA");
   const [composing, setComposing] = useState(false);
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
+  const [printOpen, setPrintOpen] = useState(false);
   const [previewDraft, setPreviewDraft] = useState<DraftSuratKeluar | null>(null);
   const [historyDraft, setHistoryDraft] = useState<DraftSuratKeluar | null>(null);
   const [historyFilter, setHistoryFilter] = useState<"SEMUA" | "DRAFT" | "TERKIRIM">("SEMUA");
@@ -315,12 +317,12 @@ export function SuratKeluarPage() {
             Susun naskah keluar dari disposisi yang telah selesai dilaksanakan oleh PIC.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={exportCsv} className="gap-2">
-            <Download className="h-4 w-4" /> CSV Register
+            <Download className="h-4 w-4" /> CSV
           </Button>
           {canManage && <Button variant="outline" onClick={exportAllHistoryNotes} disabled={auditExporting} className="gap-2"><Download className="h-4 w-4" /> {auditExporting ? "Menyiapkan…" : "Export Audit"}</Button>}
-          <Button variant="outline" onClick={() => window.print()} className="gap-2">
+          <Button variant="outline" onClick={() => setPrintOpen(true)} className="gap-2">
             <Printer className="h-4 w-4" /> Cetak
           </Button>
         </div>
@@ -428,6 +430,42 @@ export function SuratKeluarPage() {
           </div>
         </div>
       )}
+
+      <PrintPreviewDialog
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+        title="Register Surat Keluar"
+        subtitle={`Total: ${filteredDrafts.length} surat • Filter: ${query.trim() ? `"${query.trim()}"` : "Semua"}`}
+        documentTitle="Register Surat Keluar - DAPuK"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th style={{ width: "36px" }}>No</th>
+              <th>Nomor Keluar</th>
+              <th style={{ width: "90px" }}>Tanggal</th>
+              <th>Perihal</th>
+              <th>Tujuan</th>
+              <th style={{ width: "90px" }}>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredDrafts.map((d, i) => (
+              <tr key={d.id}>
+                <td style={{ textAlign: "center" }}>{i + 1}</td>
+                <td>{d.nomorKeluar}</td>
+                <td>{formatDate(d.tanggal)}</td>
+                <td>{d.perihal}</td>
+                <td>{d.kepada}</td>
+                <td><span className="badge">{d.status}</span></td>
+              </tr>
+            ))}
+            {filteredDrafts.length === 0 && (
+              <tr><td colSpan={6} style={{ textAlign: "center", padding: "20px", color: "#64748b" }}>Tidak ada data.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </PrintPreviewDialog>
 
       {previewDraft && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Pratinjau surat keluar" onClick={() => setPreviewDraft(null)}>
