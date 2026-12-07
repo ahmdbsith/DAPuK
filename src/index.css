@@ -249,3 +249,82 @@
 @keyframes dapuk-float-three { to { transform: translate(4rem, -5rem) scale(1.1); } }
 @keyframes dapuk-stars { to { transform: translate3d(0, 24px, 0); } }
 @media (prefers-reduced-motion: reduce) { .login-orb, .login-stars { animation: none; } }
+
+/* ===== Login DAPuK (animated blue waves) ===== */
+.login-wave {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 42vh;
+  border-radius: 999px;
+  filter: blur(18px);
+  opacity: 0.55;
+  transform: translate3d(0,0,0);
+}
+.login-wave-a {
+  bottom: -8vh;
+  background: linear-gradient(90deg, rgba(14,165,233,0.0), rgba(14,165,233,0.35), rgba(56,189,248,0.12), rgba(14,165,233,0.0));
+  animation: dapukWaveA 14s ease-in-out infinite;
+}
+.login-wave-b {
+  bottom: 8vh;
+  height: 34vh;
+  background: linear-gradient(90deg, rgba(59,130,246,0.0), rgba(59,130,246,0.28), rgba(125,211,252,0.10), rgba(59,130,246,0.0));
+  animation: dapukWaveB 18s ease-in-out infinite;
+}
+.login-wave-c {
+  top: 8vh;
+  height: 28vh;
+  background: linear-gradient(90deg, rgba(30,64,175,0.0), rgba(30,64,175,0.18), rgba(56,189,248,0.10), rgba(30,64,175,0.0));
+  animation: dapukWaveC 20s ease-in-out infinite;
+}
+.login-orb-glow {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(40px);
+  opacity: 0.55;
+}
+.login-orb-glow-a {
+  width: 320px; height: 320px; top: 8%; left: 10%;
+  background: radial-gradient(circle at 30% 30%, rgba(56,189,248,0.55), rgba(37,99,235,0.05));
+  animation: dapukFloat 10s ease-in-out infinite;
+}
+.login-orb-glow-b {
+  width: 380px; height: 380px; right: 8%; bottom: 10%;
+  background: radial-gradient(circle at 30% 30%, rgba(34,211,238,0.35), rgba(59,130,246,0.05));
+  animation: dapukFloat 13s ease-in-out infinite reverse;
+}
+.login-grid-lines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(148,163,184,0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,163,184,0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+}
+.dark .login-wave-a { opacity: 0.45; }
+.dark .login-wave-b { opacity: 0.40; }
+.dark .login-wave-c { opacity: 0.35; }
+.dark .login-orb-glow { opacity: 0.5; }
+.dark .login-grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(148,163,184,0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,163,184,0.10) 1px, transparent 1px);
+}
+
+@keyframes dapukWaveA {
+  0%,100% { transform: translateX(-4%) translateY(0) scaleX(1); }
+  50% { transform: translateX(4%) translateY(-18px) scaleX(1.05); }
+}
+@keyframes dapukWaveB {
+  0%,100% { transform: translateX(3%) translateY(0) scaleX(1.02); }
+  50% { transform: translateX(-3%) translateY(16px) scaleX(0.98); }
+}
+@keyframes dapukWaveC {
+  0%,100% { transform: translateX(-2%) translateY(0); }
+  50% { transform: translateX(3%) translateY(10px); }
+}
+@keyframes dapukFloat {
+  0%,100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(-18px) translateX(10px); }
+}
