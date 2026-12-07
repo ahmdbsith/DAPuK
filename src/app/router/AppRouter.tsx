@@ -37,6 +37,7 @@ const LaporanKeterlambatanPage = lazy(() => import("@/pages/LaporanKeterlambatan
 const PrioritasDisposisiPage = lazy(() => import("@/pages/PrioritasDisposisiPage").then((m) => ({ default: m.PrioritasDisposisiPage })));
 const MatriksBulananPage = lazy(() => import("@/pages/MatriksBulananPage").then((m) => ({ default: m.MatriksBulananPage })));
 const BebanKerjaPicPage = lazy(() => import("@/pages/BebanKerjaPicPage").then((m) => ({ default: m.BebanKerjaPicPage })));
+const RekapSuratKeluarPage = lazy(() => import("@/pages/RekapSuratKeluarPage").then((m) => ({ default: m.RekapSuratKeluarPage })));
 
 function ProtectedLayout() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -70,6 +71,7 @@ export function AppRouter() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/surat-masuk" element={<SuratMasukPage />} />
           <Route path="/surat-keluar" element={<SuratKeluarPage />} />
+          <Route path="/rekap-surat-keluar" element={<RekapSuratKeluarPage />} />
           <Route path="/disposisi" element={<DisposisiListPage />} />
           <Route path="/disposisi/baru" element={<DisposisiFormPage />} />
           <Route path="/disposisi/:id" element={<DisposisiDetailPage />} />

@@ -12,6 +12,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/dashboard": "Ringkasan kinerja tindak lanjut disposisi Kecamatan Sampung.",
   "/surat-masuk": "Register surat masuk yang menjadi sumber disposisi.",
   "/surat-keluar": "Register surat keluar dan tindak lanjut administrasi.",
+  "/rekap-surat-keluar": "Rekapitulasi surat keluar.",
   "/disposisi": "Daftar disposisi tugas, status tindak lanjut, dan pemantauan progress.",
   "/disposisi/baru": "Buat disposisi tugas prioritas baru untuk ditindaklanjuti.",
   "/laporan": "Rekapitulasi dan laporan kinerja tindak lanjut disposisi untuk bahan monitoring/evaluasi.",

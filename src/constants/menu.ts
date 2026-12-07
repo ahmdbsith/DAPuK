@@ -48,6 +48,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
       { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
       { to: "/surat-masuk", icon: Mail, label: "Surat Masuk" },
       { to: "/surat-keluar", icon: Send, label: "Surat Keluar" },
+      { to: "/rekap-surat-keluar", icon: FileBarChart2, label: "Rekap Surat Keluar" },
       { to: "/disposisi", icon: ClipboardList, label: "Disposisi", badgeKey: "disposisi" },
       { to: "/notifikasi", icon: Bell, label: "Notifikasi" },
       {
