@@ -32,12 +32,12 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { APP_FULL_NAME, APP_NAME, APP_ORG, APP_UNIT, APP_ADDRESS, APP_TAGLINE, ROLE_LABELS } from "@/constants";
+import { APP_FULL_NAME, APP_NAME, APP_ORG, APP_UNIT, APP_ADDRESS, ROLE_LABELS } from "@/constants";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { changeOwnPassword } from "@/lib/firebase/auth";
 import { patchDoc } from "@/lib/firebase/firestore";
 import { uploadPhotoToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -49,13 +49,12 @@ type TabKey = "profil" | "keamanan" | "notifikasi" | "tentang";
 const TABS: {
   key: TabKey;
   label: string;
-  description: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { key: "profil", label: "Profil", description: "Identitas dan data kepegawaian", icon: User },
-  { key: "keamanan", label: "Keamanan", description: "Password dan perlindungan akun", icon: KeyRound },
-  { key: "notifikasi", label: "Notifikasi", description: "Push notification perangkat", icon: BellRing },
-  { key: "tentang", label: "Tentang", description: "Informasi aplikasi dan peran", icon: Info },
+  { key: "profil", label: "Profil", icon: User },
+  { key: "keamanan", label: "Keamanan", icon: KeyRound },
+  { key: "notifikasi", label: "Notifikasi", icon: BellRing },
+  { key: "tentang", label: "Tentang", icon: Info },
 ];
 
 const PROFILE_FIELDS = [
@@ -269,9 +268,9 @@ export function SettingsPage() {
   return (
     <div className="space-y-5">
       {/* Tab navigation */}
-      <div className="rounded-2xl border border-border/70 bg-card p-1.5 shadow-sm">
-        <div className="flex gap-1 overflow-x-auto">
-          {TABS.map(({ key, label, description, icon: Icon }) => {
+      <div className="rounded-xl border border-border/70 bg-card p-1 shadow-sm sm:rounded-2xl sm:p-1.5">
+        <div className="grid grid-cols-4 gap-1">
+          {TABS.map(({ key, label, icon: Icon }) => {
             const active = tab === key;
             return (
               <button
@@ -279,19 +278,14 @@ export function SettingsPage() {
                 type="button"
                 onClick={() => setTab(key)}
                 aria-current={active ? "page" : undefined}
-                className={`group inline-flex min-w-max flex-1 flex-col items-start gap-0.5 rounded-xl px-4 py-2.5 text-left transition sm:flex-row sm:items-center sm:gap-2.5 ${
+                className={`inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 py-1.5 text-xs font-semibold transition sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="flex flex-col">
-                  <span className="text-sm font-semibold leading-tight">{label}</span>
-                  <span className={`hidden text-[11px] leading-tight lg:block ${active ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
-                    {description}
-                  </span>
-                </span>
+                <Icon className="hidden h-4 w-4 shrink-0 sm:block" />
+                <span className="truncate">{label}</span>
               </button>
             );
           })}
@@ -379,7 +373,7 @@ export function SettingsPage() {
                 {avatarBusy ? "Mengunggah..." : "Ubah Foto Profil"}
               </Button>
               <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
-                Format JPG, PNG, atau WebP. Foto disimpan aman melalui Cloudinary.
+                JPG, PNG, atau WebP.
               </p>
             </CardContent>
           </Card>
@@ -388,7 +382,6 @@ export function SettingsPage() {
             <Card className="border-border/60">
               <CardHeader className="pb-4">
                 <CardTitle className="text-base font-semibold">Informasi Pribadi</CardTitle>
-                <CardDescription>Data kepegawaian yang terdaftar pada akun Anda.</CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3 sm:grid-cols-2">
                 <InfoField icon={User} label="Nama Lengkap" value={profile?.displayName || profile?.nama} />
@@ -407,7 +400,6 @@ export function SettingsPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <CardTitle className="text-base font-semibold">Kelengkapan Profil</CardTitle>
-                    <CardDescription>Pastikan identitas Anda lengkap dan mudah dikenali.</CardDescription>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                     <Sparkles className="h-3.5 w-3.5" />
@@ -419,14 +411,13 @@ export function SettingsPage() {
                 <Progress value={profilePercent} className="h-2.5" />
                 <p className="text-xs text-muted-foreground">
                   {filledProfileFields} dari {PROFILE_FIELDS.length} data terisi.
-                  {profilePercent === 100 ? " Profil Anda sudah lengkap." : " Lengkapi foto profil agar akun lebih personal."}
+                  {profilePercent === 100 ? " Lengkap." : ""}
                 </p>
                 <div className="flex items-start gap-2.5 rounded-xl border border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <p>
-                    Nama, NIP, jabatan, unit kerja, dan peran hanya dapat diubah oleh Administrator melalui menu{" "}
-                    <span className="font-semibold text-foreground">Pengguna</span>. Hubungi Administrator bila terdapat
-                    data yang tidak sesuai.
+                    Data kepegawaian hanya dapat diubah Administrator melalui menu{" "}
+                    <span className="font-semibold text-foreground">Pengguna</span>.
                   </p>
                 </div>
               </CardContent>
@@ -445,7 +436,6 @@ export function SettingsPage() {
                 </span>
                 <div>
                   <CardTitle className="text-base font-semibold">Ubah Password</CardTitle>
-                  <CardDescription>Gunakan password yang kuat dan tidak dipakai di layanan lain.</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -562,7 +552,6 @@ export function SettingsPage() {
                 <CardTitle className="flex items-center gap-2 text-base font-semibold">
                   <Shield className="h-4 w-4 text-primary" /> Keamanan Akun
                 </CardTitle>
-                <CardDescription>Kebiasaan baik untuk menjaga akun tetap aman.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-2.5 text-sm text-muted-foreground">
                 {[
@@ -585,12 +574,11 @@ export function SettingsPage() {
                   <AlertTriangle className="h-4 w-4 text-amber-500" /> Perubahan Data Akun
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2 text-sm text-muted-foreground">
+              <CardContent className="text-sm text-muted-foreground">
                 <p>
-                  Perubahan nama, NIP, jabatan, unit kerja, peran, dan status akun dilakukan oleh Administrator melalui
-                  menu <span className="font-semibold text-foreground">Pengguna</span>.
+                  Nama, NIP, jabatan, unit kerja, peran, dan status diubah Administrator melalui menu{" "}
+                  <span className="font-semibold text-foreground">Pengguna</span>.
                 </p>
-                <p className="text-xs">Password dapat Anda ubah sendiri kapan saja melalui formulir di samping.</p>
               </CardContent>
             </Card>
           </div>
@@ -608,9 +596,6 @@ export function SettingsPage() {
                   </span>
                   <div>
                     <CardTitle className="text-base font-semibold">Notifikasi Push Perangkat</CardTitle>
-                    <CardDescription>
-                      Terima pemberitahuan disposisi dan tindak lanjut penting langsung di perangkat ini.
-                    </CardDescription>
                   </div>
                 </div>
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${permissionClass}`}>
@@ -670,7 +655,6 @@ export function SettingsPage() {
               <CardTitle className="flex items-center gap-2 text-base font-semibold">
                 <FileText className="h-4 w-4 text-primary" /> Notifikasi yang Akan Diterima
               </CardTitle>
-              <CardDescription>Pemberitahuan dikirim sesuai peran dan keterkaitan tugas Anda.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-3">
               {[
@@ -703,7 +687,6 @@ export function SettingsPage() {
                   <CardTitle className="text-base font-semibold">
                     {APP_NAME} — {APP_FULL_NAME}
                   </CardTitle>
-                  <CardDescription>{APP_TAGLINE}</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -737,9 +720,6 @@ export function SettingsPage() {
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <p className="font-semibold text-foreground">Ahmad Basith, S.Tr.I.P</p>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Pengembang aplikasi DAPuK untuk mendukung pengendalian kinerja dan monitoring tindak lanjut disposisi.
-                </p>
                 <div className="mt-3 rounded-xl border border-border/60 bg-muted/20 p-3 text-xs text-muted-foreground">
                   <p className="flex items-center justify-between gap-2">
                     <span>Lisensi</span>
@@ -762,8 +742,7 @@ export function SettingsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-xs leading-relaxed text-muted-foreground">
-                Data disimpan pada Firebase Firestore dengan autentikasi Firebase dan aturan akses berbasis peran.
-                Unggahan foto dan lampiran menggunakan Cloudinary.
+                Firebase Firestore dengan akses berbasis peran. Foto dan lampiran melalui Cloudinary.
               </CardContent>
             </Card>
           </div>
@@ -773,24 +752,23 @@ export function SettingsPage() {
               <CardTitle className="flex items-center gap-2 text-base font-semibold">
                 <Users className="h-4 w-4 text-primary" /> Peran & Tanggung Jawab
               </CardTitle>
-              <CardDescription>Alur kerja DAPuK mengikuti SOP yang berlaku.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-3 md:grid-cols-3">
               {[
                 {
                   role: "Pimpinan",
                   icon: BadgeCheck,
-                  desc: "Membuat disposisi, memilih PIC, dan memantau overview serta statistik keseluruhan. Disposisi otomatis masuk ke alur Admin.",
+                  desc: "Membuat disposisi, memilih PIC, dan memantau statistik keseluruhan.",
                 },
                 {
                   role: "Administrator",
                   icon: Shield,
-                  desc: "Memverifikasi dan menginput disposisi, memilih PIC, menetapkan arahan serta tenggat, mengelola pengguna, dan memantau statistik keseluruhan.",
+                  desc: "Verifikasi disposisi, menetapkan PIC, arahan, tenggat, dan mengelola pengguna.",
                 },
                 {
                   role: "PIC",
                   icon: User,
-                  desc: "Memperbarui status dan progres, mengisi kendala, mengunggah laporan/bukti, serta melihat statistik milik sendiri.",
+                  desc: "Memperbarui progres, kendala, bukti laporan, dan melihat statistik pribadi.",
                 },
               ].map((item) => (
                 <div key={item.role} className="rounded-xl border border-border/60 bg-background p-4">
@@ -809,7 +787,6 @@ export function SettingsPage() {
               <CardTitle className="flex items-center gap-2 text-base font-semibold">
                 <FileText className="h-4 w-4 text-primary" /> Statistik yang Dipantau
               </CardTitle>
-              <CardDescription>Indikator kinerja tindak lanjut disposisi.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {[
