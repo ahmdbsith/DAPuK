@@ -132,8 +132,6 @@ DAPuK/
 ├── api/                          # Vercel serverless API endpoints
 │   ├── notifications.ts          # Endpoint push notification
 │   └── users/                    # Endpoint manajemen user (admin)
-├── docs/
-│   └── DEPLOY_VERCEL.md          # Panduan deploy Vercel
 ├── public/
 │   ├── sw.js                     # Service Worker (cache + push)
 │   ├── manifest.json             # PWA manifest
@@ -332,7 +330,6 @@ Langkah ringkas:
 5. Deploy rules Firebase/Storage sesuai kebutuhan.
 6. Smoke test login, disposisi, notifikasi, dan push.
 
-Panduan detail: lihat [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md).
 
 ## Keamanan
 
