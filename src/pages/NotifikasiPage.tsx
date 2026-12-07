@@ -99,17 +99,10 @@ export function NotifikasiPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">Pusat Notifikasi</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground">Notifikasi</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Pantau notifikasi disposisi dan tindak lanjut secara real-time.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={handleMarkAll} disabled={unreadCount === 0} className="gap-2">
-            <CheckCheck className="h-4 w-4" /> Tandai semua dibaca
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="outline" onClick={handleMarkAll} disabled={unreadCount === 0} className="gap-2">
+          <CheckCheck className="h-4 w-4" /> Tandai semua dibaca
+        </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

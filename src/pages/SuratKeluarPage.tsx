@@ -309,23 +309,14 @@ export function SuratKeluarPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">Tata Naskah Dinas</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Surat Keluar & Balasan</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Susun naskah keluar dari disposisi yang telah selesai dilaksanakan oleh PIC.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-          <Button variant="outline" onClick={exportCsv} className="h-10 gap-2 px-4">
-            <Download className="h-4 w-4" /> CSV
-          </Button>
-          {canManage && <Button variant="outline" onClick={exportAllHistoryNotes} disabled={auditExporting} className="h-10 gap-2 px-4"><Download className="h-4 w-4" /> {auditExporting ? "Menyiapkan…" : "Export Audit"}</Button>}
-          <Button variant="outline" onClick={() => setPrintOpen(true)} className="h-10 gap-2 px-4">
-            <Printer className="h-4 w-4" /> Cetak
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="outline" onClick={exportCsv} className="h-10 gap-2 px-4">
+          <Download className="h-4 w-4" /> CSV
+        </Button>
+        {canManage && <Button variant="outline" onClick={exportAllHistoryNotes} disabled={auditExporting} className="h-10 gap-2 px-4"><Download className="h-4 w-4" /> {auditExporting ? "Menyiapkan…" : "Export Audit"}</Button>}
+        <Button variant="outline" onClick={() => setPrintOpen(true)} className="h-10 gap-2 px-4">
+          <Printer className="h-4 w-4" /> Cetak
+        </Button>
       </div>
 
       <SuratKeluarSummaryCards total={suratSummary.total} draft={suratSummary.draft} terkirim={suratSummary.terkirim} />

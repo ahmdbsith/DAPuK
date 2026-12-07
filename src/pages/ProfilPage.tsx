@@ -23,11 +23,7 @@ export function ProfilPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-primary">Akun</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground">Profil Saya</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Informasi akun pengguna DAPuK Kecamatan Sampung.</p>
-      </div>
+
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="border-border/60 lg:col-span-1">

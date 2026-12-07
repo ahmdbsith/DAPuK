@@ -142,11 +142,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-primary">Sistem</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground">Pengaturan</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Kelola profil, keamanan, notifikasi, dan informasi aplikasi.</p>
-      </div>
+
 
       {/* Tabs */}
       <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/60 bg-muted/30 p-1">

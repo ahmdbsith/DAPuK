@@ -137,13 +137,11 @@ export function PenggunaPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">Manajemen Pengguna</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Daftar akun dan hak akses pengguna DAPuK Kecamatan Sampung.</p>
+      {canManage && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button onClick={startAdd} className="h-10 gap-2 bg-[#0f2a4a] px-4 text-white hover:bg-[#163a63]"><Plus className="h-4 w-4" /> Tambah Pengguna</Button>
         </div>
-        {canManage && <Button onClick={startAdd} className="bg-[#0f2a4a] text-white hover:bg-[#163a63]"><Plus className="mr-2 h-4 w-4" /> Tambah Pengguna</Button>}
-      </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         {groups.map((r) => {

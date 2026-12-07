@@ -40,25 +40,18 @@ export function SuratMasukPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">Tata Naskah Dinas</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground">Surat Masuk & Disposisi</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Kelola surat masuk yang menjadi sumber disposisi dan tindak lanjut Kecamatan Sampung.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-          <Button variant="outline" onClick={exportCsv} className="h-10 gap-2 px-4">
-            <Download className="h-4 w-4" /> CSV
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="outline" onClick={exportCsv} className="h-10 gap-2 px-4">
+          <Download className="h-4 w-4" /> CSV
+        </Button>
+        <Button variant="outline" onClick={() => setPrintOpen(true)} className="h-10 gap-2 px-4">
+          <Printer className="h-4 w-4" /> Cetak
+        </Button>
+        {canCreate && (
+          <Button onClick={() => navigate("/disposisi/baru")} className="h-10 gap-2 px-4">
+            <Plus className="h-4 w-4" /> Buat Disposisi
           </Button>
-          <Button variant="outline" onClick={() => setPrintOpen(true)} className="h-10 gap-2 px-4">
-            <Printer className="h-4 w-4" /> Cetak
-          </Button>
-          {canCreate && (
-            <Button onClick={() => navigate("/disposisi/baru")} className="h-10 gap-2 px-4">
-              <Plus className="h-4 w-4" /> Buat Disposisi
-            </Button>
-          )}
-        </div>
+        )}
       </div>
 
       <Card>

@@ -46,21 +46,13 @@ export function DisposisiListPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">Daftar Disposisi</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {role === "PIC"
-              ? "Daftar tugas disposisi yang ditugaskan kepada Anda."
-              : "Pantau seluruh disposisi dan tindak lanjut PIC di Kecamatan Sampung."}
-          </p>
-        </div>
-        {(role === "PIMPINAN" || role === "ADMIN") && (
-          <Button onClick={() => navigate("/disposisi/baru")} className="bg-[#0f2a4a] text-white hover:bg-[#163a63]">
-            <Plus className="mr-2 h-4 w-4" /> Buat Disposisi
+      {(role === "PIMPINAN" || role === "ADMIN") && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button onClick={() => navigate("/disposisi/baru")} className="h-10 gap-2 px-4 bg-[#0f2a4a] text-white hover:bg-[#163a63]">
+            <Plus className="h-4 w-4" /> Buat Disposisi
           </Button>
-        )}
-      </div>
+        </div>
+      )}
 
       <DisposisiStatusPills value={statusFilter} counts={counts} onChange={setStatusFilter} />
 
