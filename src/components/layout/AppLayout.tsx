@@ -73,9 +73,11 @@ export function AppLayout() {
         <SyncStatusBanner />
 
         <main className="custom-scrollbar w-full flex-1 overflow-y-auto px-3 pb-6 pt-3 md:px-5 md:pt-4 lg:px-6">
-          <Suspense fallback={<RouteSkeleton />}>
-            <Outlet />
-          </Suspense>
+          <div key={location.pathname} className="animate-in fade-in slide-in-from-bottom-1 duration-300">
+            <Suspense fallback={<RouteSkeleton />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </main>
 
       </div>

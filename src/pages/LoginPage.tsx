@@ -23,6 +23,7 @@ export function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [dark, setDark] = useState(() =>
     typeof document === "undefined" ? true : document.documentElement.classList.contains("dark"),
   );
@@ -44,16 +45,17 @@ export function LoginPage() {
     setLoading(true);
     try {
       await loginWithFirebase(username, password);
+      setLeaving(true);
+      await new Promise((r) => setTimeout(r, 500));
       navigate("/dashboard");
     } catch (err: any) {
       setError(err?.message || "Gagal masuk. Periksa username dan password.");
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-100 p-4 transition-colors duration-300 dark:bg-[#081120] sm:p-6">
+    <div className={`relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-100 p-4 transition-all duration-500 dark:bg-[#081120] sm:p-6 ${leaving ? "opacity-0 scale-[0.99]" : "opacity-100 scale-100"}`}>
       {/* Animated background */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="login-wave login-wave-a" />
@@ -74,6 +76,15 @@ export function LoginPage() {
       >
         {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
       </button>
+
+      {leaving && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-100/60 backdrop-blur-sm transition-opacity duration-300 dark:bg-[#081120]/70">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-border/60 bg-background/90 px-8 py-6 shadow-xl">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+            <p className="text-sm font-semibold text-foreground">Memasuki DAPuK...</p>
+          </div>
+        </div>
+      )}
 
       {/* Card */}
       <div className="relative z-20 flex w-full max-w-[980px] flex-col overflow-hidden rounded-[24px] border border-white/20 bg-white/80 shadow-[0_24px_80px_rgba(15,23,42,0.18)] backdrop-blur-md dark:border-slate-700/60 dark:bg-[#111a2b]/90 dark:shadow-[0_24px_80px_rgba(0,0,0,0.45)] md:min-h-[560px] md:flex-row">

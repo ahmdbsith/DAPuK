@@ -62,6 +62,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const displayName = profile?.displayName ?? "Pengguna";
   const role = profile?.role ?? "PIC";
@@ -69,6 +70,8 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
   const avatarSrc = avatarPreview || profile?.avatar || "";
 
   const handleLogout = async () => {
+    setLoggingOut(true);
+    await new Promise((r) => setTimeout(r, 350));
     await logout();
     navigate("/login");
   };
@@ -133,6 +136,14 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
 
   return (
     <div className="relative z-40 flex w-full shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/95 px-3 py-3 shadow-sm backdrop-blur-xl sm:px-5">
+      {loggingOut && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-background/70 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-border/60 bg-card px-8 py-6 shadow-xl">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+            <p className="text-sm font-semibold text-foreground">Keluar dari DAPuK...</p>
+          </div>
+        </div>
+      )}
       <div className="flex min-w-0 items-center gap-3">
         {onMobileMenuToggle && (
           <Button variant="ghost" size="icon" onClick={onMobileMenuToggle} className="mr-1 h-9 w-9 shrink-0 rounded-lg p-0 hover:bg-accent/40 md:hidden" aria-label="Buka menu">
