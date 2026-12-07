@@ -1,0 +1,33 @@
+# Jangan upload ke Vercel (hemat ukuran deploy)
+node_modules
+.git
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Env/secrets lokal
+.env
+.env.*
+!.env.example
+service-account*.json
+*-service-account*.json
+*.pem
+*.key
+
+# File lokal/sensitif
+AKUN-*.xlsx
+AKUN-*.csv
+tmp
+temp
+*.log
+firebase-debug*.log
+firestore-debug.log
+ui-debug.log
+
+# Dokumen internal lokal (tidak perlu untuk runtime)
+SOP DAPuK.docx
+
+# Cache/build lokal
+*.tsbuildinfo
+.cache

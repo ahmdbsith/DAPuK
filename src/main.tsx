@@ -9,6 +9,15 @@ import { Toaster } from "@/components/shared/Toaster";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import "./index.css";
 
+// Auto-reload sekali saat chunk deploy baru tidak cocok (hemat error user).
+window.addEventListener("vite:preloadError", () => {
+  const key = "dapuk:preload-reloaded";
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, "1");
+  window.location.reload();
+});
+window.addEventListener("load", () => sessionStorage.removeItem("dapuk:preload-reloaded"));
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <ErrorBoundary>

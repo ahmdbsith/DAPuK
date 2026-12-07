@@ -1,16 +1,40 @@
+# Dependencies / build
 node_modules/
 dist/
+dist-ssr/
+*.local
+
+# Env & secrets (jangan pernah commit)
 .env
-.env.local
-.env.*.local
-*.log
-.DS_Store
-*.tsbuildinfo
+.env.*
+!.env.example
 service-account*.json
 *-service-account*.json
+*.pem
+*.key
+
+# Logs / debug
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 firebase-debug*.log
 firestore-debug.log
-AKUN-DAPuK-SAMPUNG.xlsx
-tmp/
+ui-debug.log
 
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# TypeScript / tooling
+*.tsbuildinfo
 .vercel/
+.cache/
+
+# Local data/export sensitif
+AKUN-*.xlsx
+AKUN-*.csv
+tmp/
+temp/
