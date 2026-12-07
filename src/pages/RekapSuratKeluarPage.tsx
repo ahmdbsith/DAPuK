@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, Mail, Send, FileClock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk } from "@/context/DapukContext";
-import { canUseFirebase, fetchSuratKeluar } from "@/services/dapukApi";
+import { canUseFirebase, subscribeSuratKeluar } from "@/services/dapukApi";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StatCard } from "@/components/shared/StatCard";
@@ -39,9 +39,10 @@ export function RekapSuratKeluarPage() {
 
   useEffect(() => {
     if (!canUseFirebase()) return;
-    let alive = true;
-    fetchSuratKeluar<DraftSuratKeluar>().then((data) => { if (alive && Array.isArray(data)) setItems(data as DraftSuratKeluar[]); }).catch(() => {});
-    return () => { alive = false; };
+    const unsub = subscribeSuratKeluar<DraftSuratKeluar>((data) => {
+      if (Array.isArray(data)) setItems(data as DraftSuratKeluar[]);
+    });
+    return () => { try { unsub(); } catch { /* noop */ } };
   }, []);
 
   const scoped = useMemo(() => {

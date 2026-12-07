@@ -1,5 +1,5 @@
 import { isFirebaseConfigured } from "@/lib/firebase/config";
-import { getCollection, getDocById, upsertDoc, createDoc, patchDoc, removeDoc, db, collection, onSnapshot } from "@/lib/firebase/firestore";
+import { getCollection, getDocById, upsertDoc, createDoc, patchDoc, removeDoc, db, collection, onSnapshot, query, orderBy, limit } from "@/lib/firebase/firestore";
 import type { Disposisi, UserProfile, ActivityLog } from "@/types";
 
 /**
@@ -54,6 +54,24 @@ export function subscribeDisposisi(onChange: (items: Disposisi[]) => void, onErr
   if (!db) return () => {};
   return onSnapshot(collection(db, DAPUK_COLLECTIONS.DISPOSISI), (snap) => {
     const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Disposisi, "id">) })) as Disposisi[];
+    onChange(items);
+  }, (err) => onError?.(err));
+}
+
+export function subscribeUsers(onChange: (items: UserProfile[]) => void, onError?: (err: unknown) => void) {
+  if (!db) return () => {};
+  return onSnapshot(collection(db, DAPUK_COLLECTIONS.USERS), (snap) => {
+    const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<UserProfile, "id">) })) as UserProfile[];
+    onChange(items);
+  }, (err) => onError?.(err));
+}
+
+export function subscribeActivities(onChange: (items: ActivityLog[]) => void, onError?: (err: unknown) => void) {
+  if (!db) return () => {};
+  // Limit untuk hemat baca; aktivitas terbaru tetap realtime.
+  const q = query(collection(db, DAPUK_COLLECTIONS.ACTIVITIES), orderBy("timestamp", "desc"), limit(200));
+  return onSnapshot(q, (snap) => {
+    const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ActivityLog, "id">) })) as ActivityLog[];
     onChange(items);
   }, (err) => onError?.(err));
 }

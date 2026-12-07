@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { canUseFirebase, fetchSuratKeluar, saveSuratKeluar, deleteSuratKeluar } from "@/services/dapukApi";
+import { canUseFirebase, subscribeSuratKeluar, saveSuratKeluar, deleteSuratKeluar } from "@/services/dapukApi";
 import { FilePlus2, Printer, Search, Send, Download, CheckCircle2, Trash2 } from "lucide-react";
 import { useDapuk } from "@/context/DapukContext";
 import { useAuth } from "@/context/AuthContext";
@@ -71,12 +71,10 @@ export function SuratKeluarPage() {
 
   useEffect(() => {
     if (!canUseFirebase()) return;
-    let alive = true;
-    fetchSuratKeluar<DraftSuratKeluar>().then((items) => {
-      if (!alive || !Array.isArray(items)) return;
-      if (items.length > 0) setDrafts(items.filter(isDraftSuratKeluar));
-    }).catch(() => {});
-    return () => { alive = false; };
+    const unsub = subscribeSuratKeluar<DraftSuratKeluar>((items) => {
+      if (Array.isArray(items)) setDrafts(items.filter(isDraftSuratKeluar));
+    });
+    return () => { try { unsub(); } catch { /* noop */ } };
   }, []);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"SEMUA" | DraftSuratKeluar["status"]>("SEMUA");

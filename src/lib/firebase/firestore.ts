@@ -11,6 +11,7 @@ import {
   query,
   where,
   orderBy,
+  limit,
   serverTimestamp,
   onSnapshot,
   type DocumentData,
@@ -59,4 +60,4 @@ export async function removeDoc(name: string, id: string) {
   await deleteDoc(doc(ensureDb(), name, id));
 }
 
-export { serverTimestamp, query, where, orderBy, collection, onSnapshot };
+export { serverTimestamp, query, where, orderBy, limit, collection, onSnapshot };

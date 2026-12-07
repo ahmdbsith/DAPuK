@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Disposisi, DisposisiStatus, UserProfile, ActivityLog, DashboardStats } from "@/types";
 import { useAuth } from "@/context/AuthContext";
-import { canUseFirebase, fetchDisposisi, fetchUsers, fetchActivities, saveDisposisi, createActivity as createActivityRemote, subscribeDisposisi } from "@/services/dapukApi";
+import { canUseFirebase, saveDisposisi, createActivity as createActivityRemote, subscribeDisposisi, subscribeUsers, subscribeActivities } from "@/services/dapukApi";
 import { uploadEvidenceFile } from "@/lib/firebase/storage";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { isCloudinaryConfigured, uploadPhotoToCloudinary } from "@/lib/cloudinary";
@@ -154,34 +154,32 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(t);
   }, []);
 
-  // Hybrid sync: when Firebase is configured, load remote data once (fallback to local on error)
+  // Realtime sync (Firestore) - hemat baca: satu listener per koleksi, tanpa fetch duplikat.
   useEffect(() => {
     if (!canUseFirebase()) return;
-    (async () => {
-      try {
-        const [remoteDisposisi, remoteUsers, remoteActivities] = await Promise.all([
-          fetchDisposisi(),
-          fetchUsers(),
-          fetchActivities(),
-        ]);
-        if (remoteDisposisi.length) setDisposisi(remoteDisposisi as Disposisi[]);
-        if (remoteUsers.length) setUsers(remoteUsers as UserProfile[]);
-        if (remoteActivities.length) setActivities(remoteActivities as ActivityLog[]);
-      } catch (error) {
-        window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: error instanceof Error ? error.message : "Gagal memuat data Firestore." } }));
-      }
-    })();
-  }, []);
 
-  // Realtime listener (Firestore) - aktif hanya saat Firebase terkonfigurasi
-  useEffect(() => {
-    if (!canUseFirebase()) return;
-    const unsub = subscribeDisposisi((items) => {
-      if (Array.isArray(items) && items.length > 0) {
-        setDisposisi(items as Disposisi[]);
-      }
-    });
-    return () => { try { unsub(); } catch { /* noop */ } };
+    const onErr = (error: unknown) => {
+      window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: error instanceof Error ? error.message : "Gagal memuat data Firestore." } }));
+    };
+
+    const unsubDisposisi = subscribeDisposisi((items) => {
+      setDisposisi(Array.isArray(items) ? (items as Disposisi[]) : []);
+    }, onErr);
+
+    const unsubUsers = subscribeUsers((items) => {
+      setUsers(Array.isArray(items) ? (items as UserProfile[]) : []);
+    }, onErr);
+
+    const unsubActivities = subscribeActivities((items) => {
+      // sudah di-limit & diurutkan terbaru di service
+      setActivities(Array.isArray(items) ? (items as ActivityLog[]) : []);
+    }, onErr);
+
+    return () => {
+      try { unsubDisposisi(); } catch { /* noop */ }
+      try { unsubUsers(); } catch { /* noop */ }
+      try { unsubActivities(); } catch { /* noop */ }
+    };
   }, []);
 
   const normalized = useMemo(() => disposisi.map(applyAutoStatus), [disposisi]);
