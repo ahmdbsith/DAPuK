@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend,
+  PieChart, Pie, Cell,
 } from "recharts";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk } from "@/context/DapukContext";
@@ -186,7 +186,7 @@ export function DashboardPage() {
 
       {/* Progress ringkasan */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="border-border/60">
+        <Card className="min-w-0 border-border/60">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold text-foreground">Tingkat Penyelesaian</CardTitle>
           </CardHeader>
@@ -222,16 +222,16 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 lg:col-span-2">
+        <Card className="min-w-0 border-border/60 lg:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold text-foreground">Distribusi Status Disposisi</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[280px] w-full">
+            <div className="h-[280px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={0} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={0} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip
                     cursor={{ fill: "rgba(15,42,74,0.04)" }}
@@ -247,39 +247,47 @@ export function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Pie chart */}
-        <Card className="border-border/60">
+        <Card className="min-w-0 border-border/60">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold text-foreground">Komposisi Status</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[260px]">
+            <div className="h-[210px] w-full min-w-0">
               {pieData.length === 0 ? (
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Belum ada data</div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={pieData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={3}>
+                    <Pie data={pieData} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={3}>
                       {pieData.map((entry, index) => (
                         <Cell key={index} fill={entry.fill} />
                       ))}
                     </Pie>
                     <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e5e7eb", fontSize: 12 }} />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
                   </PieChart>
                 </ResponsiveContainer>
               )}
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-1.5">
+              {statusDist.map((s) => (
+                <div key={s.name} className="flex items-center gap-1.5 rounded-lg bg-muted/40 px-2 py-1.5">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.fill }} />
+                  <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-muted-foreground">{s.name}</span>
+                  <span className="shrink-0 text-[11px] font-bold text-foreground">{s.value}</span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
 
         {/* Perlu perhatian */}
-        <Card className="border-border/60 lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <div>
+        <Card className="min-w-0 border-border/60 lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+            <div className="min-w-0">
               <CardTitle className="text-sm font-semibold text-foreground">Perlu Perhatian</CardTitle>
               <p className="mt-0.5 text-xs text-muted-foreground">Disposisi aktif dengan tenggat terdekat</p>
             </div>
-            <Button variant="ghost" size="sm" className="text-xs" onClick={() => navigate("/disposisi")}>
+            <Button variant="ghost" size="sm" className="shrink-0 text-xs" onClick={() => navigate("/disposisi")}>
               Lihat semua <ArrowRight className="ml-1 h-3.5 w-3.5" />
             </Button>
           </CardHeader>
@@ -296,26 +304,32 @@ export function DashboardPage() {
                     <button
                       key={d.id}
                       onClick={() => navigate(`/disposisi/${d.id}`)}
-                      className="flex w-full items-start gap-3 rounded-xl border border-border/60 bg-background p-3 text-left transition hover:border-sky-200 hover:bg-sky-50/40 dark:hover:bg-sky-950/10"
+                      className="flex w-full items-start gap-2.5 rounded-xl border border-border/60 bg-background p-3 text-left transition hover:border-sky-200 hover:bg-sky-50/40 dark:hover:bg-sky-950/10"
                     >
-                      <div className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />
+                      <div className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="truncate text-sm font-semibold text-foreground">{d.perihal}</p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{d.perihal}</p>
                           <StatusBadge status={d.status} />
                         </div>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
                           {d.picNama} • Tenggat: {formatDate(d.tenggatWaktu, "dd MMM yyyy, HH:mm")}
                         </p>
-                        <div className="mt-2 flex items-center gap-3">
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                        <div className="mt-2 flex items-center gap-2">
+                          <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
                             <div className="h-full rounded-full bg-sky-600" style={{ width: `${d.progress}%` }} />
                           </div>
-                          <span className="text-[11px] font-medium text-muted-foreground">{d.progress}%</span>
+                          <span className="shrink-0 text-[11px] font-medium text-muted-foreground">{d.progress}%</span>
                         </div>
-                      </div>
-                      <div className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${cd.isOverdue ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
-                        {cd.text}
+                        <span
+                          className={`mt-2 inline-flex rounded-md px-2 py-1 text-[10px] font-semibold ${
+                            cd.isOverdue
+                              ? "bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300"
+                              : "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300"
+                          }`}
+                        >
+                          {cd.text}
+                        </span>
                       </div>
                     </button>
                   );
@@ -328,28 +342,30 @@ export function DashboardPage() {
 
       {/* Recent activity & recent disposisi */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-border/60">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <Card className="min-w-0 border-border/60">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
             <CardTitle className="text-sm font-semibold text-foreground">Disposisi Terbaru</CardTitle>
-            <Button variant="ghost" size="sm" className="text-xs" onClick={() => navigate("/disposisi")}>Lihat semua</Button>
+            <Button variant="ghost" size="sm" className="shrink-0 text-xs" onClick={() => navigate("/disposisi")}>Lihat semua</Button>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               {recent.map((d) => (
-                <button key={d.id} onClick={() => navigate(`/disposisi/${d.id}`)} className="flex w-full items-center gap-3 rounded-lg px-1 py-1.5 text-left hover:bg-muted/40">
-                  <div className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />
+                <button key={d.id} onClick={() => navigate(`/disposisi/${d.id}`)} className="flex w-full items-start gap-2.5 rounded-lg px-1 py-1.5 text-left transition hover:bg-muted/40">
+                  <div className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">{d.perihal}</p>
-                    <p className="text-[11px] text-muted-foreground">{d.picNama} • {formatRelative(d.updatedAt)}</p>
+                    <p className="truncate text-[11px] text-muted-foreground">{d.picNama} • {formatRelative(d.updatedAt)}</p>
+                    <div className="mt-1.5">
+                      <StatusBadge status={d.status} />
+                    </div>
                   </div>
-                  <StatusBadge status={d.status} />
                 </button>
               ))}
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border/60">
+        <Card className="min-w-0 border-border/60">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold text-foreground">Aktivitas Terkini</CardTitle>
           </CardHeader>
@@ -364,7 +380,7 @@ export function DashboardPage() {
                       <Activity className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm text-foreground"><span className="font-semibold">{a.userName.split(",")[0]}</span> <span className="text-muted-foreground">{a.description}</span></p>
+                      <p className="break-words text-sm text-foreground"><span className="font-semibold">{a.userName.split(",")[0]}</span> <span className="text-muted-foreground">{a.description}</span></p>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">{formatRelative(a.timestamp)}</p>
                     </div>
                   </div>
@@ -376,42 +392,85 @@ export function DashboardPage() {
       </div>
 
       {showOverall && perPic.length > 0 && (
-        <Card className="border-border/60">
+        <Card className="min-w-0 border-border/60">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold text-foreground">Rekap Cepat per PIC</CardTitle>
+            <p className="mt-0.5 text-xs text-muted-foreground">Ringkasan tindak lanjut setiap PIC.</p>
           </CardHeader>
-          <CardContent className="overflow-x-auto p-0">
-            <table className="w-full min-w-[720px] text-sm">
-              <thead>
-                <tr className="border-b border-border/60 bg-muted/60 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="px-4 py-3">PIC</th>
-                  <th className="px-4 py-3 text-center">Total</th>
-                  <th className="px-4 py-3 text-center">Aktif</th>
-                  <th className="px-4 py-3 text-center">Selesai</th>
-                  <th className="px-4 py-3 text-center">Tepat Waktu</th>
-                  <th className="px-4 py-3 text-center">Melebihi Waktu</th>
-                  <th className="px-4 py-3 text-center">% Selesai</th>
-                </tr>
-              </thead>
-              <tbody>
-                {perPic.map((r) => (
-                  <tr key={r.u.id} className="border-b border-border/40">
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-foreground">{r.u.displayName}</p>
-                      <p className="text-xs text-muted-foreground">{r.u.jabatan}</p>
-                    </td>
-                    <td className="px-4 py-3 text-center font-semibold">{r.total}</td>
-                    <td className="px-4 py-3 text-center font-semibold text-amber-700 dark:text-amber-300">{r.aktif}</td>
-                    <td className="px-4 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.selesai}</td>
-                    <td className="px-4 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.tepat}</td>
-                    <td className="px-4 py-3 text-center font-semibold text-red-700 dark:text-red-300">{r.terlambat}</td>
-                    <td className="px-4 py-3 text-center">
-                      <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${r.pct >= 80 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200" : r.pct >= 50 ? "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200" : "bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200"}`}>{r.pct}%</span>
-                    </td>
+          <CardContent className="p-0">
+            {/* Mobile cards */}
+            <div className="divide-y divide-border/50 border-t border-border/60 lg:hidden">
+              {perPic.map((r) => (
+                <div key={r.u.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">{r.u.displayName}</p>
+                      <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">{r.u.jabatan}</p>
+                    </div>
+                    <span
+                      className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        r.pct >= 80
+                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"
+                          : r.pct >= 50
+                            ? "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
+                            : "bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200"
+                      }`}
+                    >
+                      {r.pct}%
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-5 gap-1.5">
+                    {[
+                      { label: "Total", value: r.total, cls: "text-foreground" },
+                      { label: "Aktif", value: r.aktif, cls: "text-amber-700 dark:text-amber-300" },
+                      { label: "Selesai", value: r.selesai, cls: "text-emerald-700 dark:text-emerald-300" },
+                      { label: "Tepat", value: r.tepat, cls: "text-emerald-700 dark:text-emerald-300" },
+                      { label: "Lewat", value: r.terlambat, cls: "text-red-700 dark:text-red-300" },
+                    ].map((s) => (
+                      <div key={s.label} className="rounded-lg bg-muted/40 px-1 py-1.5 text-center">
+                        <p className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">{s.label}</p>
+                        <p className={`mt-0.5 text-sm font-bold ${s.cls}`}>{s.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto border-t border-border/60 lg:block">
+              <table className="w-full min-w-[720px] text-sm">
+                <thead>
+                  <tr className="border-b border-border/60 bg-muted/60 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th className="px-4 py-3">PIC</th>
+                    <th className="px-4 py-3 text-center">Total</th>
+                    <th className="px-4 py-3 text-center">Aktif</th>
+                    <th className="px-4 py-3 text-center">Selesai</th>
+                    <th className="px-4 py-3 text-center">Tepat Waktu</th>
+                    <th className="px-4 py-3 text-center">Melebihi Waktu</th>
+                    <th className="px-4 py-3 text-center">% Selesai</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {perPic.map((r) => (
+                    <tr key={r.u.id} className="border-b border-border/40 last:border-0">
+                      <td className="px-4 py-3">
+                        <p className="font-medium text-foreground">{r.u.displayName}</p>
+                        <p className="text-xs text-muted-foreground">{r.u.jabatan}</p>
+                      </td>
+                      <td className="px-4 py-3 text-center font-semibold">{r.total}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-amber-700 dark:text-amber-300">{r.aktif}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.selesai}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.tepat}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-red-700 dark:text-red-300">{r.terlambat}</td>
+                      <td className="px-4 py-3 text-center">
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${r.pct >= 80 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200" : r.pct >= 50 ? "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200" : "bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200"}`}>{r.pct}%</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </CardContent>
         </Card>
       )}

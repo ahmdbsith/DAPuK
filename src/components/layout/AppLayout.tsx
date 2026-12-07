@@ -143,8 +143,8 @@ export function AppLayout() {
         <Topbar onMobileMenuToggle={() => setMobileOpen(true)} />
         <SyncStatusBanner />
 
-        <main className="custom-scrollbar w-full flex-1 overflow-y-auto px-3 pb-6 pt-3 md:px-5 md:pt-4 lg:px-6">
-          <div key={location.pathname} className="animate-in fade-in slide-in-from-bottom-1 duration-300">
+        <main className="custom-scrollbar w-full flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6 pt-3 md:px-5 md:pt-4 lg:px-6">
+          <div key={location.pathname} className="min-w-0 animate-in fade-in slide-in-from-bottom-1 duration-300">
             <Suspense fallback={<RouteSkeleton />}>
               <Outlet />
             </Suspense>
