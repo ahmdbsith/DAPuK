@@ -16,6 +16,7 @@ import {
   MessageSquareWarning,
   FileText,
   ServerCog,
+  CalendarRange,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types";
@@ -55,6 +56,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
     group: "Laporan",
     items: [
       { to: "/laporan", icon: FileBarChart2, label: "Laporan" },
+      { to: "/laporan-bulanan", icon: CalendarRange, label: "Laporan Bulanan" },
       { to: "/monitoring-sla", icon: AlarmClock, label: "Monitoring SLA" },
       { to: "/arsip-bukti", icon: FolderOpen, label: "Arsip Bukti" },
       { to: "/rekap-pic", icon: Users, label: "Rekap per PIC" },
