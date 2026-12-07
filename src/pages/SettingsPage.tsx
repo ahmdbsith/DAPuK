@@ -170,13 +170,27 @@ export function SettingsPage() {
 
       <Card className="border-border/60">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-semibold"><Info className="h-4 w-4 text-primary" /> Tentang DAPuK</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold"><Info className="h-4 w-4 text-primary" /> Tentang & Panduan Singkat</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3 text-sm text-muted-foreground">
+        <CardContent className="space-y-4 text-sm text-muted-foreground">
           <p><span className="font-semibold text-foreground">DAPuK (Dashboard Pantau Kinerja)</span> adalah aplikasi monitoring tindak lanjut disposisi Kecamatan Sampung, Kabupaten Ponorogo.</p>
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="rounded-xl border border-border/60 p-3"><p className="font-medium text-foreground">Peran</p><p className="mt-1 text-xs">Pimpinan: disposisi/pilih PIC/overview. Admin: verifikasi, arahan, tenggat, kelola. PIC: progress, kendala, bukti laporan.</p></div>
-            <div className="rounded-xl border border-border/60 p-3"><p className="font-medium text-foreground">Prinsip</p><p className="mt-1 text-xs">Data real Firebase, PIC hanya melihat tugasnya, status otomatis berdasarkan tenggat, notifikasi in-app + push.</p></div>
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="rounded-xl border border-border/60 p-3">
+              <p className="font-medium text-foreground">Pimpinan</p>
+              <p className="mt-1 text-xs">Membuat disposisi, memilih PIC, dan melihat overview/statistik keseluruhan. Disposisi otomatis masuk ke alur Admin.</p>
+            </div>
+            <div className="rounded-xl border border-border/60 p-3">
+              <p className="font-medium text-foreground">Admin</p>
+              <p className="mt-1 text-xs">Input/verifikasi disposisi pimpinan, pilih PIC, isi arahan, set tenggat waktu, dan melihat overview/statistik keseluruhan.</p>
+            </div>
+            <div className="rounded-xl border border-border/60 p-3">
+              <p className="font-medium text-foreground">PIC</p>
+              <p className="mt-1 text-xs">Ubah status tindak lanjut, isi progress (%), isi kendala (jika ada), unggah bukti/laporan untuk menyelesaikan, dan melihat statistik milik sendiri.</p>
+            </div>
+          </div>
+          <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
+            <p className="font-medium text-foreground">Statistik yang dipantau</p>
+            <p className="mt-1 text-xs">Jumlah disposisi, Tertindaklanjuti, Tidak tertindaklanjuti, TL Tepat Waktu, TL Melebihi Waktu (berlaku keseluruhan dan per PIC).</p>
           </div>
         </CardContent>
       </Card>
