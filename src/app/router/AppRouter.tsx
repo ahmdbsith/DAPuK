@@ -39,6 +39,8 @@ const MatriksBulananPage = lazy(() => import("@/pages/MatriksBulananPage").then(
 const BebanKerjaPicPage = lazy(() => import("@/pages/BebanKerjaPicPage").then((m) => ({ default: m.BebanKerjaPicPage })));
 const RekapSuratKeluarPage = lazy(() => import("@/pages/RekapSuratKeluarPage").then((m) => ({ default: m.RekapSuratKeluarPage })));
 const DetailPicPage = lazy(() => import("@/pages/DetailPicPage").then((m) => ({ default: m.DetailPicPage })));
+const PusatLaporanPage = lazy(() => import("@/pages/PusatLaporanPage").then((m) => ({ default: m.PusatLaporanPage })));
+const TentangSistemPage = lazy(() => import("@/pages/TentangSistemPage").then((m) => ({ default: m.TentangSistemPage })));
 
 function ProtectedLayout() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -77,6 +79,7 @@ export function AppRouter() {
           <Route path="/disposisi/baru" element={<DisposisiFormPage />} />
           <Route path="/disposisi/:id" element={<DisposisiDetailPage />} />
           <Route path="/disposisi/:id/edit" element={<DisposisiFormPage />} />
+          <Route path="/pusat-laporan" element={<PusatLaporanPage />} />
           <Route path="/laporan" element={<LaporanPage />} />
           <Route path="/laporan-bulanan" element={<LaporanBulananPage />} />
           <Route path="/laporan-keterlambatan" element={<LaporanKeterlambatanPage />} />
@@ -96,6 +99,7 @@ export function AppRouter() {
           <Route path="/kontak-pic" element={<KontakPicPage />} />
           <Route path="/panduan" element={<PanduanPage />} />
           <Route path="/panduan-push" element={<PanduanPushPage />} />
+          <Route path="/tentang" element={<TentangSistemPage />} />
           <Route path="/notifikasi" element={<NotifikasiPage />} />
           <Route path="/profil" element={<ProfilPage />} />
           <Route path="/riwayat-saya" element={<RiwayatSayaPage />} />

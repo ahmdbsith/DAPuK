@@ -478,6 +478,7 @@ export function RouteSkeleton() {
 
   if (pathname === "/surat-masuk") return <SimpleTablePageSkeleton cols={5} rows={7} actions={2} />;
   if (pathname === "/surat-keluar") return <SimpleTablePageSkeleton cols={6} rows={7} actions={2} />;
+  if (pathname === "/pusat-laporan") return <LaporanSkeleton />;
   if (pathname === "/laporan") return <LaporanSkeleton />;
   if (pathname === "/laporan-bulanan") return <LaporanSkeleton />;
   if (pathname === "/laporan-keterlambatan") return <LaporanSkeleton />;
@@ -501,6 +502,7 @@ export function RouteSkeleton() {
   if (pathname === "/profil") return <ProfilSkeleton />;
   if (pathname === "/panduan") return <PanduanSkeleton />;
   if (pathname === "/panduan-push") return <PanduanSkeleton />;
+  if (pathname === "/tentang") return <PanduanSkeleton />;
 
   return <GenericSkeleton />;
 }

@@ -23,6 +23,7 @@ import {
   Phone,
   AlertTriangle,
   Flame,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types";
@@ -62,6 +63,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
   {
     group: "Laporan",
     items: [
+      { to: "/pusat-laporan", icon: FileBarChart2, label: "Pusat Laporan" },
       { to: "/laporan", icon: FileBarChart2, label: "Laporan" },
       { to: "/laporan-bulanan", icon: CalendarRange, label: "Laporan Bulanan" },
       { to: "/laporan-keterlambatan", icon: AlertTriangle, label: "Laporan Keterlambatan" },
@@ -79,6 +81,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
       { to: "/template-surat", icon: FileText, label: "Template Surat" },
       { to: "/panduan", icon: BookOpen, label: "Panduan" },
       { to: "/panduan-push", icon: BellRing, label: "Panduan Push" },
+      { to: "/tentang", icon: ShieldCheck, label: "Tentang Sistem" },
     ],
   },
   {
