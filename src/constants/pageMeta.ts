@@ -32,8 +32,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "/template-surat": "Kelola template surat dan dokumen administrasi.",
   "/audit-trail": "Riwayat aktivitas pengguna pada sistem DAPuK.",
   "/panduan": "Panduan penggunaan aplikasi DAPuK untuk setiap level pengguna.",
-  "/panduan-push": "Panduan setup dan troubleshooting push notifikasi.",
-  "/tentang": "Informasi tentang aplikasi DAPuK.",
   "/pengguna": "Daftar akun pengguna dan hak akses per peran di sistem DAPuK.",
   "/kontak-pic": "Daftar kontak PIC untuk koordinasi.",
   "/notifikasi": "Pusat notifikasi disposisi dan tindak lanjut pengguna.",

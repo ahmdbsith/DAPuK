@@ -168,6 +168,19 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      <Card className="border-border/60">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold"><Info className="h-4 w-4 text-primary" /> Tentang DAPuK</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm text-muted-foreground">
+          <p><span className="font-semibold text-foreground">DAPuK (Dashboard Pantau Kinerja)</span> adalah aplikasi monitoring tindak lanjut disposisi Kecamatan Sampung, Kabupaten Ponorogo.</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="rounded-xl border border-border/60 p-3"><p className="font-medium text-foreground">Peran</p><p className="mt-1 text-xs">Pimpinan: disposisi/pilih PIC/overview. Admin: verifikasi, arahan, tenggat, kelola. PIC: progress, kendala, bukti laporan.</p></div>
+            <div className="rounded-xl border border-border/60 p-3"><p className="font-medium text-foreground">Prinsip</p><p className="mt-1 text-xs">Data real Firebase, PIC hanya melihat tugasnya, status otomatis berdasarkan tenggat, notifikasi in-app + push.</p></div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="flex items-start gap-2 rounded-xl border border-border/60 bg-muted/30 p-4 text-sm text-muted-foreground">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <p>Data operasional disimpan di Firebase. Notifikasi in-app tersimpan di Firestore; notifikasi push dikirim ke perangkat yang telah berlangganan (subscription) dan memiliki izin notifikasi.</p>
