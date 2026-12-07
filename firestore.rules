@@ -39,14 +39,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // User notifications: user can read and acknowledge only their own notifications.
+    // User notifications: user can read, acknowledge, and delete their own notifications.
     match /dapuk_notifications/{notificationId} {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
       allow update: if signedIn()
         && resource.data.userId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt', 'updatedAt']);
       allow create: if isAdmin() || isPimpinan();
-      allow delete: if isAdmin();
+      allow delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
     // Activities / audit trail
@@ -54,6 +54,25 @@ service cloud.firestore {
       allow read: if isAdmin() || isPimpinan() || (isPIC() && resource.data.userId == request.auth.uid);
       allow create: if isStaff();
       allow update, delete: if isAdmin();
+    }
+
+    // Surat keluar
+    match /dapuk_surat_keluar/{suratId} {
+      allow read: if isAdmin() || isPimpinan();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Template surat/dokumen
+    match /dapuk_templates/{templateId} {
+      allow read: if isStaff();
+      allow create, update, delete: if isAdmin() || isPimpinan();
+    }
+
+    // Push subscriptions (user manages own; server uses Admin SDK)
+    match /pushSubscriptions/{subId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
   }
 }

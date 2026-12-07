@@ -487,6 +487,7 @@ export function RouteSkeleton() {
   if (pathname === "/audit-trail") return <SimpleTablePageSkeleton cols={5} rows={8} actions={1} />;
   if (pathname === "/pengguna") return <SimpleTablePageSkeleton cols={6} rows={7} actions={1} />;
   if (pathname === "/notifikasi") return <NotifikasiSkeleton />;
+  if (pathname === "/status-sistem") return <PengaturanSkeleton />;
   if (pathname === "/pengaturan") return <PengaturanSkeleton />;
   if (pathname === "/profil") return <ProfilSkeleton />;
   if (pathname === "/panduan") return <PanduanSkeleton />;

@@ -15,6 +15,7 @@ import {
   FolderOpen,
   MessageSquareWarning,
   FileText,
+  ServerCog,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types";
@@ -68,6 +69,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
     items: [
       { to: "/pengguna", icon: Users, label: "Pengguna", roles: ["PIMPINAN", "ADMIN"] },
       { to: "/profil", icon: UserCircle2, label: "Profil Saya" },
+      { to: "/status-sistem", icon: ServerCog, label: "Status Sistem" },
       { to: "/pengaturan", icon: Settings, label: "Pengaturan" },
     ],
   },
