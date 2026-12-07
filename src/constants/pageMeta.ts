@@ -16,6 +16,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/disposisi/baru": "Buat disposisi tugas prioritas baru untuk ditindaklanjuti.",
   "/laporan": "Rekapitulasi dan laporan kinerja tindak lanjut disposisi untuk bahan monitoring/evaluasi.",
   "/laporan-bulanan": "Rekap disposisi bulanan untuk evaluasi kinerja.",
+  "/pusat-export": "Ekspor data disposisi, pengguna, dan aktivitas.",
   "/monitoring-sla": "Monitoring tenggat waktu disposisi untuk mencegah keterlambatan tindak lanjut.",
   "/arsip-bukti": "Arsip bukti pelaporan disposisi yang telah diunggah oleh PIC.",
   "/rekap-pic": "Rekap kinerja tindak lanjut disposisi per PIC.",
