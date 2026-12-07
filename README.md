@@ -48,47 +48,64 @@
 
 ## Peran & Hak Akses (SOP)
 
-### Pimpinan
-- Membuat disposisi.
-- Memilih PIC.
-- Melihat overview/statistik keseluruhan.
-- (Secara sistem, disposisi dari Pimpinan masuk ke alur Admin).
+DAPuK memiliki tiga level akun dengan pembatasan akses berbasis peran di antarmuka dan Firestore.
 
-### Admin
-- Input/verifikasi disposisi Pimpinan.
-- Memilih/menetapkan PIC.
-- Mengisi arahan.
-- Menetapkan tenggat waktu.
-- Melihat overview/statistik keseluruhan.
-- Mengelola pengguna/data operasional.
+### Pimpinan
+- Dapat membuat disposisi.
+- Dapat memilih PIC saat membuat disposisi.
+- Tidak dapat mengubah disposisi setelah dibuat.
+- Tidak dapat mengisi arahan teknis atau tenggat waktu.
+- Disposisi otomatis masuk ke alur Administrator melalui notifikasi.
+- Dapat melihat overview dan statistik keseluruhan.
+- Dapat melihat detail disposisi, tetapi tidak dapat memverifikasi laporan atau mengubah parameter tindak lanjut.
+
+### Administrator
+- Dapat membuat/input disposisi.
+- Dapat memverifikasi disposisi dari Pimpinan.
+- Wajib memilih PIC.
+- Wajib mengisi arahan teknis.
+- Wajib menetapkan tenggat waktu.
+- Tersedia preset tenggat **+1 hari**, **+3 hari**, dan **+7 hari**.
+- Dapat mengubah parameter disposisi.
+- Dapat memverifikasi laporan PIC atau meminta revisi.
+- Dapat melihat overview dan seluruh statistik.
+- Dapat mengelola pengguna.
 
 ### PIC
-- Mengubah status tindak lanjut.
-- Mengisi progress (%).
-- Mengisi kendala (jika ada hambatan).
-- Mengisi laporan dengan upload bukti hasil kerja (untuk menyelesaikan disposisi).
-- Melihat statistik akun sendiri (data disposisi miliknya).
+- Hanya dapat melihat disposisi yang ditugaskan kepadanya.
+- Hanya dapat melihat statistik miliknya sendiri.
+- Dapat mengubah alur status tindak lanjut.
+- Dapat mengisi progress **0–100%**.
+- Dapat mengisi kendala apabila ada hambatan.
+- Dapat mengunggah laporan/bukti hasil kerja.
+- Upload bukti otomatis mengubah status menjadi selesai sesuai tenggat.
+- Tidak dapat mengubah PIC, arahan, tenggat, data utama, atau disposisi milik pengguna lain.
+- Nilai kendala dibersihkan dengan trim sebelum disimpan.
 
 ## Alur SOP DAPuK
 
-1. **Pimpinan** login ke DAPuK dan membuat disposisi tugas prioritas serta memilih PIC (diteruskan ke Admin secara sistem).
-2. **Admin** memverifikasi disposisi, menetapkan PIC pelaksana, mengisi arahan teknis, dan menetapkan tenggat waktu.
-3. **PIC** menerima disposisi, memproses tindak lanjut, memperbarui progress/kendala, lalu mengunggah bukti pelaporan saat selesai.
-4. **Sistem** memperbarui status secara otomatis:
-   - Selesai Tepat Waktu
-   - Selesai Melebihi Waktu
-   - Belum Selesai (lewat tenggat)
-5. **Pimpinan/Admin** memantau rekap kinerja dan statistik keseluruhan; PIC memantau statistik miliknya.
+1. **Pimpinan** login, membuat disposisi, dan memilih PIC. Disposisi diteruskan secara sistem kepada Administrator melalui notifikasi.
+2. **Administrator** memverifikasi disposisi, memastikan PIC, mengisi arahan teknis, dan menetapkan tenggat waktu.
+3. **PIC** menerima disposisi yang ditugaskan, mengubah status menjadi dibaca/proses, mengisi progress dan kendala, lalu mengunggah laporan/bukti saat pekerjaan selesai.
+4. **Sistem** menjalankan countdown berdasarkan tenggat dan otomatis menandai disposisi yang melewati tenggat sebagai **Belum Selesai**.
+5. Upload bukti oleh PIC menetapkan status penyelesaian secara otomatis menjadi **Selesai Tepat Waktu** atau **Selesai Melebihi Waktu**.
+6. **Administrator** dapat memverifikasi laporan atau meminta revisi. **Pimpinan** memantau detail, overview, dan hasil keseluruhan tanpa mengubah parameter tindak lanjut.
 
 ## Statistik Kinerja
 
-Statistik yang dipantau (keseluruhan dan per PIC):
+DAPuK menggunakan lima metrik utama:
 
-- **Jumlah Disposisi**
-- **Tertindaklanjuti**
-- **Tidak Tertindaklanjuti**
-- **TL Tepat Waktu**
-- **TL Melebihi Waktu**
+1. **Jumlah Disposisi**
+2. **Tertindaklanjuti**
+3. **Tidak Tertindaklanjuti**
+4. **TL Tepat Waktu**
+5. **TL Melebihi Waktu**
+
+Cakupan statistik:
+- **Pimpinan dan Administrator:** overview serta statistik keseluruhan.
+- **PIC:** statistik pribadi berdasarkan disposisi yang ditugaskan kepada akun tersebut.
+- **Pimpinan dan Administrator:** rekap kinerja per PIC.
+- Metrik digunakan pada dashboard, laporan kinerja, rekap PIC, matriks bulanan, laporan bulanan, dan laporan keterlambatan.
 
 ## Tech Stack
 
@@ -97,12 +114,10 @@ Statistik yang dipantau (keseluruhan dan per PIC):
 - **Vite 5** (build tool/dev server)
 - **React Router DOM 7** (routing SPA)
 - **Tailwind CSS 3** + `tailwindcss-animate`
-- **Radix UI** (primitif aksesibel: dialog, select, toast, dropdown, dll.)
+- **Radix UI Slot + Progress** (primitif UI yang digunakan)
 - **Lucide React** (ikon)
 - **Recharts** (grafik dashboard/laporan)
-- **TanStack React Query** (provider/query utilities)
-- **React Hook Form + Zod + @hookform/resolvers** (form/validasi)
-- **date-fns / react-day-picker** (tanggal)
+- **date-fns** (utilitas tanggal)
 - **Sonner** (toast/notification UI)
 - **class-variance-authority, clsx, tailwind-merge** (utility styling)
 
@@ -117,8 +132,6 @@ Statistik yang dipantau (keseluruhan dan per PIC):
 
 ### Dokumen/Utilitas
 - **pdfjs-dist** (preview PDF)
-- **docx-preview / docxtemplater / pizzip** (dokumen DOCX)
-- **qrcode** (QR code)
 
 ### Tooling
 - **TypeScript 5**
