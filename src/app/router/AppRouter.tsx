@@ -1,0 +1,81 @@
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { LoginPage } from "@/pages/LoginPage";
+import { NotFoundPage } from "@/pages/NotFoundPage";
+import { PageLoader } from "@/components/shared/LoadingSpinner";
+
+const DashboardPage = lazy(() => import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+const DisposisiListPage = lazy(() => import("@/pages/DisposisiListPage").then((m) => ({ default: m.DisposisiListPage })));
+const DisposisiDetailPage = lazy(() => import("@/pages/DisposisiDetailPage").then((m) => ({ default: m.DisposisiDetailPage })));
+const DisposisiFormPage = lazy(() => import("@/pages/DisposisiFormPage").then((m) => ({ default: m.DisposisiFormPage })));
+const PanduanPage = lazy(() => import("@/pages/PanduanPage").then((m) => ({ default: m.PanduanPage })));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const LaporanPage = lazy(() => import("@/pages/LaporanPage").then((m) => ({ default: m.LaporanPage })));
+const AuditTrailPage = lazy(() => import("@/pages/AuditTrailPage").then((m) => ({ default: m.AuditTrailPage })));
+const PenggunaPage = lazy(() => import("@/pages/PenggunaPage").then((m) => ({ default: m.PenggunaPage })));
+const SuratMasukPage = lazy(() => import("@/pages/SuratMasukPage").then((m) => ({ default: m.SuratMasukPage })));
+const SuratKeluarPage = lazy(() => import("@/pages/SuratKeluarPage").then((m) => ({ default: m.SuratKeluarPage })));
+
+const NotifikasiPage = lazy(() => import("@/pages/NotifikasiPage").then((m) => ({ default: m.NotifikasiPage })));
+const ProfilPage = lazy(() => import("@/pages/ProfilPage").then((m) => ({ default: m.ProfilPage })));
+const MonitoringSlaPage = lazy(() => import("@/pages/MonitoringSlaPage").then((m) => ({ default: m.MonitoringSlaPage })));
+const ArsipBuktiPage = lazy(() => import("@/pages/ArsipBuktiPage").then((m) => ({ default: m.ArsipBuktiPage })));
+const RekapPicPage = lazy(() => import("@/pages/RekapPicPage").then((m) => ({ default: m.RekapPicPage })));
+const KendalaPage = lazy(() => import("@/pages/KendalaPage").then((m) => ({ default: m.KendalaPage })));
+
+function ProtectedLayout() {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return <PageLoader />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  return <AppLayout />;
+}
+
+function GuestGuard({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return <PageLoader />;
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  return <>{children}</>;
+}
+
+export function AppRouter() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            <GuestGuard>
+              <LoginPage />
+            </GuestGuard>
+          }
+        />
+
+        <Route element={<ProtectedLayout />}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/surat-masuk" element={<SuratMasukPage />} />
+          <Route path="/surat-keluar" element={<SuratKeluarPage />} />
+          <Route path="/disposisi" element={<DisposisiListPage />} />
+          <Route path="/disposisi/baru" element={<DisposisiFormPage />} />
+          <Route path="/disposisi/:id" element={<DisposisiDetailPage />} />
+          <Route path="/disposisi/:id/edit" element={<DisposisiFormPage />} />
+          <Route path="/laporan" element={<LaporanPage />} />
+          <Route path="/monitoring-sla" element={<MonitoringSlaPage />} />
+          <Route path="/arsip-bukti" element={<ArsipBuktiPage />} />
+          <Route path="/rekap-pic" element={<RekapPicPage />} />
+          <Route path="/kendala" element={<KendalaPage />} />
+          <Route path="/audit-trail" element={<AuditTrailPage />} />
+          <Route path="/pengguna" element={<PenggunaPage />} />
+          <Route path="/panduan" element={<PanduanPage />} />
+          <Route path="/notifikasi" element={<NotifikasiPage />} />
+          <Route path="/profil" element={<ProfilPage />} />
+          <Route path="/pengaturan" element={<SettingsPage />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
+  );
+}

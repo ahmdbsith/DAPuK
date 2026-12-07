@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+
+    // Foto dokumentasi: upload hanya oleh pengguna terautentikasi melalui preset terbatas.
+    match /dapuk/foto/{userId}/{fileName} {
+      allow read: if signedIn() && (request.auth.uid == userId || request.auth.token.role == 'ADMIN' || request.auth.token.role == 'PIMPINAN');
+      allow write: if signedIn() && request.auth.uid == userId
+        && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png|image/webp');
+      allow delete: if signedIn() && (request.auth.uid == userId || request.auth.token.role == 'ADMIN');
+    }
+
+    // Bukti pelaporan disposisi
+    match /dapuk/bukti/{disposisiId}/{fileName} {
+      function isManager() { return signedIn() && (request.auth.token.role == 'ADMIN' || request.auth.token.role == 'PIMPINAN'); }
+      function isPic() { return signedIn() && request.auth.token.role == 'PIC'; }
+      allow read: if signedIn() && (isManager() || request.auth.token.role == 'PIC');
+      allow write: if isPic()
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/jpeg|image/png|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      allow delete: if isManager();
+    }
+  }
+}

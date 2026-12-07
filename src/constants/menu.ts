@@ -1,0 +1,76 @@
+import {
+  LayoutDashboard,
+  ClipboardList,
+  Mail,
+  Send,
+  Settings,
+  FilePlus2,
+  BookOpen,
+  FileBarChart2,
+  History,
+  Users,
+  Bell,
+  UserCircle2,
+  AlarmClock,
+  FolderOpen,
+  MessageSquareWarning,
+  type LucideIcon,
+} from "lucide-react";
+import type { UserRole } from "@/types";
+
+export interface AppMenuItem {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  roles?: UserRole[]; // if omitted, all roles
+  badgeKey?: "disposisi";
+  children?: AppMenuItem[];
+}
+
+export interface AppMenuGroup {
+  group: string;
+  items: AppMenuItem[];
+}
+
+export const MENU_GROUPS: AppMenuGroup[] = [
+  {
+    group: "Utama",
+    items: [
+      { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+      { to: "/surat-masuk", icon: Mail, label: "Surat Masuk" },
+      { to: "/surat-keluar", icon: Send, label: "Surat Keluar" },
+      { to: "/disposisi", icon: ClipboardList, label: "Disposisi", badgeKey: "disposisi" },
+      { to: "/notifikasi", icon: Bell, label: "Notifikasi" },
+      {
+        to: "/disposisi/baru",
+        icon: FilePlus2,
+        label: "Buat Disposisi",
+        roles: ["PIMPINAN", "ADMIN"],
+      },
+    ],
+  },
+  {
+    group: "Laporan",
+    items: [
+      { to: "/laporan", icon: FileBarChart2, label: "Laporan" },
+      { to: "/monitoring-sla", icon: AlarmClock, label: "Monitoring SLA" },
+      { to: "/arsip-bukti", icon: FolderOpen, label: "Arsip Bukti" },
+      { to: "/rekap-pic", icon: Users, label: "Rekap per PIC" },
+      { to: "/kendala", icon: MessageSquareWarning, label: "Kendala" },
+      { to: "/audit-trail", icon: History, label: "Aktivitas" },
+      { to: "/panduan", icon: BookOpen, label: "Panduan" },
+    ],
+  },
+  {
+    group: "Sistem",
+    items: [
+      { to: "/pengguna", icon: Users, label: "Pengguna", roles: ["PIMPINAN", "ADMIN"] },
+      { to: "/profil", icon: UserCircle2, label: "Profil Saya" },
+      { to: "/pengaturan", icon: Settings, label: "Pengaturan" },
+    ],
+  },
+];
+
+export const ALL_MENU_ITEMS: AppMenuItem[] = MENU_GROUPS.flatMap((g) =>
+  g.items.flatMap((item) => (item.children?.length ? item.children : [item])),
+);

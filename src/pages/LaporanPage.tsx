@@ -1,0 +1,322 @@
+import { useMemo, useState } from "react";
+import { Printer, Filter, Download } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useDapuk, computeStats } from "@/context/DapukContext";
+import { APP_ORG, APP_UNIT, STATUS_LABELS, STATUS_BADGE_CLASSES, STATUS_DOT_CLASSES } from "@/constants";
+import type { DisposisiStatus } from "@/types";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/useToast";
+
+const STATUS_OPTIONS: { value: "ALL" | DisposisiStatus; label: string }[] = [
+  { value: "ALL", label: "Semua Status" },
+  { value: "BELUM_DIBACA", label: "Belum Dibaca" },
+  { value: "DIBACA", label: "Dibaca" },
+  { value: "PROSES", label: "Proses Tindak Lanjut" },
+  { value: "SELESAI_TEPAT", label: "Selesai (Tepat Waktu)" },
+  { value: "SELESAI_TERLAMBAT", label: "Selesai (Melebihi Waktu)" },
+  { value: "BELUM_SELESAI", label: "Belum Selesai" },
+];
+
+export function LaporanPage() {
+  const { profile } = useAuth();
+  const { visibleDisposisi, disposisi, users } = useDapuk();
+  const role = profile?.role ?? "PIC";
+  const isPic = role === "PIC";
+
+  const [status, setStatus] = useState<"ALL" | DisposisiStatus>("ALL");
+  const [picId, setPicId] = useState<string>("ALL");
+  const [fromDate, setFromDate] = useState<string>("");
+  const [toDate, setToDate] = useState<string>("");
+
+  const base = isPic ? visibleDisposisi : disposisi;
+  const picUsers = users.filter((u) => u.role === "PIC");
+
+  const filtered = useMemo(() => {
+    return base.filter((d) => {
+      if (status !== "ALL" && d.status !== status) return false;
+      if (!isPic && picId !== "ALL" && d.picId !== picId) return false;
+      if (fromDate) {
+        const from = new Date(fromDate + "T00:00:00").getTime();
+        if (new Date(d.tanggalDisposisi).getTime() < from) return false;
+      }
+      if (toDate) {
+        const to = new Date(toDate + "T23:59:59").getTime();
+        if (new Date(d.tanggalDisposisi).getTime() > to) return false;
+      }
+      return true;
+    }).sort((a, b) => new Date(a.tanggalDisposisi).getTime() - new Date(b.tanggalDisposisi).getTime());
+  }, [base, status, picId, isPic, fromDate, toDate]);
+
+  const stats = useMemo(() => computeStats(filtered), [filtered]);
+
+  const perPic = useMemo(() => {
+    if (isPic) return [];
+    return picUsers.map((u) => {
+      const list = base.filter((d) => d.picId === u.id);
+      const s = computeStats(list);
+      return { user: u, ...s };
+    }).filter((r) => r.total > 0 || true);
+  }, [isPic, picUsers, base]);
+
+  const printedAt = new Date().toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" });
+
+  const exportCsv = () => {
+    const header = ["No","Nomor Agenda","Nomor Surat","Perihal","Asal Surat","PIC","Jabatan","Tanggal Disposisi","Tenggat","Progress","Status","Bukti Pelaporan","Kendala"];
+    const rows = filtered.map((d, i) => [
+      i + 1,
+      d.nomorAgenda,
+      d.nomorSurat,
+      d.perihal,
+      d.asalSurat,
+      d.picNama,
+      d.picJabatan,
+      formatDateTime(d.tanggalDisposisi),
+      formatDateTime(d.tenggatWaktu),
+      `${d.progress}%`,
+      STATUS_LABELS[d.status],
+      d.buktiPelaporan?.name || "-",
+      (d.kendala || "-").replace(/\n/g, " "),
+    ]);
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = [header, ...rows].map((r) => r.map(esc).join(",")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `rekap-disposisi-dapuk-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: "CSV berhasil dibuat", description: `${rows.length} data berhasil diekspor.`, variant: "success" });
+  };
+
+  const exportExcel = () => {
+    const header = ["No","Nomor Agenda","Nomor Surat","Perihal","Asal Surat","PIC","Jabatan","Tanggal Disposisi","Tenggat","Progress","Status","Bukti Pelaporan","Kendala"];
+    const rows = filtered.map((d, i) => [
+      i + 1, d.nomorAgenda, d.nomorSurat, d.perihal, d.asalSurat, d.picNama, d.picJabatan,
+      formatDateTime(d.tanggalDisposisi), formatDateTime(d.tenggatWaktu), `${d.progress}%`,
+      STATUS_LABELS[d.status], d.buktiPelaporan?.name || "-", (d.kendala || "-")
+    ]);
+    const esc = (v: unknown) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #999;padding:6px;font-size:12px}th{background:#e8eef7}</style></head><body>
+      <h3>Rekap Disposisi DAPuK - Kecamatan Sampung</h3>
+      <p>Dicetak: ${esc(printedAt)}</p>
+      <table><thead><tr>${header.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+    const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `rekap-disposisi-dapuk-${new Date().toISOString().slice(0, 10)}.xls`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast({ title: "Excel berhasil dibuat", description: `${rows.length} data berhasil diekspor.`, variant: "success" });
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between print:hidden">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">Rekap & Laporan</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Rekapitulasi kinerja tindak lanjut disposisi untuk monitoring dan bahan laporan.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={exportCsv} className="gap-2">
+            <Download className="h-4 w-4" /> CSV
+          </Button>
+          <Button variant="outline" onClick={exportExcel} className="gap-2">
+            <Download className="h-4 w-4" /> Excel
+          </Button>
+          <Button variant="outline" onClick={() => window.print()} className="gap-2">
+            <Printer className="h-4 w-4" /> Cetak / Simpan PDF
+          </Button>
+        </div>
+      </div>
+
+      {/* Print header */}
+      <div className="hidden print:block">
+        <div className="border-b-2 border-slate-800 pb-3 text-center">
+          <p className="text-sm font-bold uppercase tracking-wide">{APP_ORG}</p>
+          <p className="text-base font-extrabold uppercase">{APP_UNIT}</p>
+          <p className="mt-2 text-sm font-semibold">REKAPITULASI LAPORAN KINERJA TINDAK LANJUT DISPOSISI (DAPuK)</p>
+          <p className="mt-1 text-xs text-slate-600">Dicetak: {printedAt} • Oleh: {profile?.displayName}</p>
+          <p className="mt-1 text-xs text-slate-600">Periode: {fromDate ? formatDate(fromDate) : "-"} s/d {toDate ? formatDate(toDate) : "-"} {status !== "ALL" ? `• Status: ${STATUS_LABELS[status]}` : ""} {!isPic && picId !== "ALL" ? `• PIC: ${(picUsers.find(p=>p.id===picId)?.displayName || picId)}` : ""}</p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <Card className="border-border/60 print:hidden">
+        <CardContent className="flex flex-col gap-3 p-4 lg:flex-row lg:items-end">
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Filter className="h-4 w-4 text-muted-foreground" /> Filter
+          </div>
+          <div className="flex-1">
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">Status</label>
+            <Select
+              value={status}
+              onChange={(value) => setStatus(value as any)}
+              aria-label="Filter status"
+              options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            />
+          </div>
+          {!isPic && (
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">PIC Pelaksana</label>
+              <Select
+                value={picId}
+                onChange={setPicId}
+                aria-label="Filter PIC"
+                options={[{ value: "ALL", label: "Semua PIC" }, ...picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))]}
+              />
+            </div>
+          )}
+          <div>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">Dari Tanggal</label>
+            <DatePicker value={fromDate} onChange={setFromDate} aria-label="Dari tanggal" />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
+            <DatePicker value={toDate} onChange={setToDate} aria-label="Sampai tanggal" />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Summary */}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {[
+          { label: "Jumlah Disposisi", value: stats.total, cls: "text-slate-900 bg-white border-slate-200" },
+          { label: "Tertindak Lanjuti", value: stats.tertindakLanjuti, cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
+          { label: "Tidak Tertindak Lanjuti", value: stats.tidakTertindakLanjuti, cls: "text-amber-700 bg-amber-50 border-amber-200" },
+          { label: "TL Tepat Waktu", value: stats.tepatWaktu, cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
+          { label: "TL Melebihi Waktu", value: stats.melebihiWaktu, cls: "text-red-700 bg-red-50 border-red-200" },
+        ].map((c) => (
+          <div key={c.label} className={`rounded-xl border p-4 ${c.cls}`}>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{c.label}</p>
+            <p className="mt-2 text-3xl font-black">{c.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Per PIC recap (admin/pimpinan) */}
+      {!isPic && (
+        <Card className="border-border/60">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">Rekap per PIC (Seluruh Staf)</CardTitle>
+          </CardHeader>
+          <CardContent className="overflow-x-auto p-0">
+            <table className="w-full min-w-[760px] text-sm">
+              <thead>
+                <tr className="border-b border-border/60 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <th className="px-4 py-3">PIC / Jabatan</th>
+                  <th className="px-4 py-3 text-center">Total</th>
+                  <th className="px-4 py-3 text-center">Tertindak Lanjuti</th>
+                  <th className="px-4 py-3 text-center">Belum TL</th>
+                  <th className="px-4 py-3 text-center">Tepat Waktu</th>
+                  <th className="px-4 py-3 text-center">Melebihi Waktu</th>
+                  <th className="px-4 py-3 text-center">% Selesai</th>
+                </tr>
+              </thead>
+              <tbody>
+                {perPic.map((r) => {
+                  const pct = r.total === 0 ? 0 : Math.round((r.tertindakLanjuti / r.total) * 100);
+                  return (
+                    <tr key={r.user.id} className="border-b border-border/40">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-foreground">{r.user.displayName}</p>
+                        <p className="text-xs text-muted-foreground">{r.user.jabatan}</p>
+                      </td>
+                      <td className="px-4 py-3 text-center font-semibold">{r.total}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-emerald-700">{r.tertindakLanjuti}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-amber-700">{r.tidakTertindakLanjuti}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-emerald-700">{r.tepatWaktu}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-red-700">{r.melebihiWaktu}</td>
+                      <td className="px-4 py-3 text-center">
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${pct >= 80 ? "bg-emerald-100 text-emerald-800" : pct >= 50 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>{pct}%</span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Detail table */}
+      <Card className="border-border/60">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold">Daftar Rincian Disposisi ({filtered.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="overflow-x-auto p-0">
+          <table className="w-full min-w-[980px] text-sm">
+            <thead>
+              <tr className="border-b border-border/60 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-4 py-3">No</th>
+                <th className="px-4 py-3">No. Agenda / Perihal</th>
+                <th className="px-4 py-3">PIC</th>
+                <th className="px-4 py-3">Tenggat</th>
+                <th className="px-4 py-3">Progress</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Bukti</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">Tidak ada data.</td></tr>
+              ) : filtered.map((d, i) => (
+                <tr key={d.id} className="border-b border-border/40 align-top">
+                  <td className="px-4 py-3 text-muted-foreground">{i + 1}</td>
+                  <td className="px-4 py-3">
+                    <p className="font-semibold text-foreground">{d.perihal}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{d.nomorAgenda} • {d.asalSurat}</p>
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-foreground">{d.picNama}</p>
+                    <p className="text-xs text-muted-foreground">{d.picJabatan}</p>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <p>{formatDate(d.tenggatWaktu, "dd/MM/yyyy")}</p>
+                    <p className="text-xs text-muted-foreground">{formatDate(d.tenggatWaktu, "HH:mm")} WIB</p>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
+                        <div className={`h-full rounded-full ${d.progress >= 100 ? "bg-emerald-500" : "bg-sky-500"}`} style={{ width: `${d.progress}%` }} />
+                      </div>
+                      <span className="text-xs font-medium">{d.progress}%</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold ${STATUS_BADGE_CLASSES[d.status]}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />
+                      {STATUS_LABELS[d.status]}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-xs">
+                    {d.buktiPelaporan ? <span className="font-medium text-emerald-700">Ada</span> : <span className="text-muted-foreground">-</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
+
+      <div className="hidden print:block pt-8 text-sm">
+        <div className="flex justify-end">
+          <div className="text-center">
+            <p>Sampung, {new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>
+            <p className="mt-1">Mengetahui,</p>
+            <p className="font-semibold">Camat Sampung</p>
+            <div className="h-20" />
+            <p className="font-semibold underline">BAMBANG PRIYONO, S.Sos., M.M.</p>
+            <p className="text-xs">NIP. 197306151998031005</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

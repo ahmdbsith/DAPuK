@@ -1,0 +1,63 @@
+{
+  "name": "DAPuK - Dashboard Pantau Kinerja Kecamatan Sampung",
+  "short_name": "DAPuK",
+  "description": "Dashboard Pantau Kinerja dan monitoring tindak lanjut disposisi Kecamatan Sampung, Kabupaten Ponorogo.",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f2a4a",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "government",
+    "business"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/dapuk.webp", "sizes": "any", "type": "image/webp", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "/dapuk.webp",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Disposisi",
+      "short_name": "Disposisi",
+      "url": "/disposisi",
+      "icons": [
+        {
+          "src": "/dapuk.webp",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Buat Disposisi",
+      "short_name": "Buat",
+      "url": "/disposisi/baru",
+      "icons": [
+        {
+          "src": "/dapuk.webp",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

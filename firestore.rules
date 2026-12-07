@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return get(/databases/$(database)/documents/dapuk_users/$(request.auth.uid)); }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/dapuk_users/$(request.auth.uid)); }
+    function role() { return hasProfile() ? userDoc().data.role : ""; }
+    function isAdmin() { return role() == "ADMIN"; }
+    function isPimpinan() { return role() == "PIMPINAN"; }
+    function isPIC() { return role() == "PIC"; }
+    function isStaff() { return isAdmin() || isPimpinan() || isPIC(); }
+
+    // Users: user can read own profile; admin can manage all
+    match /dapuk_users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin() || isPimpinan());
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Disposisi
+    match /dapuk_disposisi/{disposisiId} {
+      allow read: if isAdmin() || isPimpinan() || (isPIC() && resource.data.picId == request.auth.uid);
+      allow create: if isAdmin() || isPimpinan();
+      // Admin/Pimpinan dapat mengatur seluruh parameter disposisi.
+      // PIC hanya boleh mengubah field tindak lanjut miliknya sendiri.
+      allow update: if isAdmin() || isPimpinan() || (
+        isPIC()
+        && resource.data.picId == request.auth.uid
+        && request.resource.data.picId == resource.data.picId
+        && request.resource.data.dibuatOlehId == resource.data.dibuatOlehId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'progress', 'kendala', 'buktiPelaporan',
+          'dibacaAt', 'diprosesAt', 'selesaiAt', 'updatedAt', 'perluRevisi'
+        ])
+        && request.resource.data.progress is int
+        && request.resource.data.progress >= 0
+        && request.resource.data.progress <= 100
+      );
+      allow delete: if isAdmin();
+    }
+
+    // User notifications: user can read and acknowledge only their own notifications.
+    match /dapuk_notifications/{notificationId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt', 'updatedAt']);
+      allow create: if isAdmin() || isPimpinan();
+      allow delete: if isAdmin();
+    }
+
+    // Activities / audit trail
+    match /dapuk_activities/{activityId} {
+      allow read: if isAdmin() || isPimpinan() || (isPIC() && resource.data.userId == request.auth.uid);
+      allow create: if isStaff();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
