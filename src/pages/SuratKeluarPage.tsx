@@ -14,6 +14,8 @@ import { toast } from "@/hooks/useToast";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/ui/date-picker";
+import { SuratKeluarSummaryCards } from "@/components/surat-keluar/SuratKeluarSummaryCards";
+import { SuratKeluarRegisterTable } from "@/components/surat-keluar/SuratKeluarRegisterTable";
 
 interface DraftSuratKeluar {
   id: string;
@@ -326,11 +328,7 @@ export function SuratKeluarPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Card><CardContent className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total surat</p><p className="mt-1 text-2xl font-extrabold">{suratSummary.total}</p><p className="text-xs text-muted-foreground">Register aktif</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Draft</p><p className="mt-1 text-2xl font-extrabold text-amber-600">{suratSummary.draft}</p><p className="text-xs text-muted-foreground">Menunggu penerbitan</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Terkirim</p><p className="mt-1 text-2xl font-extrabold text-emerald-600">{suratSummary.terkirim}</p><p className="text-xs text-muted-foreground">Naskah telah diterbitkan</p></CardContent></Card>
-      </div>
+      <SuratKeluarSummaryCards total={suratSummary.total} draft={suratSummary.draft} terkirim={suratSummary.terkirim} />
 
       <Card>
         <CardHeader className="pb-3">
@@ -359,44 +357,14 @@ export function SuratKeluarPage() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3">Nomor Keluar</th>
-                  <th className="px-4 py-3">Tanggal</th>
-                  <th className="px-4 py-3">Perihal</th>
-                  <th className="px-4 py-3">Kepada</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filteredDrafts.map((d) => (
-                  <tr key={d.id} className="hover:bg-muted/30">
-                    <td className="whitespace-nowrap px-4 py-3 font-semibold">{d.nomorKeluar}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDate(d.tanggal)}</td>
-                    <td className="min-w-[220px] px-4 py-3">{d.perihal}</td>
-                    <td className="px-4 py-3">{d.kepada}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant={d.status === "TERKIRIM" ? "success" : "secondary"}>
-                        {d.status === "TERKIRIM" ? "Terkirim" : "Draft"}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex justify-end gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => setPreviewDraft(d)}>Lihat</Button>
-                        <Button size="sm" variant="ghost" onClick={() => setHistoryDraft(d)}>Riwayat</Button>
-                        {canManage && d.status === "DRAFT" && <Button size="sm" variant="ghost" onClick={() => editDraft(d)}>Edit</Button>}
-                        <Button size="sm" variant="ghost" onClick={() => window.print()}>Cetak</Button>
-                        {canManage && <Button size="sm" variant="ghost" onClick={() => removeDraft(d.id)} aria-label={`Hapus ${d.nomorKeluar}`} className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SuratKeluarRegisterTable
+            rows={filteredDrafts}
+            canManage={canManage}
+            onPreview={(d) => setPreviewDraft(d as any)}
+            onHistory={(d) => setHistoryDraft(d as any)}
+            onEdit={(d) => editDraft(d as any)}
+            onDelete={(id) => removeDraft(id)}
+          />
           {filteredDrafts.length === 0 && (
             <div className="p-10 text-center text-sm text-muted-foreground">
               Tidak ada surat yang sesuai pencarian atau filter status.
