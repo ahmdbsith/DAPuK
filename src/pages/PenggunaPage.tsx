@@ -21,7 +21,7 @@ import { useDapuk } from "@/context/DapukContext";
 import { deleteManagedUser } from "@/services/userAdminApi";
 import { ROLE_LABELS, ROLE_DESCRIPTIONS } from "@/constants";
 import type { UserRole, UserProfile } from "@/types";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Navigate } from "react-router-dom";
@@ -266,17 +266,17 @@ export function PenggunaPage() {
   return (
     <div className="space-y-5">
       {/* Ringkasan akun */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         {summaryCards.map((item) => (
-          <Card key={item.key} className="border-border/60">
-            <CardContent className="flex items-start gap-3 p-4">
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.tone}`}>
-                <item.icon className="h-5 w-5" />
+          <Card key={item.key} title={item.hint} className="border-border/60">
+            <CardContent className="flex items-start gap-2.5 p-3 sm:gap-3 sm:p-4">
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${item.tone}`}>
+                <item.icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
-                <p className="mt-0.5 text-2xl font-extrabold leading-none text-foreground">{item.value}</p>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted-foreground">{item.hint}</p>
+                <p className="text-[10px] font-medium text-muted-foreground sm:text-xs">{item.label}</p>
+                <p className="mt-0.5 text-xl font-extrabold leading-none text-foreground sm:text-2xl">{item.value}</p>
+                <p className="mt-1 hidden line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:block">{item.hint}</p>
               </div>
             </CardContent>
           </Card>
@@ -286,10 +286,7 @@ export function PenggunaPage() {
       <Card className="border-border/60">
         <CardHeader className="pb-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <CardTitle className="text-base font-semibold">Daftar Akun</CardTitle>
-              <CardDescription>Kelola data, peran, dan status akun pengguna DAPuK.</CardDescription>
-            </div>
+            <CardTitle className="text-base font-semibold">Daftar Akun</CardTitle>
             {canManage && (
               <Button onClick={startAdd} className="h-10 shrink-0 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary/90">
                 <Plus className="h-4 w-4" /> Tambah Pengguna
