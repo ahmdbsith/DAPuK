@@ -1,15 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Menu, Moon, Sun, Maximize, Minimize,
-  LogOut, User as UserIcon, ShieldCheck, UserCog, UserRound, WifiOff,
+  LogOut, User as UserIcon, WifiOff,
+  Camera, ChevronDown, KeyRound, Save, ImagePlus,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useDapuk } from "@/context/DapukContext";
 import { ROLE_LABELS } from "@/constants";
 import { getPageMeta } from "@/constants/pageMeta";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
   DropdownMenuSeparator, DropdownMenuTrigger,
@@ -17,23 +17,14 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
-import type { UserRole } from "@/types";
+import { toast } from "@/hooks/useToast";
+import { changeOwnPassword } from "@/lib/firebase/auth";
+import { patchDoc } from "@/lib/firebase/firestore";
+import { uploadPhotoToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
 
 interface TopbarProps {
   onMobileMenuToggle?: () => void;
 }
-
-const roleIcon: Record<UserRole, React.ElementType> = {
-  PIMPINAN: ShieldCheck,
-  ADMIN: UserCog,
-  PIC: UserRound,
-};
-
-const roleBadgeClass: Record<UserRole, string> = {
-  PIMPINAN: "bg-amber-100 text-amber-800 border-amber-200",
-  ADMIN: "bg-sky-100 text-sky-800 border-sky-200",
-  PIC: "bg-emerald-100 text-emerald-800 border-emerald-200",
-};
 
 export function Topbar({ onMobileMenuToggle }: TopbarProps) {
   const location = useLocation();
@@ -49,7 +40,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
     const next = !isDark;
     setIsDark(next);
     document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("dapuk-theme", next ? "dark" : "light");
+    localStorage.setItem("theme", next ? "dark" : "light");
   };
 
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -64,13 +55,80 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
   };
 
   const [profileDialog, setProfileDialog] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [newPass, setNewPass] = useState("");
+  const [confirmPass, setConfirmPass] = useState("");
+  const [passBusy, setPassBusy] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
   const displayName = profile?.displayName ?? "Pengguna";
   const role = profile?.role ?? "PIC";
   const roleLabel = ROLE_LABELS[role];
+  const avatarSrc = avatarPreview || profile?.avatar || "";
 
   const handleLogout = async () => {
     await logout();
     navigate("/login");
+  };
+
+  const resetProfileDialog = (open: boolean) => {
+    setProfileDialog(open);
+    if (!open) {
+      setShowPassword(false);
+      setNewPass("");
+      setConfirmPass("");
+      setAvatarPreview(null);
+    }
+  };
+
+  const handleAvatarPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !profile) return;
+    if (!isCloudinaryConfigured) {
+      toast({ title: "Cloudinary belum dikonfigurasi", description: "Upload foto profil belum tersedia.", variant: "destructive" });
+      return;
+    }
+    const localUrl = URL.createObjectURL(file);
+    setAvatarPreview(localUrl);
+    setAvatarBusy(true);
+    try {
+      const uploaded = await uploadPhotoToCloudinary(file, "dapuk/avatars");
+      await patchDoc("dapuk_users", profile.uid, { avatar: uploaded.secure_url });
+      setAvatarPreview(uploaded.secure_url ?? null);
+      toast({ title: "Foto profil diperbarui", description: "Foto profil berhasil disimpan.", variant: "success" });
+    } catch (error) {
+      setAvatarPreview(null);
+      toast({ title: "Gagal mengunggah foto", description: error instanceof Error ? error.message : "Terjadi kesalahan.", variant: "destructive" });
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPass || newPass.length < 4) {
+      toast({ title: "Password tidak valid", description: "Password minimal 4 karakter.", variant: "destructive" });
+      return;
+    }
+    if (newPass !== confirmPass) {
+      toast({ title: "Password tidak sama", description: "Konfirmasi password harus sama.", variant: "destructive" });
+      return;
+    }
+    setPassBusy(true);
+    try {
+      await changeOwnPassword(newPass);
+      setNewPass("");
+      setConfirmPass("");
+      setShowPassword(false);
+      toast({ title: "Password diperbarui", description: "Password akun Anda berhasil diubah.", variant: "success" });
+    } catch (error) {
+      toast({ title: "Gagal mengubah password", description: error instanceof Error ? error.message : "Terjadi kesalahan.", variant: "destructive" });
+    } finally {
+      setPassBusy(false);
+    }
   };
 
   return (
@@ -145,26 +203,90 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
         </DropdownMenu>
       </div>
 
-      <Dialog open={profileDialog} onOpenChange={setProfileDialog}>
-        <DialogContent className="z-[100] max-w-sm rounded-2xl border-border/70 bg-popover shadow-2xl">
+      <Dialog open={profileDialog} onOpenChange={resetProfileDialog}>
+        <DialogContent className="z-[100] max-h-[90vh] max-w-md overflow-y-auto rounded-2xl border-border/70 bg-popover shadow-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserIcon className="h-4 w-4" /> Profil Pengguna
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 pt-2">
-            {[
-              { label: "Nama Lengkap", value: displayName },
-              { label: "NIP", value: profile?.nip ?? "-" },
-              { label: "Jabatan", value: profile?.jabatan ?? "-" },
-              { label: "Unit Kerja", value: profile?.unitKerja ?? "-" },
-              { label: "Peran Akses", value: roleLabel },
-            ].map((item) => (
-              <div key={item.label} className="space-y-1.5">
-                <p className="text-xs text-muted-foreground">{item.label}</p>
-                <div className="rounded-lg border border-border/50 bg-muted/40 p-2.5 text-sm font-semibold">{item.value}</div>
+
+          <div className="space-y-4 pt-1">
+            <div className="flex items-center gap-4 rounded-xl border border-border/60 bg-muted/20 p-3">
+              <div className="relative shrink-0">
+                {avatarSrc ? (
+                  <img src={avatarSrc} alt={displayName} className="h-16 w-16 rounded-2xl object-cover ring-2 ring-border" />
+                ) : (
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0f2a4a] text-xl font-black text-white">
+                    {displayName.charAt(0)}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={avatarBusy}
+                  className="absolute -bottom-1.5 -right-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-foreground shadow-sm hover:bg-muted disabled:opacity-60"
+                  aria-label="Ubah foto profil"
+                  title="Ubah foto profil"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                </button>
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleAvatarPick} />
               </div>
-            ))}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-foreground">{displayName}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{roleLabel}</p>
+                <Button type="button" variant="ghost" size="sm" className="mt-2 h-7 gap-1.5 px-2 text-xs" onClick={() => fileRef.current?.click()} disabled={avatarBusy}>
+                  <ImagePlus className="h-3.5 w-3.5" /> {avatarBusy ? "Mengunggah..." : "Ganti Foto"}
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { label: "Nama Lengkap", value: displayName },
+                { label: "Username", value: profile?.username ?? "-" },
+                { label: "NIP", value: profile?.nip ?? "-" },
+                { label: "Jabatan", value: profile?.jabatan ?? "-" },
+                { label: "Unit Kerja", value: profile?.unitKerja ?? "-" },
+                { label: "Peran Akses", value: roleLabel },
+              ].map((item) => (
+                <div key={item.label} className="space-y-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{item.label}</p>
+                  <div className="rounded-lg border border-border/50 bg-muted/30 px-2.5 py-2 text-sm font-medium text-foreground">{item.value}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-xl border border-border/60">
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left"
+              >
+                <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <KeyRound className="h-4 w-4 text-primary" /> Ubah Password
+                </span>
+                <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${showPassword ? "rotate-180" : ""}`} />
+              </button>
+              {showPassword && (
+                <div className="border-t border-border/60 px-3 pb-3 pt-3">
+                  <form onSubmit={handleChangePassword} className="space-y-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">Password Baru</label>
+                      <Input type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} placeholder="Password baru" minLength={4} autoComplete="new-password" />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">Konfirmasi Password</label>
+                      <Input type="password" value={confirmPass} onChange={(e) => setConfirmPass(e.target.value)} placeholder="Ulangi password" minLength={4} autoComplete="new-password" />
+                    </div>
+                    <Button type="submit" disabled={passBusy} size="sm" className="gap-2 bg-[#0f2a4a] text-white hover:bg-[#163a63]">
+                      <Save className="h-3.5 w-3.5" /> {passBusy ? "Menyimpan..." : "Simpan Password"}
+                    </Button>
+                  </form>
+                </div>
+              )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
