@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Bell, Clock, AlertTriangle, FilePlus2, CheckCircle2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -121,11 +122,20 @@ export function NotificationBell() {
     if (ids.length) void markAllNotificationsRead(ids);
   }, [open, remoteItems]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const iconTone = (tone: Notif["tone"]) => {
-    if (tone === "red") return "bg-red-100 text-red-700";
-    if (tone === "amber") return "bg-amber-100 text-amber-700";
-    if (tone === "green") return "bg-emerald-100 text-emerald-700";
-    return "bg-blue-100 text-blue-700";
+    if (tone === "red") return "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300";
+    if (tone === "amber") return "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300";
+    if (tone === "green") return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300";
+    return "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300";
   };
 
   const Icon = ({ tone }: { tone: Notif["tone"] }) => {
@@ -146,52 +156,66 @@ export function NotificationBell() {
         )}
       </Button>
 
-      {open && (
+      {open && createPortal(
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-50 mt-2 w-[min(340px,calc(100vw-1.5rem))] rounded-xl border border-border/60 bg-card shadow-xl">
-            <div className="flex items-center justify-between border-b border-border/50 px-4 py-3">
-              <div>
+          <div
+            className="fixed inset-0 z-[80] bg-slate-950/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-0"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-label="Notifikasi"
+            className="fixed left-3 right-3 top-[4.5rem] z-[90] flex max-h-[calc(100dvh-5.5rem)] flex-col overflow-hidden rounded-2xl border border-border/60 bg-card shadow-2xl sm:left-auto sm:right-3 sm:w-[360px]"
+          >
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/50 px-3.5 py-2.5 sm:px-4 sm:py-3">
+              <div className="min-w-0">
                 <p className="text-sm font-bold text-foreground">Notifikasi</p>
-                <p className="text-[11px] text-muted-foreground">Pengingat tenggat & aktivitas disposisi</p>
+                <p className="hidden text-[11px] text-muted-foreground sm:block">Pengingat tenggat & aktivitas disposisi</p>
               </div>
-              <div className="flex items-center gap-2">
-                {count > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">{count} baru</span>}
+              <div className="flex shrink-0 items-center gap-2">
+                {count > 0 && (
+                  <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                    {count} baru
+                  </span>
+                )}
                 {unreadRemoteIds.length > 0 && (
-                  <button type="button" onClick={() => void markAllNotificationsRead(unreadRemoteIds)} className="text-[10px] font-semibold text-primary hover:underline">Tandai dibaca</button>
+                  <button type="button" onClick={() => void markAllNotificationsRead(unreadRemoteIds)} className="whitespace-nowrap text-[10px] font-semibold text-primary hover:underline">
+                    Tandai dibaca
+                  </button>
                 )}
               </div>
             </div>
-            <div className="max-h-[360px] overflow-y-auto p-2">
+            <div className="min-h-0 flex-1 overflow-y-auto p-1.5 sm:max-h-[360px] sm:flex-none sm:p-2">
               {mergedItems.length === 0 ? (
                 <div className="px-3 py-8 text-center text-sm text-muted-foreground">Tidak ada notifikasi saat ini.</div>
               ) : mergedItems.map((n) => (
                 <button
                   key={n.id}
                   onClick={() => { if (n.source === "remote" && n.remoteId && !n.readAt) void markNotificationRead(n.remoteId); setOpen(false); navigate(n.to); }}
-                  className={`flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-muted/50 ${n.source === "remote" && !n.readAt ? "bg-primary/[0.03]" : ""}`}
+                  className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-muted/50 sm:gap-3 sm:px-3 sm:py-2.5 ${n.source === "remote" && !n.readAt ? "bg-primary/[0.03]" : ""}`}
                 >
-                  <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${iconTone(n.tone)}`}>
+                  <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:h-8 sm:w-8 ${iconTone(n.tone)}`}>
                     <Icon tone={n.tone} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-semibold text-foreground">{n.title}</p>
+                      <p className="text-[11px] font-semibold leading-snug text-foreground sm:text-xs">{n.title}</p>
                       {n.source === "remote" && !n.readAt && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />}
                     </div>
-                    <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">{n.desc}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-muted-foreground sm:text-[11px]">{n.desc}</p>
                     <p className="mt-1 text-[10px] text-muted-foreground">{formatRelative(n.time)}</p>
                   </div>
                 </button>
               ))}
             </div>
-            <div className="border-t border-border/50 p-2">
+            <div className="border-t border-border/50 p-1.5 sm:p-2">
               <button onClick={() => { setOpen(false); navigate('/disposisi'); }} className="w-full rounded-lg px-3 py-2 text-xs font-semibold text-primary hover:bg-muted/50">
                 Lihat semua disposisi
               </button>
             </div>
           </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );
