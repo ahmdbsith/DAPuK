@@ -495,6 +495,7 @@ export function RouteSkeleton() {
   if (pathname === "/pengaturan") return <PengaturanSkeleton />;
   if (pathname === "/profil") return <ProfilSkeleton />;
   if (pathname === "/panduan") return <PanduanSkeleton />;
+  if (pathname === "/panduan-push") return <PanduanSkeleton />;
 
   return <GenericSkeleton />;
 }

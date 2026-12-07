@@ -69,6 +69,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
       { to: "/audit-trail", icon: History, label: "Aktivitas" },
       { to: "/template-surat", icon: FileText, label: "Template Surat" },
       { to: "/panduan", icon: BookOpen, label: "Panduan" },
+      { to: "/panduan-push", icon: BellRing, label: "Panduan Push" },
     ],
   },
   {
