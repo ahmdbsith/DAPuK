@@ -57,6 +57,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
 
   const [profileDialog, setProfileDialog] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [currentPass, setCurrentPass] = useState("");
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [passBusy, setPassBusy] = useState(false);
@@ -114,6 +115,10 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentPass) {
+      toast({ title: "Password lama diperlukan", description: "Masukkan password lama untuk verifikasi.", variant: "destructive" });
+      return;
+    }
     if (!newPass || newPass.length < 4) {
       toast({ title: "Password tidak valid", description: "Password minimal 4 karakter.", variant: "destructive" });
       return;
@@ -124,7 +129,8 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
     }
     setPassBusy(true);
     try {
-      await changeOwnPassword(newPass);
+      await changeOwnPassword(currentPass, newPass);
+      setCurrentPass("");
       setNewPass("");
       setConfirmPass("");
       setShowPassword(false);
@@ -285,6 +291,10 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
               {showPassword && (
                 <div className="border-t border-border/60 px-3 pb-3 pt-3">
                   <form onSubmit={handleChangePassword} className="space-y-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">Password Lama</label>
+                      <Input type="password" value={currentPass} onChange={(e) => setCurrentPass(e.target.value)} placeholder="Password lama" autoComplete="current-password" />
+                    </div>
                     <div>
                       <label className="mb-1 block text-xs font-medium text-muted-foreground">Password Baru</label>
                       <Input type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} placeholder="Password baru" minLength={4} autoComplete="new-password" />

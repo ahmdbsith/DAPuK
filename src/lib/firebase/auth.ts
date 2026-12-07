@@ -1,4 +1,4 @@
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, updatePassword, type User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, updatePassword, EmailAuthProvider, reauthenticateWithCredential, type User } from "firebase/auth";
 import { firebaseApp, isFirebaseConfigured } from "./config";
 
 export const auth = isFirebaseConfigured && firebaseApp ? getAuth(firebaseApp) : null;
@@ -37,13 +37,29 @@ export async function logoutFirebase() {
   await signOut(auth);
 }
 
-export async function changeOwnPassword(newPassword: string) {
+export async function changeOwnPassword(currentPassword: string, newPassword: string) {
   if (!auth?.currentUser) throw new Error("Sesi login tidak ditemukan.");
+  if (!currentPassword) throw new Error("Masukkan password lama.");
   if (!newPassword || newPassword.length < 4) throw new Error("Password minimal 4 karakter.");
+  if (currentPassword === newPassword) throw new Error("Password baru harus berbeda dari password lama.");
+  const email = auth.currentUser.email;
+  if (!email) throw new Error("Email akun tidak ditemukan. Hubungi Administrator.");
+
   try {
+    const credential = EmailAuthProvider.credential(email, currentPassword);
+    await reauthenticateWithCredential(auth.currentUser, credential);
     await updatePassword(auth.currentUser, newPassword);
   } catch (error: any) {
     const code = String(error?.code || "");
+    if (["auth/wrong-password", "auth/invalid-credential", "auth/invalid-login-credentials"].includes(code)) {
+      throw new Error("Password lama salah.");
+    }
+    if (code === "auth/too-many-requests") {
+      throw new Error("Terlalu banyak percobaan. Silakan coba lagi nanti.");
+    }
+    if (code === "auth/weak-password") {
+      throw new Error("Password terlalu lemah. Gunakan minimal 4 karakter.");
+    }
     if (code === "auth/requires-recent-login") {
       throw new Error("Sesi login sudah lama. Silakan logout lalu login kembali, kemudian coba ubah password lagi.");
     }

@@ -129,9 +129,11 @@ export function SettingsPage() {
   const supported = isPushSupported();
 
   // password state
+  const [currentPass, setCurrentPass] = useState("");
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [passBusy, setPassBusy] = useState(false);
+  const [showCurrentPass, setShowCurrentPass] = useState(false);
   const [showNewPass, setShowNewPass] = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
 
@@ -191,6 +193,10 @@ export function SettingsPage() {
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentPass) {
+      toast({ title: "Password lama diperlukan", description: "Masukkan password lama untuk verifikasi.", variant: "destructive" });
+      return;
+    }
     if (!newPass || newPass.length < 4) {
       toast({ title: "Password tidak valid", description: "Password minimal 4 karakter.", variant: "destructive" });
       return;
@@ -201,9 +207,11 @@ export function SettingsPage() {
     }
     setPassBusy(true);
     try {
-      await changeOwnPassword(newPass);
+      await changeOwnPassword(currentPass, newPass);
+      setCurrentPass("");
       setNewPass("");
       setConfirmPass("");
+      setShowCurrentPass(false);
       setShowNewPass(false);
       setShowConfirmPass(false);
       toast({ title: "Password diperbarui", description: "Password akun Anda berhasil diubah.", variant: "success" });
@@ -442,6 +450,32 @@ export function SettingsPage() {
             <CardContent>
               <form onSubmit={handleChangePassword} className="space-y-4">
                 <div>
+                  <label htmlFor="current-password" className="mb-1.5 block text-sm font-medium text-foreground">
+                    Password Lama
+                  </label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="current-password"
+                      type={showCurrentPass ? "text" : "password"}
+                      value={currentPass}
+                      onChange={(e) => setCurrentPass(e.target.value)}
+                      placeholder="Masukkan password lama"
+                      autoComplete="current-password"
+                      className="pl-9 pr-11"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPass((v) => !v)}
+                      className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                      aria-label={showCurrentPass ? "Sembunyikan password" : "Tampilkan password"}
+                    >
+                      {showCurrentPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
                   <label htmlFor="new-password" className="mb-1.5 block text-sm font-medium text-foreground">
                     Password Baru
                   </label>
@@ -486,18 +520,20 @@ export function SettingsPage() {
                   )}
                 </div>
 
-                <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Kriteria password
-                  </p>
-                  <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                    <Requirement met={newPass.length >= 4}>Minimal 4 karakter</Requirement>
-                    <Requirement met={newPass.length >= 8}>Disarankan 8+ karakter</Requirement>
-                    <Requirement met={/[a-z]/.test(newPass) && /[A-Z]/.test(newPass)}>Huruf besar & kecil</Requirement>
-                    <Requirement met={/\d/.test(newPass)}>Mengandung angka</Requirement>
-                    <Requirement met={/[^A-Za-z0-9]/.test(newPass)}>Mengandung simbol</Requirement>
-                  </ul>
-                </div>
+                {newPass && (
+                  <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      Kriteria password
+                    </p>
+                    <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                      <Requirement met={newPass.length >= 4}>Minimal 4 karakter</Requirement>
+                      <Requirement met={newPass.length >= 8}>Disarankan 8+ karakter</Requirement>
+                      <Requirement met={/[a-z]/.test(newPass) && /[A-Z]/.test(newPass)}>Huruf besar & kecil</Requirement>
+                      <Requirement met={/\d/.test(newPass)}>Mengandung angka</Requirement>
+                      <Requirement met={/[^A-Za-z0-9]/.test(newPass)}>Mengandung simbol</Requirement>
+                    </ul>
+                  </div>
+                )}
 
                 <div>
                   <label htmlFor="confirm-password" className="mb-1.5 block text-sm font-medium text-foreground">
@@ -554,6 +590,12 @@ export function SettingsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2.5 text-sm text-muted-foreground">
+                <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">
+                  <Shield className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p className="text-xs leading-relaxed">
+                    Password di-hash secara aman oleh Firebase Authentication dan tidak pernah disimpan di database.
+                  </p>
+                </div>
                 {[
                   "Gunakan password yang unik dan tidak mudah ditebak.",
                   "Jangan bagikan akun atau password kepada orang lain.",
@@ -656,18 +698,18 @@ export function SettingsPage() {
                 <FileText className="h-4 w-4 text-primary" /> Notifikasi yang Akan Diterima
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-3">
+            <CardContent className="grid grid-cols-3 gap-2 sm:gap-3">
               {[
                 { icon: FileText, title: "Disposisi Baru", desc: "Saat disposisi baru masuk atau diteruskan kepada Anda." },
                 { icon: CalendarClock, title: "Pengingat Tenggat", desc: "Saat tenggat tindak lanjut mendekati batas waktu." },
                 { icon: BellRing, title: "Perubahan Status", desc: "Saat status atau progres tindak lanjut diperbarui." },
               ].map((item) => (
-                <div key={item.title} className="rounded-xl border border-border/60 bg-muted/20 p-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <item.icon className="h-4 w-4" />
+                <div key={item.title} className="rounded-lg border border-border/60 bg-muted/20 p-2.5 sm:rounded-xl sm:p-3">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary sm:h-8 sm:w-8">
+                    <item.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
-                  <p className="mt-2 text-sm font-semibold text-foreground">{item.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.desc}</p>
+                  <p className="mt-1.5 text-[11px] font-semibold leading-tight text-foreground sm:mt-2 sm:text-sm">{item.title}</p>
+                  <p className="mt-1 hidden text-xs leading-relaxed text-muted-foreground sm:block">{item.desc}</p>
                 </div>
               ))}
             </CardContent>
@@ -788,7 +830,7 @@ export function SettingsPage() {
                 <FileText className="h-4 w-4 text-primary" /> Statistik yang Dipantau
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <CardContent className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
               {[
                 "Jumlah Disposisi",
                 "Tertindaklanjuti",
@@ -796,8 +838,8 @@ export function SettingsPage() {
                 "TL Tepat Waktu",
                 "TL Melebihi Waktu",
               ].map((label) => (
-                <div key={label} className="rounded-xl border border-border/60 bg-muted/20 p-3">
-                  <p className="text-xs font-semibold text-foreground">{label}</p>
+                <div key={label} className="min-w-max rounded-lg border border-border/60 bg-muted/20 px-2.5 py-2 lg:min-w-0 lg:rounded-xl lg:p-3">
+                  <p className="text-[10px] font-semibold leading-tight text-foreground lg:text-xs">{label}</p>
                 </div>
               ))}
             </CardContent>
