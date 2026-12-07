@@ -55,7 +55,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className={`relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-100 p-4 transition-all duration-500 dark:bg-[#081120] sm:p-6 ${leaving ? "opacity-0 scale-[0.99]" : "opacity-100 scale-100"}`}>
+    <div className={`relative flex min-h-screen items-center justify-center overflow-x-hidden bg-slate-100 p-4 transition-all duration-500 dark:bg-[#081120] sm:p-6 ${leaving ? "opacity-0 scale-[0.99]" : "opacity-100 scale-100"}`}>
       {/* Animated background */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="login-wave login-wave-a" />
@@ -65,17 +65,6 @@ export function LoginPage() {
         <div className="login-orb-glow login-orb-glow-b" />
         <div className="login-grid-lines" />
       </div>
-
-      {/* Theme toggle */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        className="absolute right-4 top-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 shadow-sm backdrop-blur transition hover:scale-105 hover:bg-white dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:bg-slate-800 sm:right-6 sm:top-6"
-        aria-label={dark ? "Mode terang" : "Mode gelap"}
-        title={dark ? "Mode terang" : "Mode gelap"}
-      >
-        {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-      </button>
 
       {leaving && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-100/60 backdrop-blur-sm transition-opacity duration-300 dark:bg-[#081120]/70">
@@ -87,9 +76,9 @@ export function LoginPage() {
       )}
 
       {/* Card */}
-      <div className="relative z-20 flex w-full max-w-[980px] flex-col overflow-hidden rounded-[24px] border border-white/20 bg-white/80 shadow-[0_24px_80px_rgba(15,23,42,0.18)] backdrop-blur-md dark:border-slate-700/60 dark:bg-[#111a2b]/90 dark:shadow-[0_24px_80px_rgba(0,0,0,0.45)] md:min-h-[560px] md:flex-row">
+      <div className="relative z-20 flex w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border border-white/20 bg-white/80 shadow-[0_24px_80px_rgba(15,23,42,0.18)] backdrop-blur-md dark:border-slate-700/60 dark:bg-[#111a2b]/90 dark:shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:rounded-[24px] md:min-h-[560px] md:flex-row">
         {/* Left panel */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0a2540] via-[#123a63] to-[#1a5a8a] px-7 py-8 text-white md:w-[52%] md:px-10 md:py-10">
+        <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0a2540] via-[#123a63] to-[#1a5a8a] px-6 py-5 text-white md:w-[52%] md:px-10 md:py-10">
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-cyan-400/15 blur-3xl" />
             <div className="absolute -bottom-20 -right-10 h-72 w-72 rounded-full bg-blue-300/10 blur-3xl" />
@@ -113,17 +102,17 @@ export function LoginPage() {
           </div>
 
           <div className="relative">
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/95 p-2 shadow-lg ring-1 ring-white/30">
+            <div className="flex items-center gap-3 md:gap-4">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-lg ring-1 ring-white/30 md:h-14 md:w-14 md:rounded-2xl md:p-2">
                 <img src="/dapuk.svg" alt="Logo DAPuK" className="h-full w-full object-contain" />
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-200/90">{APP_ORG}</p>
-                <p className="mt-0.5 text-lg font-extrabold tracking-tight text-white">{APP_UNIT}</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-sky-200/90 md:text-[11px] md:tracking-[0.2em]">{APP_ORG}</p>
+                <p className="mt-0.5 text-base font-extrabold tracking-tight text-white md:text-lg">{APP_UNIT}</p>
               </div>
             </div>
 
-            <div className="mt-10 md:mt-14">
+            <div className="mt-10 hidden md:block md:mt-14">
               <p className="inline-flex items-center gap-2 rounded-full border border-sky-300/20 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-sky-100">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 Sistem Monitoring Disposisi
@@ -155,15 +144,26 @@ export function LoginPage() {
         </div>
 
         {/* Right panel / form */}
-        <div className="flex flex-1 flex-col justify-center bg-white px-6 py-8 dark:bg-[#121b2e] sm:px-10 md:px-12 md:py-10">
+        <div className="flex flex-1 flex-col justify-center bg-white px-5 py-6 dark:bg-[#121b2e] sm:px-10 sm:py-8 md:px-12 md:py-10">
           <div className="mx-auto w-full max-w-sm">
-            <div className="mb-8">
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Selamat datang</p>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Masuk ke {APP_NAME}</h2>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Gunakan username dan password akun Anda.</p>
+            <div className="mb-6 flex items-start justify-between gap-3 md:mb-8">
+              <div>
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Selamat datang</p>
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Masuk ke {APP_NAME}</h2>
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Gunakan username dan password akun Anda.</p>
+              </div>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-800"
+                aria-label={dark ? "Mode terang" : "Mode gelap"}
+                title={dark ? "Mode terang" : "Mode gelap"}
+              >
+                {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
               <div>
                 <label htmlFor="username" className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">Username</label>
                 <input
@@ -222,7 +222,7 @@ export function LoginPage() {
               </button>
             </form>
 
-            <p className="mt-8 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            <p className="mt-6 text-center text-[11px] text-slate-400 dark:text-slate-500 sm:mt-8">
               © {new Date().getFullYear()} {APP_UNIT}
             </p>
           </div>
