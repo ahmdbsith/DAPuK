@@ -72,6 +72,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
       { to: "/beban-kerja-pic", icon: Users, label: "Beban Kerja PIC" },
       { to: "/arsip-bukti", icon: FolderOpen, label: "Arsip Bukti" },
       { to: "/rekap-pic", icon: Users, label: "Rekap per PIC" },
+      { to: "/detail-pic", icon: UserCircle2, label: "Detail PIC" },
       { to: "/matriks-bulanan", icon: CalendarRange, label: "Matriks Bulanan" },
       { to: "/kendala", icon: MessageSquareWarning, label: "Kendala" },
       { to: "/audit-trail", icon: History, label: "Aktivitas" },

@@ -488,6 +488,7 @@ export function RouteSkeleton() {
   if (pathname === "/beban-kerja-pic") return <SimpleTablePageSkeleton cols={6} rows={6} actions={1} />;
   if (pathname === "/arsip-bukti") return <SimpleTablePageSkeleton cols={7} rows={7} actions={1} />;
   if (pathname === "/rekap-pic") return <LaporanSkeleton />;
+  if (pathname === "/detail-pic") return <LaporanSkeleton />;
   if (pathname === "/matriks-bulanan") return <LaporanSkeleton />;
   if (pathname === "/kendala") return <SimpleTablePageSkeleton cols={4} rows={6} actions={1} />;
   if (pathname === "/template-surat") return <SimpleTablePageSkeleton cols={4} rows={5} actions={1} />;
