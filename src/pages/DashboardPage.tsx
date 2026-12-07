@@ -145,7 +145,7 @@ export function DashboardPage() {
       </div>
 
       {/* Stats cards - 5 metrik wajib */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
         <StatCard
           label="Jumlah Disposisi"
           value={stats.total}
@@ -180,6 +180,7 @@ export function DashboardPage() {
           subtitle="Selesai oranye + Belum selesai merah"
           icon={AlertTriangle}
           tone="red"
+          className="col-span-2 xl:col-span-1"
         />
       </div>
 
