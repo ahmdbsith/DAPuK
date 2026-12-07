@@ -1,5 +1,8 @@
 import {
+  initializeFirestore,
   getFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   collection,
   doc,
   getDoc,
@@ -18,7 +21,22 @@ import {
 } from "firebase/firestore";
 import { firebaseApp, isFirebaseConfigured } from "./config";
 
-export const db = isFirebaseConfigured && firebaseApp ? getFirestore(firebaseApp) : null;
+// Cache IndexedDB (multi-tab) agar hemat baca & tetap responsif/offline-friendly.
+export const db = (() => {
+  if (!isFirebaseConfigured || !firebaseApp) return null;
+  try {
+    return initializeFirestore(firebaseApp, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    // Fallback bila sudah terinisialisasi / browser tidak mendukung persistence.
+    try {
+      return getFirestore(firebaseApp);
+    } catch {
+      return null;
+    }
+  }
+})();
 
 export function ensureDb() {
   if (!db) throw new Error("Firebase belum dikonfigurasi.");

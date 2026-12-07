@@ -5,8 +5,9 @@
  * - Web Push notification handler (FCM/WebPush).
  */
 
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE_NAME = `dapuk-shell-${VERSION}`;
+const MEDIA_CACHE = `dapuk-media-${VERSION}`;
 const SHELL_ASSETS = ["/", "/index.html", "/manifest.json", "/dapuk.webp", "/dapuk.svg"];
 
 self.addEventListener("install", (event) => {
@@ -23,7 +24,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== MEDIA_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -43,6 +44,21 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+
+  // Cache-first untuk gambar Cloudinary (hemat bandwidth/cost, cepat saat dibuka ulang)
+  if (url.origin === "https://res.cloudinary.com" && (request.destination === "image" || /\.(?:png|jpg|jpeg|webp|gif|svg)(?:\?|$)/i.test(url.pathname))) {
+    event.respondWith(
+      caches.open(MEDIA_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res && res.ok) cache.put(request, res.clone()).catch(() => undefined);
+        return res;
+      }).catch(() => fetch(request))
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/__/")) return;
   if (url.pathname.startsWith("/api/")) return;
