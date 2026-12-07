@@ -31,10 +31,10 @@ function TypeIcon({ type }: { type: DapukNotification["type"] }) {
 
 function typeTone(type: DapukNotification["type"]) {
   switch (type) {
-    case "SUCCESS": return "bg-emerald-100 text-emerald-700 border-emerald-200";
-    case "WARNING": return "bg-amber-100 text-amber-700 border-amber-200";
-    case "ERROR": return "bg-red-100 text-red-700 border-red-200";
-    default: return "bg-sky-100 text-sky-700 border-sky-200";
+    case "SUCCESS": return "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60";
+    case "WARNING": return "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60";
+    case "ERROR": return "bg-red-100 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900/60";
+    default: return "bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-900/60";
   }
 }
 
@@ -105,23 +105,23 @@ export function NotifikasiPage() {
         </Button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card className="border-border/60">
-          <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total</p>
-            <p className="mt-1 text-3xl font-black text-foreground">{items.length}</p>
+          <CardContent className="p-2.5 sm:p-4">
+            <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground sm:text-xs">Total</p>
+            <p className="mt-1 text-xl font-black leading-none text-foreground sm:mt-1.5 sm:text-3xl">{items.length}</p>
           </CardContent>
         </Card>
-        <Card className="border-amber-200 bg-amber-50/40">
-          <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">Belum Dibaca</p>
-            <p className="mt-1 text-3xl font-black text-amber-700">{unreadCount}</p>
+        <Card className="border-amber-200 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/30">
+          <CardContent className="p-2.5 sm:p-4">
+            <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-amber-700 dark:text-amber-300 sm:text-xs">Belum Dibaca</p>
+            <p className="mt-1 text-xl font-black leading-none text-amber-700 dark:text-amber-300 sm:mt-1.5 sm:text-3xl">{unreadCount}</p>
           </CardContent>
         </Card>
-        <Card className="border-emerald-200 bg-emerald-50/40">
-          <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Sudah Dibaca</p>
-            <p className="mt-1 text-3xl font-black text-emerald-700">{items.length - unreadCount}</p>
+        <Card className="border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+          <CardContent className="p-2.5 sm:p-4">
+            <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-emerald-700 dark:text-emerald-300 sm:text-xs">Sudah Dibaca</p>
+            <p className="mt-1 text-xl font-black leading-none text-emerald-700 dark:text-emerald-300 sm:mt-1.5 sm:text-3xl">{items.length - unreadCount}</p>
           </CardContent>
         </Card>
       </div>
@@ -132,8 +132,8 @@ export function NotifikasiPage() {
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <Bell className="h-4 w-4 text-primary" /> Daftar Notifikasi
             </CardTitle>
-            <div className="grid gap-2 sm:grid-cols-3">
-              <div className="relative">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="relative col-span-2 sm:col-span-1">
                 <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <input
                   value={query}
@@ -198,7 +198,7 @@ export function NotifikasiPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2 sm:pl-4">
+                  <div className="flex shrink-0 items-center justify-end gap-2 sm:justify-start sm:pl-4">
                     {item.route && (
                       <Button variant="outline" size="sm" onClick={() => { if (!item.readAt) void markNotificationRead(item.id); navigate(item.route || "/dashboard"); }}>
                         Buka
