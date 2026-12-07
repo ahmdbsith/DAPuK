@@ -267,7 +267,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const hasAssignment = !!(pic && input.tenggatWaktu);
     const d: Disposisi = {
       id: uid("dsp"),
-      nomorAgenda: `${seq}/DSP/SMP/2026`,
+      nomorAgenda: `${seq}/DSP/SMP/${new Date().getFullYear()}`,
       nomorSurat: input.nomorSurat,
       tanggalSurat: input.tanggalSurat,
       tanggalDisposisi: nowIso(),
@@ -334,7 +334,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     if (!existing) return;
     const pic = input.picId ? users.find((u) => u.id === input.picId) : null;
     const next = { ...existing, nomorSurat: input.nomorSurat?.trim() ?? existing.nomorSurat, tanggalSurat: input.tanggalSurat ?? existing.tanggalSurat, asalSurat: input.asalSurat?.trim() ?? existing.asalSurat, perihal: input.perihal?.trim() ?? existing.perihal, isiDisposisi: input.isiDisposisi?.trim() ?? existing.isiDisposisi, sifat: input.sifat ?? existing.sifat, arahanTeknis: input.arahanTeknis?.trim() ?? existing.arahanTeknis, tenggatWaktu: input.tenggatWaktu ?? existing.tenggatWaktu, picId: pic ? pic.id : (input.picId === "" ? "" : existing.picId), picNama: pic ? pic.displayName : (input.picId === "" ? "(Belum ditetapkan)" : existing.picNama), picJabatan: pic ? pic.jabatan : (input.picId === "" ? "-" : existing.picJabatan), updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { return; } }
+    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
     setDisposisi((prev) => prev.map((d) => {
       if (d.id !== id) return d;
       const pic = input.picId ? users.find((u) => u.id === input.picId) : null;
@@ -369,7 +369,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const existing = disposisi.find((d) => d.id === id);
     if (!existing) return;
     const next = { ...existing, picId: pic.id, picNama: pic.displayName, picJabatan: pic.jabatan, arahanTeknis: input.arahanTeknis, tenggatWaktu: input.tenggatWaktu, catatanAdmin: input.catatanAdmin ?? existing.catatanAdmin, diverifikasiAdminId: currentUser.id, diverifikasiAdminNama: currentUser.displayName, status: (existing.status === "BELUM_DIBACA" || existing.status === "DIBACA") ? "BELUM_DIBACA" as const : existing.status, updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { return; } }
+    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
     setDisposisi((prev) => prev.map((d) => {
       if (d.id !== id) return d;
       return {
@@ -410,9 +410,8 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const target = disposisi.find((d) => d.id === id);
     if (!target || target.status !== "BELUM_DIBACA" || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
     const next = { ...target, status: "DIBACA" as const, dibacaAt: nowIso(), updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { return; } }
+    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
     setDisposisi((prev) => prev.map((d) => {
-       if (d.id !== id) return d;
       if (d.id !== id) return d;
       if (d.status !== "BELUM_DIBACA") return d;
       // Only the assigned PIC should trigger this
@@ -436,7 +435,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const target = disposisi.find((d) => d.id === id);
     if (!target || (target.status !== "DIBACA" && target.status !== "BELUM_DIBACA") || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
     const next = { ...target, status: "PROSES" as const, dibacaAt: target.dibacaAt ?? nowIso(), diprosesAt: nowIso(), updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { return; } }
+    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
     setDisposisi((prev) => prev.map((d) => {
       if (d.id !== id) return d;
       if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return d;
@@ -461,7 +460,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const target = disposisi.find((d) => d.id === id);
     if (!target || target.status !== "PROSES" || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
     const next = { ...target, progress: clamped, kendala, updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { return; } }
+    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
     setDisposisi((prev) => prev.map((d) => {
       if (d.id !== id) return d;
       if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return d;

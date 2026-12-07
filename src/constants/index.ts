@@ -7,14 +7,6 @@ export const APP_UNIT = "Kecamatan Sampung";
 export const APP_ADDRESS = "Jalan Raya Sampung Nomor 01, Kecamatan Sampung, Kabupaten Ponorogo 63454";
 export const SOP_NUMBER = "065 / 01 / SOP-DAPUK / 405.30.08 / 2026";
 export const SOP_EFFECTIVE_DATE = "November 2026";
-export const SOP_LEGAL_BASIS = [
-  "UU No. 20 Tahun 2023 tentang Aparatur Sipil Negara",
-  "PP No. 30 Tahun 2019 tentang Penilaian Kinerja PNS",
-  "Permenpan RB No. 35 Tahun 2012 tentang Pedoman Penyusunan SOP Administrasi Pemerintahan",
-  "Permenpan RB No. 6 Tahun 2022 tentang Pengelolaan Kinerja Pegawai ASN",
-  "Perbup Ponorogo tentang Kedudukan, Susunan Organisasi, Uraian Tugas dan Fungsi Kecamatan",
-] as const;
-export const APP_TAGLINE = "Pengendalian Kinerja & Monitoring Tindak Lanjut Disposisi";
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   PIMPINAN: "Pimpinan",
@@ -35,26 +27,6 @@ export const STATUS_LABELS: Record<DisposisiStatus, string> = {
   SELESAI_TEPAT: "Selesai (Tepat Waktu)",
   SELESAI_TERLAMBAT: "Selesai (Melebihi Waktu)",
   BELUM_SELESAI: "Belum Selesai",
-};
-
-export const STATUS_SHORT_LABELS: Record<DisposisiStatus, string> = {
-  BELUM_DIBACA: "Belum Dibaca",
-  DIBACA: "Dibaca",
-  PROSES: "Proses Tindak Lanjut",
-  SELESAI_TEPAT: "Selesai",
-  SELESAI_TERLAMBAT: "Selesai (Terlambat)",
-  BELUM_SELESAI: "Belum Selesai",
-};
-
-export type BadgeTone = "red" | "blue" | "yellow" | "green" | "orange" | "gray";
-
-export const STATUS_TONE: Record<DisposisiStatus, BadgeTone> = {
-  BELUM_DIBACA: "red",
-  DIBACA: "blue",
-  PROSES: "yellow",
-  SELESAI_TEPAT: "green",
-  SELESAI_TERLAMBAT: "orange",
-  BELUM_SELESAI: "red",
 };
 
 export const STATUS_BADGE_CLASSES: Record<DisposisiStatus, string> = {
@@ -87,12 +59,4 @@ export const SIFAT_BADGE_CLASSES: Record<string, string> = {
 export function isOverdue(tenggatWaktu: string, status: DisposisiStatus): boolean {
   if (status === "SELESAI_TEPAT" || status === "SELESAI_TERLAMBAT" || status === "BELUM_SELESAI") return false;
   return new Date(tenggatWaktu).getTime() < Date.now();
-}
-
-export function isDoneStatus(status: DisposisiStatus): boolean {
-  return status === "SELESAI_TEPAT" || status === "SELESAI_TERLAMBAT";
-}
-
-export function isPendingStatus(status: DisposisiStatus): boolean {
-  return status === "BELUM_DIBACA" || status === "DIBACA" || status === "PROSES" || status === "BELUM_SELESAI";
 }

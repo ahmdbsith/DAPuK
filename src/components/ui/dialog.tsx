@@ -32,17 +32,59 @@ const DialogOverlay = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
 ));
 DialogOverlay.displayName = "DialogOverlay";
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const DialogContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { hideClose?: boolean }>(
   ({ className, children, hideClose, ...props }, ref) => {
     const { open, onOpenChange } = React.useContext(DialogContext);
+    const panelRef = React.useRef<HTMLDivElement | null>(null);
 
     React.useEffect(() => {
       if (!open) return;
-      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onOpenChange?.(false); };
+      const previous = document.activeElement as HTMLElement | null;
+      const panel = panelRef.current;
+      const focusFirst = () => {
+        const nodes = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+        if (nodes && nodes.length > 0) nodes[0].focus();
+        else panel?.focus();
+      };
+      const raf = requestAnimationFrame(focusFirst);
+
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          onOpenChange?.(false);
+          return;
+        }
+        if (e.key !== "Tab" || !panel) return;
+        const nodes = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+          (el) => el.offsetParent !== null,
+        );
+        if (nodes.length === 0) {
+          e.preventDefault();
+          panel.focus();
+          return;
+        }
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      };
+
       document.addEventListener("keydown", onKey);
       const prev = document.body.style.overflow;
       document.body.style.overflow = "hidden";
-      return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+      return () => {
+        cancelAnimationFrame(raf);
+        document.removeEventListener("keydown", onKey);
+        document.body.style.overflow = prev;
+        previous?.focus?.();
+      };
     }, [open, onOpenChange]);
 
     if (!open) return null;
@@ -51,11 +93,16 @@ const DialogContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" onClick={() => onOpenChange?.(false)} />
         <div
-          ref={ref}
+          ref={(node) => {
+            panelRef.current = node;
+            if (typeof ref === "function") ref(node);
+            else if (ref) (ref as unknown as { current: HTMLDivElement | null }).current = node;
+          }}
           role="dialog"
           aria-modal="true"
+          tabIndex={-1}
           className={cn(
-            "relative z-10 grid w-full max-w-lg gap-4 rounded-2xl border border-border bg-background p-6 shadow-2xl animate-in fade-in-0 zoom-in-95 duration-200",
+            "relative z-10 grid w-full max-w-lg gap-4 rounded-2xl border border-border bg-background p-6 shadow-2xl outline-none animate-in fade-in-0 zoom-in-95 duration-200",
             className,
           )}
           {...props}

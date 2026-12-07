@@ -1,4 +1,4 @@
-import { getCollection, upsertDoc, removeDoc, db, collection, onSnapshot } from "@/lib/firebase/firestore";
+import { getCollection, upsertDoc, removeDoc } from "@/lib/firebase/firestore";
 
 export interface SuratTemplate {
   id: string;
@@ -24,13 +24,4 @@ export async function saveTemplate(template: SuratTemplate): Promise<void> {
 
 export async function deleteTemplate(id: string): Promise<void> {
   await removeDoc(COLLECTION, id);
-}
-
-export function subscribeTemplates(onChange: (items: SuratTemplate[]) => void, onError?: (err: unknown) => void) {
-  if (!db) return () => {};
-  return onSnapshot(collection(db, COLLECTION), (snap) => {
-    const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<SuratTemplate, "id">) })) as SuratTemplate[];
-    items.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
-    onChange(items);
-  }, (err) => onError?.(err));
 }

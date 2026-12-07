@@ -14,7 +14,13 @@ service cloud.firestore {
     // Users: user can read own profile; admin can manage all
     match /dapuk_users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin() || isPimpinan());
-      allow create, update, delete: if isAdmin();
+      allow create, delete: if isAdmin();
+      // Pengguna boleh memperbarui foto profilnya sendiri, tanpa mengubah peran/status/data lain.
+      allow update: if isAdmin() || (
+        signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar', 'updatedAt'])
+      );
     }
 
     // Disposisi
@@ -52,7 +58,10 @@ service cloud.firestore {
     // Activities / audit trail
     match /dapuk_activities/{activityId} {
       allow read: if isAdmin() || isPimpinan() || (isPIC() && resource.data.userId == request.auth.uid);
-      allow create: if isStaff();
+      // Audit trail hanya boleh dibuat atas nama sendiri agar tidak bisa dipalsukan.
+      allow create: if isStaff()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userRole == role();
       allow update, delete: if isAdmin();
     }
 

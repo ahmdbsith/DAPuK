@@ -66,7 +66,3 @@ export async function changeOwnPassword(currentPassword: string, newPassword: st
     throw new Error(code ? `Gagal mengubah password (${code}).` : "Gagal mengubah password.");
   }
 }
-
-export function getFirebaseSessionState(): "configured" | "not_configured" {
-  return auth ? "configured" : "not_configured";
-}

@@ -129,6 +129,12 @@ export function AppLayout() {
 
   return (
     <div className="flex h-[100dvh] w-full overflow-hidden bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[120] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg"
+      >
+        Lewati ke konten utama
+      </a>
       <div className="hidden h-full shrink-0 md:block">
         <Sidebar role={profile.role} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       </div>
@@ -143,7 +149,11 @@ export function AppLayout() {
         <Topbar onMobileMenuToggle={() => setMobileOpen(true)} />
         <SyncStatusBanner />
 
-        <main className="custom-scrollbar w-full flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6 pt-3 md:px-5 md:pt-4 lg:px-6">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="custom-scrollbar w-full flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6 pt-3 outline-none md:px-5 md:pt-4 lg:px-6"
+        >
           <div key={location.pathname} className="min-w-0 animate-in fade-in slide-in-from-bottom-1 duration-300">
             <Suspense fallback={<RouteSkeleton />}>
               <Outlet />

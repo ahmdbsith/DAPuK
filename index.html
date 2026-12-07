@@ -2,26 +2,25 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="/dapuk.webp" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/dapuk.webp" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/dapuk.webp" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/dapuk.webp" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/dapuk.webp" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/dapuk.webp" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/dapuk.webp" />
+    <link rel="icon" type="image/webp" href="/dapuk.webp" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="DAPuK" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="format-detection" content="telephone=no" />
     <meta name="description" content="DAPuK - Dashboard Pantau Kinerja Kecamatan Sampung, Kabupaten Ponorogo. Monitoring disposisi dan tindak lanjut kinerja secara real-time." />
     <meta name="theme-color" content="#0f2a4a" />
     <meta name="application-name" content="DAPuK Kecamatan Sampung" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="googlebot" content="noindex,nofollow,noarchive" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta property="og:site_name" content="DAPuK Kecamatan Sampung" />
     <meta property="og:title" content="DAPuK - Dashboard Pantau Kinerja Kecamatan Sampung" />
     <meta property="og:description" content="Aplikasi monitoring disposisi dan tindak lanjut kinerja Kecamatan Sampung, Kabupaten Ponorogo." />
     <meta property="og:type" content="website" />
@@ -36,17 +35,14 @@
     />
 
     <title>DAPuK - Dashboard Pantau Kinerja | Kecamatan Sampung</title>
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem("theme") || localStorage.getItem("dapuk-theme");
-          if (t === "dark") document.documentElement.classList.add("dark");
-          else if (t === "light") document.documentElement.classList.remove("dark");
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
+    <noscript>
+      <div style="font-family: system-ui, sans-serif; padding: 24px; text-align: center;">
+        DAPuK memerlukan JavaScript untuk berjalan. Aktifkan JavaScript pada browser Anda.
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

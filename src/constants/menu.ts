@@ -52,7 +52,3 @@ export const MENU_GROUPS: AppMenuGroup[] = [
     ],
   },
 ];
-
-export const ALL_MENU_ITEMS: AppMenuItem[] = MENU_GROUPS.flatMap((g) =>
-  g.items.flatMap((item) => (item.children?.length ? item.children : [item])),
-);

@@ -35,6 +35,7 @@ const NavItem = memo(
       <NavLink
         to={to}
         title={isCollapsed ? label : undefined}
+        aria-current={active ? "page" : undefined}
         onClick={onNavigate}
         className={cn(
           "group relative my-1 flex items-center rounded-lg px-3 py-2.5 text-sm font-medium outline-none transition-all duration-300",
@@ -172,6 +173,7 @@ export function Sidebar({ role, collapsed, onToggle, onNavigate }: SidebarProps)
               onClick={() => void logout()}
               className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-700 hover:text-white"
               title="Keluar"
+              aria-label="Keluar dari akun"
             >
               <LogOut className="h-4 w-4" />
             </button>

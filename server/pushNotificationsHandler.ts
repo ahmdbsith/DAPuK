@@ -1,5 +1,13 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { removeSubscription, saveSubscription, sendPush, sendPushToUser, verify } from "./pushNotifications.js";
+import { removeSubscription, saveSubscription, sendPush, sendPushToUser, sdk, verify } from "./pushNotifications.js";
+
+async function requireManager(uid: string) {
+  const snap = await sdk().db.collection("dapuk_users").doc(uid).get();
+  const data = snap.data();
+  if (!data || data.isActive === false || (data.role !== "ADMIN" && data.role !== "PIMPINAN")) {
+    throw new Error("forbidden");
+  }
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -27,6 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === "POST" && action === "send") {
+      await requireManager(user.uid);
       const body = (req.body || {}) as { userId?: string; title?: string; body?: string; url?: string; tag?: string };
       const targetUserId = String(body.userId || "").trim();
       if (!targetUserId) return res.status(400).json({ error: "userId wajib diisi" });
@@ -40,7 +49,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === "POST" && action === "broadcast") {
-      // hanya untuk admin/pimpinan secara operasional dipanggil client terautentikasi; tetap aman karena butuh auth
+      await requireManager(user.uid);
       const body = (req.body || {}) as { title?: string; body?: string; url?: string; tag?: string };
       const result = await sendPush({
         title: body.title || "DAPuK Sampung",
@@ -54,7 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: "invalid action" });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Gagal memproses notifikasi";
-    const status = message === "unauthorized" ? 401 : 500;
+    const status = message === "unauthorized" ? 401 : message === "forbidden" ? 403 : 500;
     return res.status(status).json({ error: message });
   }
 }

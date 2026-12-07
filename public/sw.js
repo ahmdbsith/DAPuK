@@ -5,10 +5,19 @@
  * - Web Push notification handler (FCM/WebPush).
  */
 
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE_NAME = `dapuk-shell-${VERSION}`;
 const MEDIA_CACHE = `dapuk-media-${VERSION}`;
-const SHELL_ASSETS = ["/", "/index.html", "/manifest.json", "/dapuk.webp", "/dapuk.svg"];
+const SHELL_ASSETS = [
+  "/",
+  "/index.html",
+  "/manifest.json",
+  "/theme-init.js",
+  "/dapuk.webp",
+  "/dapuk.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
