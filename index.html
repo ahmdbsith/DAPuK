@@ -36,6 +36,15 @@
     />
 
     <title>DAPuK - Dashboard Pantau Kinerja | Kecamatan Sampung</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme") || localStorage.getItem("dapuk-theme");
+          if (t === "dark") document.documentElement.classList.add("dark");
+          else if (t === "light") document.documentElement.classList.remove("dark");
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

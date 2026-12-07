@@ -14,8 +14,9 @@ export function AppLayout() {
   const location = useLocation();
 
   useEffect(() => {
-    const theme = localStorage.getItem("dapuk-theme");
+    const theme = localStorage.getItem("theme") || localStorage.getItem("dapuk-theme");
     if (theme === "dark") document.documentElement.classList.add("dark");
+    else if (theme === "light") document.documentElement.classList.remove("dark");
   }, []);
 
   useEffect(() => {
@@ -27,13 +28,83 @@ export function AppLayout() {
   }, [location.pathname]);
 
   if (isLoading) {
+    const sidebarW = collapsed ? "md:w-[72px]" : "md:w-[272px]";
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B1121]">
-        <div className="text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-400/10 ring-1 ring-amber-400/30">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
+      <div className="flex h-[100dvh] w-full overflow-hidden bg-background">
+        {/* Sidebar skeleton */}
+        <div className={`hidden h-full shrink-0 border-r border-border/60 bg-card md:flex md:flex-col ${sidebarW}`}>
+          <div className="flex h-16 items-center gap-3 border-b border-border/60 px-4">
+            <div className="h-9 w-9 shrink-0 animate-pulse rounded-xl bg-muted" />
+            {!collapsed && (
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="h-3 w-20 animate-pulse rounded bg-muted" />
+                <div className="h-2.5 w-28 animate-pulse rounded bg-muted" />
+              </div>
+            )}
           </div>
-          <p className="mt-4 text-sm font-medium text-slate-300">Memuat DAPuK...</p>
+          <div className="flex-1 space-y-4 px-3 py-4">
+            {[1, 2, 3].map((group) => (
+              <div key={group} className="space-y-2">
+                {!collapsed && <div className="h-2.5 w-16 animate-pulse rounded bg-muted/80 px-2" />}
+                {[1, 2, 3].slice(0, group === 1 ? 3 : 2).map((i) => (
+                  <div key={i} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${collapsed ? "justify-center" : ""}`}>
+                    <div className="h-4 w-4 shrink-0 animate-pulse rounded bg-muted" />
+                    {!collapsed && <div className="h-3 w-full max-w-[120px] animate-pulse rounded bg-muted" />}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="border-t border-border/60 p-3">
+            <div className={`flex items-center gap-3 rounded-xl px-2 py-2 ${collapsed ? "justify-center" : ""}`}>
+              <div className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-muted" />
+              {!collapsed && (
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="h-3 w-24 animate-pulse rounded bg-muted" />
+                  <div className="h-2.5 w-16 animate-pulse rounded bg-muted" />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Main skeleton */}
+        <div className="flex h-full flex-1 flex-col overflow-hidden bg-background">
+          {/* Topbar skeleton */}
+          <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/95 px-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="h-9 w-9 animate-pulse rounded-lg bg-muted md:hidden" />
+              <div className="hidden h-10 w-10 animate-pulse rounded-xl bg-muted sm:block" />
+              <div className="space-y-2">
+                <div className="h-4 w-36 animate-pulse rounded bg-muted" />
+                <div className="hidden h-2.5 w-56 animate-pulse rounded bg-muted md:block" />
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="h-10 w-10 animate-pulse rounded-xl bg-muted" />
+              <div className="h-10 w-10 animate-pulse rounded-xl bg-muted" />
+              <div className="h-10 w-10 animate-pulse rounded-xl bg-muted" />
+              <div className="h-10 w-28 animate-pulse rounded-xl bg-muted" />
+            </div>
+          </div>
+
+          {/* Content skeleton */}
+          <div className="flex-1 overflow-hidden px-3 pb-6 pt-4 md:px-5 lg:px-6">
+            <div className="space-y-5 animate-pulse">
+              <div className="space-y-2">
+                <div className="h-3 w-20 rounded bg-muted" />
+                <div className="h-7 w-56 rounded bg-muted" />
+                <div className="h-4 w-full max-w-md rounded bg-muted" />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {[1,2,3,4].map((i) => <div key={i} className="h-28 rounded-2xl border border-border/60 bg-muted/40" />)}
+              </div>
+              <div className="grid gap-4 xl:grid-cols-3">
+                <div className="h-72 rounded-2xl border border-border/60 bg-muted/40 xl:col-span-2" />
+                <div className="h-72 rounded-2xl border border-border/60 bg-muted/40" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );
