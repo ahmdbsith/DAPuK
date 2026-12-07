@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Building2, User, Info, BellRing, BellOff, Send, ShieldCheck, Smartphone } from "lucide-react";
+import { Building2, User, Info, BellRing, BellOff, Send } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { APP_FULL_NAME, APP_NAME, APP_ORG, APP_UNIT, APP_ADDRESS, ROLE_LABELS } from "@/constants";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
@@ -156,15 +156,7 @@ export function SettingsPage() {
             </Button>
           </div>
 
-          <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900">
-            <p className="font-semibold flex items-center gap-2"><Smartphone className="h-4 w-4" /> Tips agar notifikasi maksimal</p>
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-sky-800">
-              <li>Izinkan notifikasi browser untuk situs DAPuK.</li>
-              <li>Di Android, izinkan notifikasi untuk Chrome/PWA DAPuK.</li>
-              <li>Jangan aktifkan mode hemat baterai ekstrem untuk browser/PWA.</li>
-              <li>Gunakan tombol "Tes Notifikasi" setelah aktivasi.</li>
-            </ul>
-          </div>
+
         </CardContent>
       </Card>
 
@@ -195,15 +187,7 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      <div className="flex items-start gap-2 rounded-xl border border-border/60 bg-muted/30 p-4 text-sm text-muted-foreground">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <p>Data operasional disimpan di Firebase. Notifikasi in-app tersimpan di Firestore; notifikasi push dikirim ke perangkat yang telah berlangganan (subscription) dan memiliki izin notifikasi.</p>
-      </div>
 
-      <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 text-sm text-emerald-900">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        <p>Untuk produksi: pastikan <code className="rounded bg-emerald-100 px-1">VITE_VAPID_PUBLIC_KEY</code>, <code className="rounded bg-emerald-100 px-1">VAPID_PUBLIC_KEY</code>, <code className="rounded bg-emerald-100 px-1">VAPID_PRIVATE_KEY</code>, dan <code className="rounded bg-emerald-100 px-1">FIREBASE_SERVICE_ACCOUNT</code> terpasang di environment server.</p>
-      </div>
     </div>
   );
 }
