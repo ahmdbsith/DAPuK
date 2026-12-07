@@ -26,6 +26,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/pengguna": "Daftar akun pengguna dan hak akses per peran di sistem DAPuK.",
   "/notifikasi": "Pusat notifikasi disposisi dan tindak lanjut pengguna.",
   "/profil": "Informasi akun pengguna yang sedang login.",
+  "/diagnostik-notifikasi": "Diagnostik notifikasi in-app dan push perangkat.",
   "/status-sistem": "Kesiapan sistem, koneksi, dan status notifikasi.",
   "/pengaturan": "Informasi akun dan pengaturan aplikasi.",
 };

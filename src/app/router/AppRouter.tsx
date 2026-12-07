@@ -27,6 +27,7 @@ const KendalaPage = lazy(() => import("@/pages/KendalaPage").then((m) => ({ defa
 const TemplateSuratPage = lazy(() => import("@/pages/TemplateSuratPage").then((m) => ({ default: m.TemplateSuratPage })));
 const StatusSistemPage = lazy(() => import("@/pages/StatusSistemPage").then((m) => ({ default: m.StatusSistemPage })));
 const LaporanBulananPage = lazy(() => import("@/pages/LaporanBulananPage").then((m) => ({ default: m.LaporanBulananPage })));
+const PusatNotifikasiPage = lazy(() => import("@/pages/PusatNotifikasiPage").then((m) => ({ default: m.PusatNotifikasiPage })));
 
 function ProtectedLayout() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -76,6 +77,7 @@ export function AppRouter() {
           <Route path="/panduan" element={<PanduanPage />} />
           <Route path="/notifikasi" element={<NotifikasiPage />} />
           <Route path="/profil" element={<ProfilPage />} />
+          <Route path="/diagnostik-notifikasi" element={<PusatNotifikasiPage />} />
           <Route path="/status-sistem" element={<StatusSistemPage />} />
           <Route path="/pengaturan" element={<SettingsPage />} />
         </Route>

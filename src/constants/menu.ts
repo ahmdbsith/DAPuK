@@ -10,6 +10,7 @@ import {
   History,
   Users,
   Bell,
+  BellRing,
   UserCircle2,
   AlarmClock,
   FolderOpen,
@@ -71,6 +72,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
     items: [
       { to: "/pengguna", icon: Users, label: "Pengguna", roles: ["PIMPINAN", "ADMIN"] },
       { to: "/profil", icon: UserCircle2, label: "Profil Saya" },
+      { to: "/diagnostik-notifikasi", icon: BellRing, label: "Diagnostik Notifikasi" },
       { to: "/status-sistem", icon: ServerCog, label: "Status Sistem" },
       { to: "/pengaturan", icon: Settings, label: "Pengaturan" },
     ],
