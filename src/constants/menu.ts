@@ -68,6 +68,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
       { to: "/monitoring-sla", icon: AlarmClock, label: "Monitoring SLA" },
       { to: "/kalender-tenggat", icon: CalendarDays, label: "Kalender Tenggat" },
       { to: "/prioritas", icon: Flame, label: "Prioritas" },
+      { to: "/beban-kerja-pic", icon: Users, label: "Beban Kerja PIC" },
       { to: "/arsip-bukti", icon: FolderOpen, label: "Arsip Bukti" },
       { to: "/rekap-pic", icon: Users, label: "Rekap per PIC" },
       { to: "/matriks-bulanan", icon: CalendarRange, label: "Matriks Bulanan" },

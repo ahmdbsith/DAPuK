@@ -21,6 +21,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/monitoring-sla": "Monitoring tenggat waktu disposisi untuk mencegah keterlambatan tindak lanjut.",
   "/kalender-tenggat": "Kalender bulanan tenggat disposisi.",
   "/prioritas": "Daftar prioritas disposisi aktif berdasarkan urgensi.",
+  "/beban-kerja-pic": "Beban kerja aktif setiap PIC.",
   "/arsip-bukti": "Arsip bukti pelaporan disposisi yang telah diunggah oleh PIC.",
   "/rekap-pic": "Rekap kinerja tindak lanjut disposisi per PIC.",
   "/matriks-bulanan": "Matriks jumlah disposisi per PIC per bulan.",
