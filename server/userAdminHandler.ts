@@ -29,11 +29,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (!uid) return res.status(400).json({ error: "UID wajib diisi." });
     if (req.method === "PATCH") {
-      const { role, isActive, ...profile } = req.body ?? {};
+      const { role, isActive, password, ...profile } = req.body ?? {};
       if (role && !roles.has(role)) return res.status(400).json({ error: "Role tidak valid." });
-      await adminAuth.updateUser(uid, { disabled: isActive === false });
+      if (typeof password === "string" && password.length > 0 && password.length < 4) {
+        return res.status(400).json({ error: "Password minimal 4 karakter." });
+      }
+      if (uid === actor.uid && isActive === false) {
+        return res.status(400).json({ error: "Akun sendiri tidak dapat dinonaktifkan." });
+      }
+
+      const authUpdate: Record<string, unknown> = {};
+      if (typeof isActive === "boolean") authUpdate.disabled = isActive === false;
+      if (typeof password === "string" && password.length >= 4) authUpdate.password = password;
+      if (typeof profile.displayName === "string" && profile.displayName.trim()) authUpdate.displayName = profile.displayName.trim();
+      if (typeof profile.email === "string" && profile.email.includes("@")) authUpdate.email = profile.email.trim().toLowerCase();
+      if (Object.keys(authUpdate).length > 0) {
+        await adminAuth.updateUser(uid, authUpdate as any);
+      }
+
       if (role) await adminAuth.setCustomUserClaims(uid, { role });
-      await adminDb.collection("dapuk_users").doc(uid).set({ ...profile, ...(role ? { role } : {}), isActive: isActive !== false, updatedAt: new Date().toISOString(), updatedBy: actor.uid }, { merge: true });
+
+      const docUpdate: Record<string, unknown> = { ...profile, updatedAt: new Date().toISOString(), updatedBy: actor.uid };
+      if (role) docUpdate.role = role;
+      if (typeof isActive === "boolean") docUpdate.isActive = isActive;
+      // jangan simpan password plaintext ke Firestore
+      delete (docUpdate as any).password;
+
+      await adminDb.collection("dapuk_users").doc(uid).set(docUpdate, { merge: true });
       await adminDb.collection("dapuk_activities").add({ userId: actor.uid, userRole: "ADMIN", action: "USER_UPDATE", description: `Memperbarui akun ${uid}.`, timestamp: new Date().toISOString(), createdAt: new Date().toISOString() });
       return res.status(200).json({ ok: true });
     }

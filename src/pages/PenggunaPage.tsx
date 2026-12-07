@@ -221,10 +221,10 @@ export function PenggunaPage() {
                       <td className="px-4 py-3">
                         <div className="flex gap-2">
                           <Button size="sm" variant="outline" onClick={() => startEdit(u)} title="Ubah"><Pencil className="h-3.5 w-3.5" /></Button>
-                          <Button size="sm" variant="outline" disabled={busyUserId === u.id} onClick={async () => { setBusyUserId(u.id); const result = await toggleUserActive(u.id); setBusyUserId(null); if (!result.ok) toast({ title: "Gagal mengubah status", description: result.error, variant: "destructive" }); }} title={u.isActive ? "Nonaktifkan" : "Aktifkan"}>
+                          <Button size="sm" variant="outline" disabled={busyUserId === u.id || u.id === profile?.uid} onClick={async () => { setBusyUserId(u.id); const result = await toggleUserActive(u.id); setBusyUserId(null); if (!result.ok) toast({ title: "Gagal mengubah status", description: result.error, variant: "destructive" }); }} title={u.id === profile?.uid ? "Akun sendiri tidak dapat dinonaktifkan" : (u.isActive ? "Nonaktifkan" : "Aktifkan")}>
                             {u.isActive ? <UserX className="h-3.5 w-3.5" /> : <UserCheck className="h-3.5 w-3.5" />}
                           </Button>
-                          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(u)} title="Hapus akun">
+                          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" disabled={u.id === profile?.uid} onClick={() => setConfirmDelete(u)} title={u.id === profile?.uid ? "Akun sendiri tidak dapat dihapus" : "Hapus akun"}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </div>
