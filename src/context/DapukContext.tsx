@@ -459,13 +459,13 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const clamped = Math.max(0, Math.min(100, Math.round(progress)));
     const target = disposisi.find((d) => d.id === id);
     if (!target || target.status !== "PROSES" || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
-    const next = { ...target, progress: clamped, kendala, updatedAt: nowIso() };
+    const next = { ...target, progress: clamped, kendala: kendala.trim(), updatedAt: nowIso() };
     if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
     setDisposisi((prev) => prev.map((d) => {
       if (d.id !== id) return d;
       if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return d;
       if (d.status !== "PROSES") return d;
-      return { ...d, progress: clamped, kendala, updatedAt: nowIso() };
+      return { ...d, progress: clamped, kendala: kendala.trim(), updatedAt: nowIso() };
     }));
     const d = disposisi.find((x) => x.id === id);
     if (d && d.status === "PROSES" && currentUser.role === "PIC" && currentUser.id === d.picId) {

@@ -15,9 +15,9 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
-  PIMPINAN: "Camat Sampung – memberi disposisi & memantau kinerja",
-  ADMIN: "Sekretaris Kecamatan & Tim Admin – verifikasi & kelola tindak lanjut",
-  PIC: "Staf / Pelaksana Tugas – menindaklanjuti disposisi",
+  PIMPINAN: "Membuat disposisi, memilih PIC, dan memantau overview",
+  ADMIN: "Memverifikasi disposisi dan mengelola tindak lanjut",
+  PIC: "Menindaklanjuti disposisi dan mengisi laporan",
 };
 
 export const STATUS_LABELS: Record<DisposisiStatus, string> = {

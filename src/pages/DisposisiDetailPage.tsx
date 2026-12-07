@@ -44,7 +44,6 @@ export function DisposisiDetailPage() {
   const role = profile?.role ?? "PIC";
   const isPicOwner = role === "PIC" && d?.picId === profile?.id;
   const canManage = role === "ADMIN";
-  const canSeeAll = role === "ADMIN" || role === "PIMPINAN";
 
   // Local form state for PIC
   const [progressVal, setProgressVal] = useState<number>(d?.progress ?? 0);
@@ -270,7 +269,7 @@ export function DisposisiDetailPage() {
           </div>
         </div>
         <div className="flex shrink-0 items-start gap-2">
-          {(role === "ADMIN" || role === "PIMPINAN") && (
+          {canManage && (
             <Button variant="outline" size="sm" onClick={() => navigate(`/disposisi/${d.id}/edit`)} className="print:hidden">
               Ubah
             </Button>
@@ -565,7 +564,7 @@ export function DisposisiDetailPage() {
             </CardContent>
           </Card>
 
-          {canSeeAll && d.buktiPelaporan && (d.status === "SELESAI_TEPAT" || d.status === "SELESAI_TERLAMBAT") && (
+          {canManage && d.buktiPelaporan && (d.status === "SELESAI_TEPAT" || d.status === "SELESAI_TERLAMBAT") && (
             <Card className="border-indigo-200 bg-indigo-50/50">
               <CardHeader className="pb-3"><CardTitle className="text-sm font-semibold text-indigo-950">Verifikasi Laporan</CardTitle></CardHeader>
               <CardContent className="space-y-3">

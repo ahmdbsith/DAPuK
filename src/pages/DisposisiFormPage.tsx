@@ -25,8 +25,9 @@ export function DisposisiFormPage() {
 
   // Guard
   useEffect(() => {
-    if (role === "PIC") navigate("/disposisi", { replace: true });
-  }, [role, navigate]);
+    // Pimpinan hanya membuat disposisi baru; perubahan parameter dilakukan Admin.
+    if (role === "PIC" || (isEdit && role !== "ADMIN")) navigate("/disposisi", { replace: true });
+  }, [role, isEdit, navigate]);
 
   const [nomorSurat, setNomorSurat] = useState("");
   const [tanggalSurat, setTanggalSurat] = useState(() => new Date().toISOString().slice(0, 10));
@@ -77,13 +78,9 @@ export function DisposisiFormPage() {
       return;
     }
 
-    // Admin wajib tetapkan PIC + tenggat + arahan. Pimpinan cukup disposisi + pilih PIC (otomatis diteruskan ke Admin).
-    if (role === "ADMIN" && (!picId || !tenggatWaktu)) {
-      setError("Sebagai Admin, pilih PIC pelaksana dan tentukan tenggat waktu sebelum meneruskan disposisi.");
-      return;
-    }
-    if (role === "ADMIN" && picId && !tenggatWaktu) {
-      setError("Jika PIC dipilih, tenggat waktu wajib diisi.");
+    // Admin wajib mengisi PIC, arahan, dan tenggat agar alur tindak lanjut berjalan.
+    if (role === "ADMIN" && (!picId || !tenggatWaktu || !arahanTeknis.trim())) {
+      setError("Sebagai Admin, PIC, arahan, dan tenggat waktu wajib diisi.");
       return;
     }
 
@@ -213,8 +210,8 @@ export function DisposisiFormPage() {
                     <p className="mt-1 text-[11px] text-muted-foreground">Sistem menghitung mundur (countdown) dan menandai terlambat otomatis bila melewati tenggat.</p>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-semibold text-foreground">Arahan Teknis</label>
-                    <Textarea value={arahanTeknis} onChange={(e) => setArahanTeknis(e.target.value)} placeholder="Rincian arahan teknis untuk PIC..." className="min-h-[100px]" />
+                    <label className="mb-1.5 block text-sm font-semibold text-foreground">Arahan Teknis <span className="text-red-500">*</span></label>
+                    <Textarea value={arahanTeknis} onChange={(e) => setArahanTeknis(e.target.value)} placeholder="Rincian arahan teknis untuk PIC..." className="min-h-[100px]" required />
                   </div>
                 </>
               ) : (
