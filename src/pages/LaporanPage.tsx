@@ -135,7 +135,7 @@ export function LaporanPage() {
       .map((d, i) => {
         const s = statusTextColor(d.status);
         return `<tr>
-          <td class="c">${i + 1}</td>
+          <td class="c col-no">${i + 1}</td>
           <td>
             <div class="main">${esc(d.perihal)}</div>
             <div class="sub">${esc(d.nomorAgenda)} • ${esc(d.nomorSurat)}</div>
@@ -163,49 +163,57 @@ export function LaporanPage() {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Rekap Disposisi DAPuK</title>
 <style>
-  @page { size: A4 landscape; margin: 10mm 10mm 12mm 10mm; }
+  @page { size: A4 landscape; margin: 0; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 10px; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .kop { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
-  .kop .org { font-size: 12px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; margin: 0; }
-  .kop .unit { font-size: 14px; font-weight: 800; text-transform: uppercase; margin: 2px 0 0; }
-  .kop .title { font-size: 12px; font-weight: 700; margin: 8px 0 0; text-transform: uppercase; letter-spacing: .2px; }
-  .kop .sub { font-size: 9px; color: #334155; margin: 3px 0 0; }
-  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin: 0 0 10px; font-size: 9.5px; }
-  .meta span { color: #334155; }
-  .meta b { color: #0f172a; }
-  .summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 10px; }
-  .stat { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #f8fafc; }
-  .stat .label { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: #475569; margin: 0; }
-  .stat .value { font-size: 18px; font-weight: 800; margin: 2px 0 0; color: #0f172a; line-height: 1; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 9.5px; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { padding: 10mm 10mm 10mm 10mm; width: 297mm; min-height: 210mm; margin: 0 auto; background: #fff; }
+  .kop { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 7px; margin-bottom: 8px; }
+  .kop .org { font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; margin: 0; }
+  .kop .unit { font-size: 14px; font-weight: 800; text-transform: uppercase; margin: 2px 0 0; letter-spacing: .2px; }
+  .kop .title { font-size: 11px; font-weight: 700; margin: 7px 0 0; text-transform: uppercase; letter-spacing: .2px; }
+  .kop .sub { font-size: 8.5px; color: #334155; margin: 3px 0 0; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; margin: 0 0 8px; font-size: 9px; }
+  .meta span { color: #475569; }
+  .meta b { color: #0f172a; font-weight: 700; }
+  .summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
+  .stat { border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; background: #f8fafc; min-width: 0; }
+  .stat .label { font-size: 7.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: #475569; margin: 0; line-height: 1.3; }
+  .stat .value { font-size: 17px; font-weight: 800; margin: 2px 0 0; color: #0f172a; line-height: 1.1; }
   .stat.green { background: #ecfdf5; border-color: #a7f3d0; } .stat.green .value { color: #166534; }
   .stat.amber { background: #fffbeb; border-color: #fde68a; } .stat.amber .value { color: #92400e; }
   .stat.red { background: #fef2f2; border-color: #fecaca; } .stat.red .value { color: #991b1b; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   thead { display: table-header-group; }
   tfoot { display: table-footer-group; }
-  th, td { border: 1px solid #94a3b8; padding: 5px 5px; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; }
-  th { background: #e8eef7; color: #0f172a; font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .2px; text-align: left; }
-  td { font-size: 9px; }
+  th, td { border: 1px solid #7f8ea3; padding: 4px 5px; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; }
+  th { background: #dde7f3; color: #0f172a; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .2px; text-align: left; vertical-align: middle; }
+  td { font-size: 8.6px; color: #0f172a; }
   .c { text-align: center; }
   .nowrap { white-space: nowrap; }
-  .main { font-weight: 700; color: #0f172a; margin: 0; }
-  .sub { color: #475569; font-size: 8.2px; margin-top: 2px; }
+  .col-no { width: 28px; text-align: center; }
+  .main { font-weight: 700; color: #0f172a; margin: 0; line-height: 1.3; }
+  .sub { color: #475569; font-size: 7.8px; margin-top: 2px; line-height: 1.3; }
   .muted { color: #64748b; }
   .ok { color: #166534; font-weight: 700; }
-  .badge { display: inline-block; padding: 2px 5px; border-radius: 10px; font-size: 7.5px; font-weight: 700; line-height: 1.3; white-space: normal; }
+  .badge { display: inline-block; padding: 2px 5px; border-radius: 10px; font-size: 7px; font-weight: 700; line-height: 1.25; white-space: normal; text-align: center; }
   .footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; page-break-inside: avoid; }
-  .note { font-size: 8.5px; color: #475569; max-width: 60%; }
-  .sign { text-align: center; font-size: 10px; min-width: 220px; }
+  .note { font-size: 8px; color: #475569; max-width: 62%; line-height: 1.4; }
+  .sign { text-align: center; font-size: 9.5px; min-width: 220px; color: #0f172a; }
   .sign p { margin: 0; }
-  .sign .space { height: 56px; }
+  .sign .space { height: 52px; }
   .sign .name { font-weight: 700; text-decoration: underline; }
-  .sign .nip { font-size: 9px; }
+  .sign .nip { font-size: 8.5px; margin-top: 1px; }
   .empty { text-align: center; padding: 18px; color: #64748b; font-style: italic; }
   tr { page-break-inside: avoid; }
+  @media screen {
+    body { background: #e5e7eb; padding: 12px; }
+    .sheet { box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  }
 </style>
 </head>
 <body>
+  <div class="sheet">
   <div class="kop">
     <p class="org">${esc(APP_ORG)}</p>
     <p class="unit">${esc(APP_UNIT)}</p>
@@ -214,10 +222,10 @@ export function LaporanPage() {
   </div>
 
   <div class="meta">
-    <div><span>Periode:</span> <b>${esc(periodeLabel)}</b></div>
-    <div><span>Dicetak oleh:</span> <b>${esc(profile?.displayName || "-")}</b></div>
-    <div><span>Status:</span> <b>${esc(statusFilterLabel)}</b></div>
-    <div><span>PIC:</span> <b>${esc(isPic ? (profile?.displayName || "PIC") : picFilterLabel)}</b></div>
+    <div><span>Periode</span> : <b>${esc(periodeLabel)}</b></div>
+    <div><span>Dicetak oleh</span> : <b>${esc(profile?.displayName || "-")}</b></div>
+    <div><span>Status</span> : <b>${esc(statusFilterLabel)}</b></div>
+    <div><span>PIC</span> : <b>${esc(isPic ? (profile?.displayName || "PIC") : picFilterLabel)}</b></div>
   </div>
 
   <div class="summary">
@@ -231,11 +239,11 @@ export function LaporanPage() {
   <table>
     <thead>
       <tr>
-        <th class="c" style="width:28px;">No</th>
-        <th style="width:28%;">Perihal / Nomor Surat</th>
-        <th style="width:16%;">PIC / Jabatan</th>
-        <th style="width:15%;">Tanggal / Tenggat</th>
-        <th class="c" style="width:7%;">Progres</th>
+        <th class="c col-no">No</th>
+        <th style="width:30%;">Perihal / Nomor Surat</th>
+        <th style="width:17%;">PIC / Jabatan</th>
+        <th style="width:16%;">Tanggal / Tenggat</th>
+        <th class="c" style="width:6%;">Progres</th>
         <th class="c" style="width:16%;">Status</th>
         <th class="c" style="width:7%;">Bukti</th>
       </tr>
@@ -255,6 +263,7 @@ export function LaporanPage() {
       <p class="name">BAMBANG PRIYONO, S.Sos., M.M.</p>
       <p class="nip">NIP. 197306151998031005</p>
     </div>
+  </div>
   </div>
 </body>
 </html>`;
@@ -601,13 +610,14 @@ export function LaporanPage() {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 bg-slate-200/70 p-2 sm:p-4 dark:bg-slate-900/60">
-              <div className="mx-auto h-full max-w-[1400px] overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm dark:border-slate-700">
+            <div className="min-h-0 flex-1 overflow-auto bg-slate-200/70 p-2 sm:p-4 dark:bg-slate-900/60">
+              <div className="mx-auto flex min-h-full justify-center" style={{ minWidth: "max-content" }}>
                 <iframe
                   ref={iframeRef}
                   title="Preview PDF Laporan Disposisi"
                   srcDoc={reportHtml}
-                  className="h-[68dvh] w-full bg-white"
+                  className="rounded-lg border border-slate-300 bg-white shadow-sm dark:border-slate-700"
+                  style={{ width: "297mm", height: "72dvh", minHeight: "210mm", maxWidth: "none" }}
                 />
               </div>
             </div>
