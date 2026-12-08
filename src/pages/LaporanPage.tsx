@@ -32,6 +32,7 @@ export function LaporanPage() {
   const [picId, setPicId] = useState<string>("ALL");
   const [fromDate, setFromDate] = useState<string>("");
   const [toDate, setToDate] = useState<string>("");
+  const [tab, setTab] = useState<"rekap" | "rincian">(role === "PIC" ? "rincian" : "rekap");
 
   const base = isPic ? visibleDisposisi : disposisi;
   const picUsers = sortUsersByHierarchy(users.filter((u) => u.role === "PIC"));
@@ -196,9 +197,34 @@ export function LaporanPage() {
         ))}
       </div>
 
+      {!isPic && (
+        <div className="flex flex-wrap gap-2 rounded-xl border border-border/60 bg-card p-2 shadow-sm print:hidden">
+          {([
+            { key: "rekap" as const, label: "Rekap per PIC (Seluruh Staf)" },
+            { key: "rincian" as const, label: `Daftar Rincian Disposisi (${filtered.length})` },
+          ]).map((t) => {
+            const active = tab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setTab(t.key)}
+                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  active
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Per PIC recap (admin/pimpinan) */}
       {!isPic && (
-        <Card className="min-w-0 border-border/60">
+        <Card className={`min-w-0 border-border/60 ${tab === "rekap" ? "" : "hidden print:block"}`}>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold">Rekap per PIC (Seluruh Staf)</CardTitle>
           </CardHeader>
@@ -289,7 +315,7 @@ export function LaporanPage() {
       )}
 
       {/* Detail table */}
-      <Card className="min-w-0 border-border/60">
+      <Card className={`min-w-0 border-border/60 ${(isPic || tab === "rincian") ? "" : "hidden print:block"}`}>
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold">Daftar Rincian Disposisi ({filtered.length})</CardTitle>
         </CardHeader>
