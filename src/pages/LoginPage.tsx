@@ -11,7 +11,7 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
-  const [fieldErrors, setFieldErrors] = useState({ username: false, password: false });
+  const [hasError, setHasError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [dark, setDark] = useState(() =>
@@ -32,6 +32,7 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setHasError(false);
 
     const formData = new FormData(e.currentTarget as HTMLFormElement);
     const submittedUsername = String(formData.get("username") ?? "").replace(/\s/g, "");
@@ -39,13 +40,9 @@ export function LoginPage() {
     setUsername(submittedUsername);
     setPassword(submittedPassword);
 
-    const nextFieldErrors = {
-      username: submittedUsername.length < 4,
-      password: submittedPassword.length < 6,
-    };
-    setFieldErrors(nextFieldErrors);
-    if (nextFieldErrors.username || nextFieldErrors.password) {
-      setError("Username minimal 4 karakter dan password minimal 6 karakter.");
+    if (!submittedUsername || !submittedPassword) {
+      setError("Username atau password salah.");
+      setHasError(true);
       return;
     }
 
@@ -56,8 +53,13 @@ export function LoginPage() {
       await new Promise((r) => setTimeout(r, 500));
       navigate("/dashboard");
     } catch (err: any) {
-      setError(err?.message || "Gagal masuk. Periksa username dan password.");
-      setFieldErrors({ username: true, password: true });
+      const message = String(err?.message || "");
+      const isCredentialError =
+        !message ||
+        message === "Username atau password salah." ||
+        message === "Email atau password tidak valid.";
+      setError(isCredentialError ? "Username atau password salah." : message);
+      setHasError(true);
       setLoading(false);
     }
   };
@@ -195,35 +197,24 @@ export function LoginPage() {
                   id="username"
                   name="username"
                   required
-                  minLength={4}
                   maxLength={64}
                   value={username}
                   onChange={(e) => {
                     setUsername(e.target.value.replace(/\s/g, ""));
-                    setFieldErrors((current) => ({ ...current, username: false }));
                     setError("");
+                    setHasError(false);
                   }}
-                  aria-invalid={fieldErrors.username}
-                  aria-describedby={fieldErrors.username ? "username-error" : undefined}
                   spellCheck={false}
                   autoCapitalize="none"
                   autoCorrect="off"
                   className={`login-input w-full rounded-xl border bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 ${
-                    fieldErrors.username
+                    hasError
                       ? "border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-400 dark:focus:border-red-400"
                       : "border-slate-300 focus:border-sky-500 focus:ring-sky-500/10 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/10"
                   } focus:bg-white focus:ring-4 dark:focus:bg-slate-900`}
                   placeholder="Masukkan username"
                   autoComplete="username"
                 />
-                {fieldErrors.username && (
-                  <p
-                    id="username-error"
-                    className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400"
-                  >
-                    Username minimal 4 karakter.
-                  </p>
-                )}
               </div>
 
               <div>
@@ -238,18 +229,15 @@ export function LoginPage() {
                     id="password"
                     name="password"
                     required
-                    minLength={6}
                     type={showPass ? "text" : "password"}
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
-                      setFieldErrors((current) => ({ ...current, password: false }));
                       setError("");
+                      setHasError(false);
                     }}
-                    aria-invalid={fieldErrors.password}
-                    aria-describedby={fieldErrors.password ? "password-error" : undefined}
                     className={`login-input w-full rounded-xl border bg-slate-50 px-4 py-3 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 ${
-                      fieldErrors.password
+                      hasError
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-400 dark:focus:border-red-400"
                         : "border-slate-300 focus:border-sky-500 focus:ring-sky-500/10 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/10"
                     } focus:bg-white focus:ring-4 dark:focus:bg-slate-900`}
@@ -265,24 +253,18 @@ export function LoginPage() {
                     {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                {fieldErrors.password && (
-                  <p
-                    id="password-error"
-                    className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400"
-                  >
-                    Password minimal 6 karakter.
-                  </p>
-                )}
               </div>
 
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
-                >
-                  {error}
-                </div>
-              )}
+              <div className="flex h-11 items-center" aria-live="polite">
+                {error && (
+                  <div
+                    role="alert"
+                    className="w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-[13px] font-medium leading-tight text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
+                  >
+                    {error}
+                  </div>
+                )}
+              </div>
 
               <button
                 type="submit"
