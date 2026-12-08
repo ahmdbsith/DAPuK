@@ -53,6 +53,7 @@ export function uid(prefix = ""): string {
 export function formatCountdown(deadlineIso: string): { text: string; isOverdue: boolean; remainingMs: number } {
   const now = Date.now();
   const end = new Date(deadlineIso).getTime();
+  if (!Number.isFinite(end)) return { text: "Belum ditetapkan", isOverdue: false, remainingMs: 0 };
   const diff = end - now;
   const abs = Math.abs(diff);
   const days = Math.floor(abs / (1000 * 60 * 60 * 24));

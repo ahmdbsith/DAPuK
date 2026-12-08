@@ -1,6 +1,6 @@
 import { isFirebaseConfigured } from "@/lib/firebase/config";
-import { getCollection, getDocById, upsertDoc, createDoc, patchDoc, removeDoc, db, collection, onSnapshot, query, orderBy, limit } from "@/lib/firebase/firestore";
-import type { Disposisi, UserProfile, ActivityLog } from "@/types";
+import { getCollection, getDocById, upsertDoc, createDoc, patchDoc, removeDoc, db, collection, onSnapshot, query, where, orderBy, limit } from "@/lib/firebase/firestore";
+import type { Disposisi, UserProfile, ActivityLog, UserRole } from "@/types";
 
 /**
  * Service DAPuK (Firestore).
@@ -27,7 +27,8 @@ export async function fetchDisposisiById(id: string): Promise<Disposisi | null> 
 }
 
 export async function saveDisposisi(d: Disposisi): Promise<void> {
-  await upsertDoc(DAPUK_COLLECTIONS.DISPOSISI, d.id, d as unknown as Record<string, unknown>);
+  const definedFields = Object.fromEntries(Object.entries(d).filter(([, value]) => value !== undefined));
+  await upsertDoc(DAPUK_COLLECTIONS.DISPOSISI, d.id, definedFields);
 }
 
 export async function patchDisposisi(id: string, data: Partial<Disposisi>): Promise<void> {
@@ -50,9 +51,21 @@ export async function createActivity(a: Omit<ActivityLog, "id"> & { id?: string 
   await createDoc(DAPUK_COLLECTIONS.ACTIVITIES, a as unknown as Record<string, unknown>);
 }
 
-export function subscribeDisposisi(onChange: (items: Disposisi[]) => void, onError?: (err: unknown) => void) {
+export function subscribeDisposisi(
+  onChange: (items: Disposisi[]) => void,
+  onError?: (err: unknown) => void,
+  role?: UserRole,
+  userId?: string,
+) {
   if (!db) return () => {};
-  return onSnapshot(collection(db, DAPUK_COLLECTIONS.DISPOSISI), (snap) => {
+  const disposisiCollection = collection(db, DAPUK_COLLECTIONS.DISPOSISI);
+  const source = role === "PIC"
+    ? userId
+      ? query(disposisiCollection, where("picId", "==", userId))
+      : null
+    : disposisiCollection;
+  if (!source) return () => {};
+  return onSnapshot(source, (snap) => {
     const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Disposisi, "id">) })) as Disposisi[];
     onChange(items);
   }, (err) => onError?.(err));
@@ -66,11 +79,19 @@ export function subscribeUsers(onChange: (items: UserProfile[]) => void, onError
   }, (err) => onError?.(err));
 }
 
-export function subscribeActivities(onChange: (items: ActivityLog[]) => void, onError?: (err: unknown) => void) {
+export function subscribeActivities(
+  onChange: (items: ActivityLog[]) => void,
+  onError?: (err: unknown) => void,
+  role?: UserRole,
+  userId?: string,
+) {
   if (!db) return () => {};
-  // Limit untuk hemat baca; aktivitas terbaru tetap realtime.
-  const q = query(collection(db, DAPUK_COLLECTIONS.ACTIVITIES), orderBy("timestamp", "desc"), limit(200));
-  return onSnapshot(q, (snap) => {
+  const activities = collection(db, DAPUK_COLLECTIONS.ACTIVITIES);
+  if (role === "PIC" && !userId) return () => {};
+  // PIC hanya memuat aktivitas sendiri; Admin/Pimpinan dapat memantau seluruh aktivitas.
+  const constraints = role === "PIC" ? [where("userId", "==", userId!)] : [];
+  const activityQuery = query(activities, ...constraints, orderBy("timestamp", "desc"), limit(200));
+  return onSnapshot(activityQuery, (snap) => {
     const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ActivityLog, "id">) })) as ActivityLog[];
     onChange(items);
   }, (err) => onError?.(err));

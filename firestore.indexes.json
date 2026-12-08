@@ -18,6 +18,14 @@
       ]
     },
     {
+      "collectionGroup": "dapuk_activities",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "timestamp", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "disposisi",
       "queryScope": "COLLECTION",
       "fields": [

@@ -104,7 +104,7 @@ export function DashboardPage() {
   const perPic = useMemo(() => {
     if (isPic) return [];
     return users.filter((u) => u.role === "PIC").map((u) => {
-      const list = disposisi.filter((d) => d.picId === u.id);
+      const list = disposisi.filter((d) => d.picId === u.id && !!d.diverifikasiAdminId);
       const total = list.length;
       const selesai = list.filter((d) => d.status === "SELESAI_TEPAT" || d.status === "SELESAI_TERLAMBAT").length;
       const aktif = list.filter((d) => ["BELUM_DIBACA","DIBACA","PROSES","BELUM_SELESAI"].includes(d.status)).length;

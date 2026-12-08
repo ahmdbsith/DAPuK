@@ -1,3 +1,54 @@
+export type DisposisiStatus =
+  | "BELUM_DIBACA"
+  | "DIBACA"
+  | "PROSES"
+  | "SELESAI_TEPAT"
+  | "SELESAI_TERLAMBAT"
+  | "BELUM_SELESAI";
+
+export interface DashboardStats {
+  total: number;
+  tertindakLanjuti: number;
+  tidakTertindakLanjuti: number;
+  tepatWaktu: number;
+  melebihiWaktu: number;
+}
+
+interface DeadlineStatus {
+  status: DisposisiStatus;
+  tenggatWaktu: string;
+  diverifikasiAdminId?: string;
+  updatedAt: string;
+}
+
+export function applyAutoStatus<T extends DeadlineStatus>(disposisi: T, now = Date.now()): T {
+  if (!disposisi.diverifikasiAdminId || !disposisi.tenggatWaktu) return disposisi;
+  const deadline = new Date(disposisi.tenggatWaktu).getTime();
+  if (!Number.isFinite(deadline) || deadline >= now) return disposisi;
+  if (disposisi.status !== "BELUM_DIBACA" && disposisi.status !== "DIBACA" && disposisi.status !== "PROSES") {
+    return disposisi;
+  }
+  return { ...disposisi, status: "BELUM_SELESAI", updatedAt: new Date(now).toISOString() };
+}
+
+export function computeStats<T extends { status: DisposisiStatus }>(list: T[]): DashboardStats {
+  const total = list.length;
+  const tepatWaktu = list.filter((item) => item.status === "SELESAI_TEPAT").length;
+  const selesaiTerlambat = list.filter((item) => item.status === "SELESAI_TERLAMBAT").length;
+  const belumSelesai = list.filter((item) => item.status === "BELUM_SELESAI").length;
+  const tertindakLanjuti = tepatWaktu + selesaiTerlambat;
+  const tidakTertindakLanjuti = list.filter((item) =>
+    ["BELUM_DIBACA", "DIBACA", "PROSES", "BELUM_SELESAI"].includes(item.status),
+  ).length;
+  return {
+    total,
+    tertindakLanjuti,
+    tidakTertindakLanjuti,
+    tepatWaktu,
+    melebihiWaktu: selesaiTerlambat + belumSelesai,
+  };
+}
+
 export function toLocalInput(iso?: string) {
   if (!iso) return "";
   const d = new Date(iso);

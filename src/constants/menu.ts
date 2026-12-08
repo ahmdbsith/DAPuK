@@ -32,23 +32,23 @@ export const MENU_GROUPS: AppMenuGroup[] = [
     items: [
       { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
       { to: "/disposisi", icon: ClipboardList, label: "Disposisi", badgeKey: "disposisi" },
-      { to: "/surat-masuk", icon: Mail, label: "Surat Masuk" },
-      { to: "/surat-keluar", icon: Send, label: "Surat Keluar" },
+      { to: "/surat-masuk", icon: Mail, label: "Surat Masuk", roles: ["ADMIN"] },
+      { to: "/surat-keluar", icon: Send, label: "Surat Keluar", roles: ["ADMIN"] },
       { to: "/notifikasi", icon: Bell, label: "Notifikasi" },
     ],
   },
   {
     group: "Laporan",
     items: [
-      { to: "/laporan", icon: FileBarChart2, label: "Laporan" },
-      { to: "/audit-trail", icon: History, label: "Aktivitas" },
+      { to: "/laporan", icon: FileBarChart2, label: "Laporan", roles: ["ADMIN"] },
+      { to: "/audit-trail", icon: History, label: "Aktivitas", roles: ["ADMIN"] },
     ],
   },
   {
     group: "Sistem",
     items: [
-      { to: "/pengguna", icon: Users, label: "Pengguna", roles: ["PIMPINAN", "ADMIN"] },
-      { to: "/pengaturan", icon: Settings, label: "Pengaturan" },
+      { to: "/pengguna", icon: Users, label: "Pengguna", roles: ["ADMIN"] },
+      { to: "/pengaturan", icon: Settings, label: "Pengaturan", roles: ["ADMIN"] },
     ],
   },
 ];

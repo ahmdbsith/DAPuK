@@ -21,7 +21,7 @@ export function DisposisiFormPage() {
   const role = profile?.role ?? "PIC";
 
   const existing = useMemo(() => (id ? getDisposisiById(id) : undefined), [id, getDisposisiById]);
-  const picUsers = users.filter((u) => u.role === "PIC");
+  const picUsers = users.filter((u) => u.role === "PIC" && u.isActive);
 
   // Guard
   useEffect(() => {
@@ -67,6 +67,10 @@ export function DisposisiFormPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (isEdit && !existing) {
+      setError("Disposisi belum tersedia untuk diubah.");
+      return;
+    }
 
     if (!nomorSurat.trim() || !asalSurat.trim() || !perihal.trim() || !isiDisposisi.trim()) {
       setError("Nomor surat, asal surat, perihal, dan isi disposisi wajib diisi.");
@@ -75,6 +79,10 @@ export function DisposisiFormPage() {
 
     if (role !== "ADMIN" && role !== "PIMPINAN") {
       setError("Akun PIC tidak memiliki kewenangan membuat disposisi baru.");
+      return;
+    }
+    if (!picId) {
+      setError("Pilih PIC yang diusulkan untuk disposisi ini.");
       return;
     }
 
@@ -87,7 +95,7 @@ export function DisposisiFormPage() {
     setSaving(true);
     try {
       if (isEdit && existing) {
-        updateDisposisi(existing.id, {
+        await updateDisposisi(existing.id, {
           nomorSurat: nomorSurat.trim(),
           tanggalSurat,
           asalSurat: asalSurat.trim(),
@@ -116,6 +124,8 @@ export function DisposisiFormPage() {
       });
       toast({ title: "Disposisi dibuat", description: "Disposisi berhasil disimpan dan masuk ke alur tindak lanjut.", variant: "success" });
       navigate(`/disposisi/${created.id}`);
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Disposisi gagal disimpan. Silakan coba kembali.");
     } finally {
       setSaving(false);
     }
@@ -127,12 +137,12 @@ export function DisposisiFormPage() {
         <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="h-10 w-10 shrink-0" aria-label="Kembali">
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <Button type="submit" disabled={saving} className="h-10 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary/90">
+        <Button type="submit" form="disposisi-form" disabled={saving} className="h-10 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary/90">
           <Save className="h-4 w-4" /> {saving ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan Disposisi"}
         </Button>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid gap-5 xl:grid-cols-3">
+      <form id="disposisi-form" onSubmit={handleSubmit} className="grid gap-5 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">
           <Card className="border-border/60">
             <CardHeader className="pb-3">
@@ -185,7 +195,7 @@ export function DisposisiFormPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-sm font-semibold text-foreground">PIC Pelaksana {(role === "ADMIN") && <span className="text-red-500">*</span>}</label>
+                <label className="mb-1.5 block text-sm font-semibold text-foreground">PIC Pelaksana <span className="text-red-500">*</span></label>
                 <Select
                   value={picId}
                   onChange={setPicId}
@@ -193,7 +203,7 @@ export function DisposisiFormPage() {
                   aria-label="PIC pelaksana"
                   options={picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))}
                 />
-                {role === "PIMPINAN" && <p className="mt-1 text-[11px] text-muted-foreground">Pimpinan dapat memilih PIC. Arahan teknis dan tenggat waktu ditetapkan oleh Admin.</p>}
+                {role === "PIMPINAN" && <p className="mt-1 text-[11px] text-muted-foreground">PIC yang dipilih menjadi usulan. Admin menerima disposisi ini untuk menetapkan arahan teknis dan tenggat waktu.</p>}
               </div>
 
               {role === "ADMIN" ? (

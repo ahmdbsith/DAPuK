@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, Clock, User, FileText, Upload, CheckCircle2, AlertTriangle,
-  PlayCircle, BookOpenCheck, Save, ShieldCheck, CalendarClock, Paperclip, XCircle, Printer,
+  PlayCircle, Save, ShieldCheck, CalendarClock, Paperclip, XCircle, Printer,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk } from "@/context/DapukContext";
@@ -37,7 +37,7 @@ export function DisposisiDetailPage() {
   const { profile } = useAuth();
   const {
     getDisposisiById, users, activities,
-    markAsRead, startProcess, updateProgress, uploadBuktiAndComplete, verifyAndAssign, verifyReport, addIntervention,
+    markAsRead, startProcess, updateProgress, uploadBuktiAndComplete, verifyAndAssign, verifyReport,
   } = useDapuk();
 
   const d = getDisposisiById(id || "");
@@ -63,8 +63,8 @@ export function DisposisiDetailPage() {
   const [assignDeadline, setAssignDeadline] = useState(() => toLocalInput(d?.tenggatWaktu));
   const [assignCatatan, setAssignCatatan] = useState(d?.catatanAdmin ?? "");
   const [assignMsg, setAssignMsg] = useState("");
+  const [assignError, setAssignError] = useState("");
   const [reviewNote, setReviewNote] = useState("");
-  const [interventionNote, setInterventionNote] = useState(d?.catatanPimpinan ?? "");
   const feedbackTimers = useRef<number[]>([]);
 
   useEffect(() => () => {
@@ -86,7 +86,6 @@ export function DisposisiDetailPage() {
       } else {
         setAssignDeadline(local);
       }
-      setInterventionNote(d.catatanPimpinan ?? "");
       setAssignCatatan(d.catatanAdmin);
     }
   }, [d?.id]); // eslint-disable-line
@@ -131,36 +130,48 @@ export function DisposisiDetailPage() {
   }
 
   const cd = formatCountdown(d.tenggatWaktu);
-  const isActive = d.status === "BELUM_DIBACA" || d.status === "DIBACA" || d.status === "PROSES";
   const isDone = d.status === "SELESAI_TEPAT" || d.status === "SELESAI_TERLAMBAT";
   const isOverdue = d.status === "BELUM_SELESAI";
 
   const handleStart = async () => {
-    await startProcess(d.id);
-    setSaveMsg("Status diubah menjadi Proses Tindak Lanjut.");
-    toast({ title: "Status diperbarui", description: "Disposisi masuk ke tahap Proses Tindak Lanjut.", variant: "success" });
-    feedbackTimers.current.push(window.setTimeout(() => setSaveMsg(""), 2500));
+    setSaveErr("");
+    try {
+      await startProcess(d.id);
+      setSaveMsg("Status diubah menjadi Proses Tindak Lanjut.");
+      toast({ title: "Status diperbarui", description: "Disposisi masuk ke tahap Proses Tindak Lanjut.", variant: "success" });
+      feedbackTimers.current.push(window.setTimeout(() => setSaveMsg(""), 2500));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Status gagal diperbarui.";
+      setSaveErr(message);
+      toast({ title: "Gagal memulai tindak lanjut", description: message, variant: "destructive" });
+    }
   };
 
   const handleSaveProgress = async () => {
     setSaveErr("");
     setSaveMsg("");
-    if (d.status !== "PROSES") {
-      setSaveErr("Progress hanya dapat diperbarui saat status Proses Tindak Lanjut.");
+    if (d.status !== "PROSES" && !isOverdue) {
+      setSaveErr("Progress hanya dapat diperbarui saat status Proses Tindak Lanjut atau Belum Selesai.");
       return;
     }
-    await updateProgress(d.id, progressVal, kendalaVal);
-    setSaveMsg("Progress dan kendala berhasil disimpan.");
-    toast({ title: "Progress disimpan", description: `Capaian diperbarui menjadi ${progressVal}%.`, variant: "success" });
-    feedbackTimers.current.push(window.setTimeout(() => setSaveMsg(""), 2500));
+    try {
+      await updateProgress(d.id, progressVal, kendalaVal);
+      setSaveMsg("Progress dan kendala berhasil disimpan.");
+      toast({ title: "Progress disimpan", description: `Capaian diperbarui menjadi ${Math.min(progressVal, 99)}%.`, variant: "success" });
+      feedbackTimers.current.push(window.setTimeout(() => setSaveMsg(""), 2500));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Progress gagal disimpan.";
+      setSaveErr(message);
+      toast({ title: "Gagal menyimpan progress", description: message, variant: "destructive" });
+    }
   };
 
   const handleUpload = async (file: File | null) => {
     setUploadErr("");
     setUploadOk("");
     if (!file) return;
-    if (d.status !== "PROSES") {
-      setUploadErr("Bukti pelaporan hanya dapat diunggah saat status Proses Tindak Lanjut.");
+    if (d.status !== "PROSES" && !isOverdue) {
+      setUploadErr("Bukti pelaporan hanya dapat diunggah saat status Proses Tindak Lanjut atau Belum Selesai.");
       return;
     }
     const allowed = [".pdf", ".jpg", ".jpeg", ".png", ".doc", ".docx"];
@@ -226,19 +237,28 @@ export function DisposisiDetailPage() {
     }
   };
 
-  const handleAssign = () => {
+  const handleAssign = async () => {
     setAssignMsg("");
-    if (!assignPic) { setAssignMsg("Pilih PIC pelaksana terlebih dahulu."); return; }
-    if (!assignDeadline) { setAssignMsg("Tentukan tenggat waktu."); return; }
-    verifyAndAssign(d.id, {
-      picId: assignPic,
-      arahanTeknis: assignArahan,
-      tenggatWaktu: new Date(assignDeadline).toISOString(),
-      catatanAdmin: assignCatatan,
-    });
-    setAssignMsg("Parameter tindak lanjut berhasil disimpan.");
-    toast({ title: "Parameter disimpan", description: "PIC, arahan teknis, dan tenggat waktu berhasil diperbarui.", variant: "success" });
-    feedbackTimers.current.push(window.setTimeout(() => setAssignMsg(""), 2500));
+    setAssignError("");
+    if (!assignPic) { setAssignMsg("Pilih PIC pelaksana terlebih dahulu."); setAssignError("required"); return; }
+    if (!assignDeadline) { setAssignMsg("Tentukan tenggat waktu."); setAssignError("required"); return; }
+    if (!assignArahan.trim()) { setAssignMsg("Isi arahan teknis untuk PIC."); setAssignError("required"); return; }
+    try {
+      await verifyAndAssign(d.id, {
+        picId: assignPic,
+        arahanTeknis: assignArahan,
+        tenggatWaktu: new Date(assignDeadline).toISOString(),
+        catatanAdmin: assignCatatan,
+      });
+      setAssignMsg("Parameter tindak lanjut berhasil disimpan.");
+      toast({ title: "Parameter disimpan", description: "PIC, arahan teknis, dan tenggat waktu berhasil diperbarui.", variant: "success" });
+      feedbackTimers.current.push(window.setTimeout(() => setAssignMsg(""), 2500));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Parameter tindak lanjut gagal disimpan.";
+      setAssignMsg(message);
+      setAssignError(message);
+      toast({ title: "Gagal menyimpan parameter", description: message, variant: "destructive" });
+    }
   };
 
   const picUsers = users.filter((u) => u.role === "PIC");
@@ -282,7 +302,7 @@ export function DisposisiDetailPage() {
             isOverdue || cd.isOverdue ? "border-red-200 bg-red-50" : "border-amber-200 bg-amber-50"
           }`}>
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tenggat Waktu</p>
-            <p className="mt-1 text-sm font-bold text-foreground">{formatDate(d.tenggatWaktu, "dd MMM yyyy, HH:mm")} WIB</p>
+            <p className="mt-1 text-sm font-bold text-foreground">{d.tenggatWaktu ? `${formatDate(d.tenggatWaktu, "dd MMM yyyy, HH:mm")} WIB` : "Belum ditetapkan"}</p>
             <p className={`mt-1 flex items-center gap-1 text-xs font-semibold ${
               d.status === "SELESAI_TEPAT" ? "text-emerald-700" :
               isOverdue || cd.isOverdue || d.status === "SELESAI_TERLAMBAT" ? "text-red-700" : "text-amber-700"
@@ -390,7 +410,7 @@ export function DisposisiDetailPage() {
                 )}
 
                 {/* Step 3: progress & kendala */}
-                {d.status === "PROSES" && (
+                {(d.status === "PROSES" || isOverdue) && (
                   <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                     <div>
                       <div className="mb-2 flex items-center justify-between">
@@ -400,13 +420,13 @@ export function DisposisiDetailPage() {
                       <input
                         type="range"
                         min={0}
-                        max={100}
+                        max={99}
                         value={progressVal}
                         onChange={(e) => setProgressVal(Number(e.target.value))}
                         className="w-full accent-sky-700"
                       />
                       <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
-                        <span>0%</span><span>50%</span><span>100%</span>
+                        <span>0%</span><span>50%</span><span>99%</span>
                       </div>
                     </div>
                     <div>
@@ -430,7 +450,7 @@ export function DisposisiDetailPage() {
                 )}
 
                 {/* Step 4: upload bukti */}
-                {d.status === "PROSES" && (
+                {(d.status === "PROSES" || isOverdue) && (
                   <div className="rounded-xl border border-emerald-200 bg-card p-4 dark:border-emerald-900/70">
                     <div className="flex items-start gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
@@ -462,7 +482,7 @@ export function DisposisiDetailPage() {
                   </div>
                 )}
 
-                {d.status === "PROSES" && !d.buktiPelaporan && (
+                {(d.status === "PROSES" || isOverdue) && !d.buktiPelaporan && (
                   <div className="flex items-start gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                     <p><span className="font-semibold">Catatan:</span> Tombol/status "Selesai" tidak tersedia sebelum bukti pelaporan diunggah. Ini adalah penguncian sistem sesuai SOP.</p>
@@ -479,7 +499,7 @@ export function DisposisiDetailPage() {
                 {isOverdue && (
                   <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
                     <p className="font-semibold flex items-center gap-2"><XCircle className="h-4 w-4" /> Tenggat waktu telah lewat</p>
-                    <p className="mt-1 text-sm">Status otomatis menjadi Belum Selesai karena bukti pelaporan belum diunggah sampai tenggat berakhir. Hubungi Admin/Pimpinan untuk tindak lanjut.</p>
+                    <p className="mt-1 text-sm">Anda masih dapat memperbarui progress dan mengunggah bukti. Setelah laporan diunggah, status akan tercatat sebagai selesai terlambat.</p>
                   </div>
                 )}
               </CardContent>
@@ -529,7 +549,7 @@ export function DisposisiDetailPage() {
                   <Button onClick={handleAssign} className="bg-[#0f2a4a] text-white hover:bg-[#163a63]">
                     <Save className="mr-2 h-4 w-4" /> Simpan Parameter Tindak Lanjut
                   </Button>
-                  {assignMsg && <span className="text-sm font-medium text-emerald-700">{assignMsg}</span>}
+                  {assignMsg && <span className={`text-sm font-medium ${assignError ? "text-red-600" : "text-emerald-700"}`}>{assignMsg}</span>}
                 </div>
               </CardContent>
             </Card>
@@ -574,17 +594,6 @@ export function DisposisiDetailPage() {
                   <Button variant="outline" onClick={async () => { await verifyReport(d.id, false, reviewNote); toast({ title: "Laporan dikembalikan", description: "PIC diminta melakukan revisi.", variant: "default" }); }} className="border-amber-300 text-amber-800 hover:bg-amber-100"><XCircle className="mr-2 h-4 w-4" /> Minta Revisi</Button>
                 </div>
                 {d.laporanDiverifikasiOleh && <p className="text-xs text-indigo-800">Diverifikasi oleh {d.laporanDiverifikasiOleh} pada {formatDateTime(d.laporanDiverifikasiAt)}</p>}
-              </CardContent>
-            </Card>
-          )}
-
-          {role === "PIMPINAN" && (
-            <Card className="border-amber-200 bg-amber-50/60">
-              <CardHeader className="pb-3"><CardTitle className="text-sm font-semibold text-amber-950">Arahan / Intervensi Pimpinan</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <Textarea value={interventionNote} onChange={(e) => setInterventionNote(e.target.value)} placeholder="Tuliskan arahan atau intervensi tindak lanjut..." className="min-h-[90px] bg-white" />
-                <Button onClick={async () => { await addIntervention(d.id, interventionNote); toast({ title: "Intervensi tersimpan", description: "Arahan Pimpinan tercatat di audit trail.", variant: "success" }); }} disabled={!interventionNote.trim()} className="bg-amber-600 text-white hover:bg-amber-700"><ShieldCheck className="mr-2 h-4 w-4" /> Simpan Intervensi</Button>
-                {d.catatanPimpinan && <p className="text-xs text-amber-900">Arahan terakhir: {d.catatanPimpinan}</p>}
               </CardContent>
             </Card>
           )}

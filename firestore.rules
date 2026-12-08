@@ -26,21 +26,48 @@ service cloud.firestore {
     // Disposisi
     match /dapuk_disposisi/{disposisiId} {
       allow read: if isAdmin() || isPimpinan() || (isPIC() && resource.data.picId == request.auth.uid);
-      allow create: if isAdmin() || isPimpinan();
-      // Admin/Pimpinan dapat mengatur seluruh parameter disposisi.
-      // PIC hanya boleh mengubah field tindak lanjut miliknya sendiri.
-      allow update: if isAdmin() || isPimpinan() || (
+      allow create: if (isAdmin() || isPimpinan())
+        && request.resource.data.dibuatOlehId == request.auth.uid
+        && request.resource.data.dibuatOlehRole == role();
+      // Admin menetapkan parameter; Pimpinan hanya membuat disposisi dan memantau.
+      allow update: if isAdmin() || (
         isPIC()
         && resource.data.picId == request.auth.uid
+        && resource.data.diverifikasiAdminId is string
         && request.resource.data.picId == resource.data.picId
+        && request.resource.data.diverifikasiAdminId == resource.data.diverifikasiAdminId
         && request.resource.data.dibuatOlehId == resource.data.dibuatOlehId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'status', 'progress', 'kendala', 'buktiPelaporan',
-          'dibacaAt', 'diprosesAt', 'selesaiAt', 'updatedAt', 'perluRevisi'
-        ])
         && request.resource.data.progress is int
         && request.resource.data.progress >= 0
         && request.resource.data.progress <= 100
+        && (
+          (
+            request.resource.data.status == 'DIBACA'
+            && resource.data.status == 'BELUM_DIBACA'
+            && request.resource.data.progress == resource.data.progress
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'dibacaAt', 'updatedAt'])
+          )
+          || (
+            request.resource.data.status == 'PROSES'
+            && (resource.data.status == 'DIBACA' || resource.data.status == 'BELUM_DIBACA')
+            && request.resource.data.progress == resource.data.progress
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'dibacaAt', 'diprosesAt', 'updatedAt'])
+          )
+          || (
+            request.resource.data.status == resource.data.status
+            && (resource.data.status == 'PROSES' || resource.data.status == 'BELUM_SELESAI')
+            && request.resource.data.progress <= 99
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['progress', 'kendala', 'updatedAt'])
+          )
+          || (
+            (request.resource.data.status == 'SELESAI_TEPAT' || request.resource.data.status == 'SELESAI_TERLAMBAT')
+            && (resource.data.status == 'PROSES' || resource.data.status == 'BELUM_SELESAI')
+            && request.resource.data.progress == 100
+            && request.resource.data.get('buktiPelaporan', null) is map
+            && request.resource.data.get('buktiPelaporan', null) != resource.data.get('buktiPelaporan', null)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'progress', 'buktiPelaporan', 'selesaiAt', 'updatedAt'])
+          )
+        )
       );
       allow delete: if isAdmin();
     }

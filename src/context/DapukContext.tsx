@@ -7,6 +7,8 @@ import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { isCloudinaryConfigured, uploadPhotoToCloudinary } from "@/lib/cloudinary";
 import { createManagedUser, updateManagedUser, setManagedUserActive, type ManagedUserInput } from "@/services/userAdminApi";
 import { createNotification } from "@/services/notifications";
+import { applyAutoStatus, computeStats } from "@/lib/utils/disposisi";
+export { applyAutoStatus, computeStats } from "@/lib/utils/disposisi";
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -14,28 +16,6 @@ function uid(prefix: string) {
 
 function nowIso() {
   return new Date().toISOString();
-}
-
-/** Apply automatic overdue rule: active statuses past deadline become BELUM_SELESAI */
-export function applyAutoStatus(d: Disposisi): Disposisi {
-  const pastDeadline = new Date(d.tenggatWaktu).getTime() < Date.now();
-  if (pastDeadline && (d.status === "BELUM_DIBACA" || d.status === "DIBACA" || d.status === "PROSES")) {
-    return { ...d, status: "BELUM_SELESAI", updatedAt: nowIso() };
-  }
-  return d;
-}
-
-export function computeStats(list: Disposisi[]): DashboardStats {
-  const total = list.length;
-  const tepatWaktu = list.filter((d) => d.status === "SELESAI_TEPAT").length;
-  const selesaiTerlambat = list.filter((d) => d.status === "SELESAI_TERLAMBAT").length;
-  const belumSelesai = list.filter((d) => d.status === "BELUM_SELESAI").length;
-  const tertindakLanjuti = tepatWaktu + selesaiTerlambat;
-  const tidakTertindakLanjuti = list.filter((d) =>
-    ["BELUM_DIBACA", "DIBACA", "PROSES", "BELUM_SELESAI"].includes(d.status),
-  ).length;
-  const melebihiWaktu = selesaiTerlambat + belumSelesai;
-  return { total, tertindakLanjuti, tidakTertindakLanjuti, tepatWaktu, melebihiWaktu };
 }
 
 export interface CreateDisposisiInput {
@@ -86,13 +66,12 @@ interface DapukContextValue {
   // actions
   createDisposisi: (input: CreateDisposisiInput) => Disposisi | Promise<Disposisi>;
   updateDisposisi: (id: string, input: Partial<CreateDisposisiInput>) => void | Promise<void>;
-  verifyAndAssign: (id: string, input: VerifyDisposisiInput) => void;
+  verifyAndAssign: (id: string, input: VerifyDisposisiInput) => Promise<void>;
   markAsRead: (id: string) => void | Promise<void>;
   startProcess: (id: string) => void | Promise<void>;
   updateProgress: (id: string, progress: number, kendala: string) => void | Promise<void>;
   uploadBuktiAndComplete: (id: string, file: { name: string; type: string; size: number; dataUrl?: string; fileObj?: File }) => Promise<{ ok: boolean; error?: string }>;
-  verifyReport: (id: string, approved: boolean, note?: string) => void | Promise<void>;
-  addIntervention: (id: string, note: string) => void | Promise<void>;
+  verifyReport: (id: string, approved: boolean, note?: string) => Promise<void>;
   addActivity: (entry: Omit<ActivityLog, "id" | "timestamp">) => void;
   upsertUser: (input: UpsertUserInput) => Promise<{ ok: boolean; error?: string }>;
   toggleUserActive: (id: string) => Promise<{ ok: boolean; error?: string }>;
@@ -105,6 +84,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
   const [disposisi, setDisposisi] = useState<Disposisi[]>([]);
   const [activities, setActivities] = useState<ActivityLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [clockTick, setClockTick] = useState(0);
 
   const currentUser = useMemo(() => {
     const id = auth.profile?.id;
@@ -148,15 +128,19 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
         });
         return changed ? next : prev;
       });
+      setClockTick((tick) => tick + 1);
     };
     tick();
     const t = window.setInterval(tick, 30_000);
     return () => window.clearInterval(t);
   }, []);
 
-  // Realtime sync (Firestore) - hemat baca: satu listener per koleksi, tanpa fetch duplikat.
+  // Scope listeners to the current account so Firestore rules can authorize each query.
   useEffect(() => {
-    if (!canUseFirebase()) return;
+    setDisposisi([]);
+    setActivities([]);
+    setUsers([]);
+    if (!canUseFirebase() || !currentUser.id) return;
 
     const onErr = (error: unknown) => {
       window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: error instanceof Error ? error.message : "Gagal memuat data Firestore." } }));
@@ -164,31 +148,35 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
 
     const unsubDisposisi = subscribeDisposisi((items) => {
       setDisposisi(Array.isArray(items) ? (items as Disposisi[]) : []);
-    }, onErr);
+    }, onErr, currentUser.role, currentUser.id);
 
-    const unsubUsers = subscribeUsers((items) => {
-      setUsers(Array.isArray(items) ? (items as UserProfile[]) : []);
-    }, onErr);
+    const unsubUsers = currentUser.role === "PIC"
+      ? () => {}
+      : subscribeUsers((items) => {
+          setUsers(Array.isArray(items) ? (items as UserProfile[]) : []);
+        }, onErr);
 
     const unsubActivities = subscribeActivities((items) => {
       // sudah di-limit & diurutkan terbaru di service
       setActivities(Array.isArray(items) ? (items as ActivityLog[]) : []);
-    }, onErr);
+    }, onErr, currentUser.role, currentUser.id);
 
     return () => {
       try { unsubDisposisi(); } catch { /* noop */ }
       try { unsubUsers(); } catch { /* noop */ }
       try { unsubActivities(); } catch { /* noop */ }
     };
-  }, []);
+  }, [currentUser.id, currentUser.role]);
 
-  const normalized = useMemo(() => disposisi.map(applyAutoStatus), [disposisi]);
+  const normalized = useMemo(() => disposisi.map(applyAutoStatus), [disposisi, clockTick]);
 
-  const getDisposisiById = useCallback((id: string) => normalized.find((d) => d.id === id), [normalized]);
+  const getDisposisiById = useCallback((id: string) => normalized.find((d) =>
+    d.id === id && (currentUser.role !== "PIC" || (d.picId === currentUser.id && !!d.diverifikasiAdminId)),
+  ), [normalized, currentUser]);
 
   const visibleDisposisi = useMemo(() => {
     if (currentUser.role === "PIC") {
-      return normalized.filter((d) => d.picId === currentUser.id);
+      return normalized.filter((d) => d.picId === currentUser.id && !!d.diverifikasiAdminId);
     }
     // Pimpinan & Admin see all
     return normalized;
@@ -196,20 +184,20 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
 
   const statsForCurrentUser = useMemo(() => {
     if (currentUser.role === "PIC") {
-      return computeStats(normalized.filter((d) => d.picId === currentUser.id));
+      return computeStats(visibleDisposisi);
     }
     return computeStats(normalized);
-  }, [normalized, currentUser]);
+  }, [normalized, currentUser, visibleDisposisi]);
 
   const overallStats = useMemo(() => computeStats(normalized), [normalized]);
 
   const unreadCountForCurrentUser = useMemo(() => {
     if (currentUser.role === "PIC") {
-      return normalized.filter((d) => d.picId === currentUser.id && d.status === "BELUM_DIBACA").length;
+      return visibleDisposisi.filter((d) => d.status === "BELUM_DIBACA").length;
     }
     // for admin/pimpinan show count of BELUM_DIBACA (unopened by PIC) as indicator
     return normalized.filter((d) => d.status === "BELUM_DIBACA").length;
-  }, [normalized, currentUser]);
+  }, [normalized, currentUser, visibleDisposisi]);
 
   const pushActivity = useCallback((entry: Omit<ActivityLog, "id" | "timestamp">) => {
     const full: ActivityLog = { ...entry, id: uid("act"), timestamp: nowIso() };
@@ -224,92 +212,98 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
   const addActivity = pushActivity;
 
   const verifyReport = useCallback(async (id: string, approved: boolean, note = "") => {
-    if (currentUser.role !== "ADMIN" && currentUser.role !== "PIMPINAN") return;
+    if (currentUser.role !== "ADMIN") throw new Error("Hanya Admin yang dapat memverifikasi laporan.");
     const target = disposisi.find((item) => item.id === id);
-    if (!target?.buktiPelaporan) return;
+    if (!target?.buktiPelaporan) throw new Error("Bukti pelaporan belum tersedia.");
     const timestamp = nowIso();
-    const next = { ...target, catatanAdmin: note || target.catatanAdmin, catatanPimpinan: currentUser.role === "PIMPINAN" ? note || target.catatanPimpinan : target.catatanPimpinan, status: approved ? target.status : "PROSES" as const, progress: approved ? target.progress : Math.min(target.progress, 99), laporanDiverifikasiAt: approved ? timestamp : undefined, laporanDiverifikasiOleh: approved ? currentUser.displayName : undefined, perluRevisi: !approved, updatedAt: timestamp };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Verifikasi laporan gagal disimpan ke server." } })); return; } }
-    setDisposisi((prev) => prev.map((item) => item.id !== id ? item : {
-      ...item,
-      catatanAdmin: note || item.catatanAdmin,
-      catatanPimpinan: currentUser.role === "PIMPINAN" ? note || item.catatanPimpinan : item.catatanPimpinan,
-      status: approved ? item.status : "PROSES",
-      progress: approved ? item.progress : Math.min(item.progress, 99),
+    const next = {
+      ...target,
+      catatanAdmin: note || target.catatanAdmin,
+      status: approved ? target.status : "PROSES" as const,
+      progress: approved ? target.progress : Math.min(target.progress, 99),
       laporanDiverifikasiAt: approved ? timestamp : undefined,
       laporanDiverifikasiOleh: approved ? currentUser.displayName : undefined,
       perluRevisi: !approved,
       updatedAt: timestamp,
-    }));
+    };
+    if (canUseFirebase()) {
+      try {
+        await saveDisposisi(next);
+      } catch (error) {
+        window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Verifikasi laporan gagal disimpan ke server." } }));
+        throw error;
+      }
+    }
+    setDisposisi((prev) => prev.map((item) => item.id === id ? next : item));
     pushActivity({ disposisiId: id, userId: currentUser.id, userName: currentUser.displayName, userRole: currentUser.role,
       action: approved ? "VERIFY_REPORT" : "REVISION_REPORT",
       description: `${approved ? "Memverifikasi" : "Mengembalikan untuk revisi"} laporan: ${target.perihal}${note ? ` — ${note}` : ""}` });
-  }, [currentUser, disposisi, pushActivity]);
-
-  const addIntervention = useCallback(async (id: string, note: string) => {
-    const cleanNote = note.trim();
-    if (currentUser.role !== "PIMPINAN" || !cleanNote) return;
-    const target = disposisi.find((item) => item.id === id);
-    if (!target) return;
-    const next = { ...target, catatanPimpinan: cleanNote, updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Intervensi gagal disimpan ke server." } })); return; } }
-    setDisposisi((prev) => prev.map((item) => item.id === id ? next : item));
-    pushActivity({ disposisiId: id, userId: currentUser.id, userName: currentUser.displayName, userRole: currentUser.role,
-      action: "INTERVENTION", description: `Intervensi Pimpinan pada ${target.perihal}: ${cleanNote}` });
   }, [currentUser, disposisi, pushActivity]);
 
   const createDisposisi = useCallback(async (input: CreateDisposisiInput): Promise<Disposisi> => {
     if (currentUser.role !== "ADMIN" && currentUser.role !== "PIMPINAN") {
       throw new Error("Akun PIC tidak memiliki kewenangan membuat disposisi.");
     }
+    if (!input.nomorSurat.trim() || !input.asalSurat.trim() || !input.perihal.trim() || !input.isiDisposisi.trim()) {
+      throw new Error("Nomor surat, asal surat, perihal, dan isi disposisi wajib diisi.");
+    }
+    if (!input.picId) throw new Error("Pilih PIC yang diusulkan untuk disposisi ini.");
     const seq = (disposisi.length + 1).toString().padStart(3, "0");
-    const pic = users.find((u) => u.id === input.picId);
-    const hasAssignment = !!(pic && input.tenggatWaktu);
+    const pic = users.find((user) => user.id === input.picId && user.role === "PIC" && user.isActive);
+    if (!pic) throw new Error("PIC tidak ditemukan atau akun PIC sedang nonaktif.");
+    const adminAssignment = currentUser.role === "ADMIN";
+    if (adminAssignment) {
+      const deadline = input.tenggatWaktu ? new Date(input.tenggatWaktu).getTime() : Number.NaN;
+      if (!input.arahanTeknis?.trim() || !Number.isFinite(deadline) || deadline <= Date.now()) {
+        throw new Error("Admin wajib mengisi arahan teknis dan tenggat waktu yang akan datang.");
+      }
+    }
+    const timestamp = nowIso();
     const d: Disposisi = {
       id: uid("dsp"),
       nomorAgenda: `${seq}/DSP/SMP/${new Date().getFullYear()}`,
-      nomorSurat: input.nomorSurat,
+      nomorSurat: input.nomorSurat.trim(),
       tanggalSurat: input.tanggalSurat,
-      tanggalDisposisi: nowIso(),
-      asalSurat: input.asalSurat,
-      perihal: input.perihal,
-      isiDisposisi: input.isiDisposisi,
+      tanggalDisposisi: timestamp,
+      asalSurat: input.asalSurat.trim(),
+      perihal: input.perihal.trim(),
+      isiDisposisi: input.isiDisposisi.trim(),
       arahanTeknis: input.arahanTeknis ?? "",
       sifat: input.sifat,
       dibuatOlehId: currentUser.id,
       dibuatOlehNama: currentUser.displayName,
       dibuatOlehRole: currentUser.role,
-      diverifikasiAdminId: hasAssignment && currentUser.role === "ADMIN" ? currentUser.id : undefined,
-      diverifikasiAdminNama: hasAssignment && currentUser.role === "ADMIN" ? currentUser.displayName : undefined,
-      picId: pic?.id ?? "",
-      picNama: pic?.displayName ?? "(Belum ditetapkan)",
-      picJabatan: pic?.jabatan ?? "-",
-      tenggatWaktu: input.tenggatWaktu ?? daysFromNowIso(3),
+      diverifikasiAdminId: adminAssignment ? currentUser.id : undefined,
+      diverifikasiAdminNama: adminAssignment ? currentUser.displayName : undefined,
+      picId: pic.id,
+      picNama: pic.displayName,
+      picJabatan: pic.jabatan,
+      tenggatWaktu: adminAssignment ? input.tenggatWaktu! : "",
       status: "BELUM_DIBACA",
       progress: 0,
       kendala: "",
       catatanAdmin: "",
-      createdAt: nowIso(),
-      updatedAt: nowIso(),
+      createdAt: timestamp,
+      updatedAt: timestamp,
     };
     if (canUseFirebase()) await saveDisposisi(d);
-     setDisposisi((prev) => [d, ...prev]);
+    setDisposisi((prev) => [d, ...prev]);
     pushActivity({
       disposisiId: d.id,
       userId: currentUser.id,
       userName: currentUser.displayName,
       userRole: currentUser.role,
       action: "CREATE",
-      description: `Membuat disposisi baru: ${d.perihal}${pic ? ` → PIC ${pic.displayName}` : " (menunggu verifikasi admin)"}`,
+      description: `Membuat disposisi baru: ${d.perihal}${adminAssignment ? ` → PIC ${pic.displayName}` : ` → usulan PIC ${pic.displayName} (menunggu Admin)`}`,
     });
-    if (pic?.id) {
+    if (adminAssignment) {
       void createNotification({
         userId: pic.id,
-        title: "Disposisi baru diterima",
+        title: "Disposisi ditugaskan ke Anda",
         description: `${d.nomorAgenda} - ${d.perihal}. Status: Belum Dibaca.`,
         type: "WARNING",
         route: `/disposisi/${d.id}`,
-        dedupeKey: `notif-create-${d.id}-${pic.id}`,
+        dedupeKey: `notif-assign-${d.id}-${pic.id}`,
       }).catch(() => {});
     }
     // Alur: disposisi dari Pimpinan otomatis diteruskan ke Admin (notifikasi).
@@ -318,7 +312,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
         void createNotification({
           userId: admin.id,
           title: "Disposisi baru dari Pimpinan",
-          description: `${d.nomorAgenda} - ${d.perihal}. Perlu verifikasi/parameter tindak lanjut.`,
+          description: `${d.nomorAgenda} - ${d.perihal}. Perlu menetapkan arahan teknis dan tenggat waktu.`,
           type: "INFO",
           route: `/disposisi/${d.id}`,
           dedupeKey: `notif-pimpinan-${d.id}-${admin.id}`,
@@ -330,92 +324,137 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
 
 
   const updateDisposisi = useCallback(async (id: string, input: Partial<CreateDisposisiInput>) => {
+    if (currentUser.role !== "ADMIN") throw new Error("Hanya Admin yang dapat mengubah data dan parameter disposisi.");
     const existing = disposisi.find((d) => d.id === id);
-    if (!existing) return;
-    const pic = input.picId ? users.find((u) => u.id === input.picId) : null;
-    const next = { ...existing, nomorSurat: input.nomorSurat?.trim() ?? existing.nomorSurat, tanggalSurat: input.tanggalSurat ?? existing.tanggalSurat, asalSurat: input.asalSurat?.trim() ?? existing.asalSurat, perihal: input.perihal?.trim() ?? existing.perihal, isiDisposisi: input.isiDisposisi?.trim() ?? existing.isiDisposisi, sifat: input.sifat ?? existing.sifat, arahanTeknis: input.arahanTeknis?.trim() ?? existing.arahanTeknis, tenggatWaktu: input.tenggatWaktu ?? existing.tenggatWaktu, picId: pic ? pic.id : (input.picId === "" ? "" : existing.picId), picNama: pic ? pic.displayName : (input.picId === "" ? "(Belum ditetapkan)" : existing.picNama), picJabatan: pic ? pic.jabatan : (input.picId === "" ? "-" : existing.picJabatan), updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
-    setDisposisi((prev) => prev.map((d) => {
-      if (d.id !== id) return d;
-      const pic = input.picId ? users.find((u) => u.id === input.picId) : null;
-      return {
-        ...d,
-        nomorSurat: input.nomorSurat?.trim() ?? d.nomorSurat,
-        tanggalSurat: input.tanggalSurat ?? d.tanggalSurat,
-        asalSurat: input.asalSurat?.trim() ?? d.asalSurat,
-        perihal: input.perihal?.trim() ?? d.perihal,
-        isiDisposisi: input.isiDisposisi?.trim() ?? d.isiDisposisi,
-        sifat: input.sifat ?? d.sifat,
-        arahanTeknis: input.arahanTeknis?.trim() ?? d.arahanTeknis,
-        tenggatWaktu: input.tenggatWaktu ?? d.tenggatWaktu,
-        picId: pic ? pic.id : (input.picId === "" ? "" : d.picId),
-        picNama: pic ? pic.displayName : (input.picId === "" ? "(Belum ditetapkan)" : d.picNama),
-        picJabatan: pic ? pic.jabatan : (input.picId === "" ? "-" : d.picJabatan),
-        updatedAt: nowIso(),
-      };
-    }));
+    if (!existing) throw new Error("Disposisi tidak ditemukan.");
+    const picId = input.picId ?? existing.picId;
+    const pic = users.find((user) => user.id === picId && user.role === "PIC" && user.isActive);
+    if (!pic) throw new Error("Pilih PIC aktif sebelum menyimpan disposisi.");
+    const arahanTeknis = input.arahanTeknis?.trim() ?? existing.arahanTeknis;
+    const tenggatWaktu = input.tenggatWaktu ?? existing.tenggatWaktu;
+    const deadline = tenggatWaktu ? new Date(tenggatWaktu).getTime() : Number.NaN;
+    if (!arahanTeknis || !Number.isFinite(deadline) || deadline <= Date.now()) {
+      throw new Error("Arahan teknis dan tenggat waktu yang akan datang wajib diisi.");
+    }
+    const reassigned = existing.picId !== pic.id;
+    if (reassigned && (existing.progress > 0 || existing.buktiPelaporan)) {
+      throw new Error("PIC tidak dapat diganti setelah progress atau bukti pelaporan tercatat.");
+    }
+    const next: Disposisi = {
+      ...existing,
+      nomorSurat: input.nomorSurat?.trim() ?? existing.nomorSurat,
+      tanggalSurat: input.tanggalSurat ?? existing.tanggalSurat,
+      asalSurat: input.asalSurat?.trim() ?? existing.asalSurat,
+      perihal: input.perihal?.trim() ?? existing.perihal,
+      isiDisposisi: input.isiDisposisi?.trim() ?? existing.isiDisposisi,
+      sifat: input.sifat ?? existing.sifat,
+      arahanTeknis,
+      tenggatWaktu,
+      picId: pic.id,
+      picNama: pic.displayName,
+      picJabatan: pic.jabatan,
+      diverifikasiAdminId: currentUser.id,
+      diverifikasiAdminNama: currentUser.displayName,
+      status: reassigned ? "BELUM_DIBACA" : existing.status,
+      updatedAt: nowIso(),
+    };
+    if (canUseFirebase()) {
+      try {
+        await saveDisposisi(next);
+      } catch (error) {
+        window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } }));
+        throw error;
+      }
+    }
+    setDisposisi((prev) => prev.map((item) => item.id === id ? next : item));
     pushActivity({
       disposisiId: id,
       userId: currentUser.id,
       userName: currentUser.displayName,
       userRole: currentUser.role,
       action: "VERIFY",
-      description: `Memperbarui data disposisi: ${input.perihal ?? id}`,
+      description: `Memperbarui data disposisi: ${input.perihal ?? id}${reassigned ? ` dan menetapkan PIC ${pic.displayName}` : ""}`,
     });
+    if (reassigned || !existing.diverifikasiAdminId) {
+      void createNotification({
+        userId: pic.id,
+        title: "Disposisi ditugaskan ke Anda",
+        description: `${next.nomorAgenda} - ${next.perihal}. Status: Belum Dibaca.`,
+        type: "WARNING",
+        route: `/disposisi/${id}`,
+        dedupeKey: `notif-assign-${id}-${pic.id}`,
+      }).catch(() => {});
+    }
   }, [users, currentUser, pushActivity, disposisi]);
+
   const verifyAndAssign = useCallback(async (id: string, input: VerifyDisposisiInput) => {
-    const pic = users.find((u) => u.id === input.picId);
-    if (!pic) return;
+    if (currentUser.role !== "ADMIN") throw new Error("Hanya Admin yang dapat menetapkan parameter tindak lanjut.");
     const existing = disposisi.find((d) => d.id === id);
-    if (!existing) return;
-    const next = { ...existing, picId: pic.id, picNama: pic.displayName, picJabatan: pic.jabatan, arahanTeknis: input.arahanTeknis, tenggatWaktu: input.tenggatWaktu, catatanAdmin: input.catatanAdmin ?? existing.catatanAdmin, diverifikasiAdminId: currentUser.id, diverifikasiAdminNama: currentUser.displayName, status: (existing.status === "BELUM_DIBACA" || existing.status === "DIBACA") ? "BELUM_DIBACA" as const : existing.status, updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
-    setDisposisi((prev) => prev.map((d) => {
-      if (d.id !== id) return d;
-      return {
-        ...d,
-        picId: pic.id,
-        picNama: pic.displayName,
-        picJabatan: pic.jabatan,
-        arahanTeknis: input.arahanTeknis,
-        tenggatWaktu: input.tenggatWaktu,
-        catatanAdmin: input.catatanAdmin ?? d.catatanAdmin,
-        diverifikasiAdminId: currentUser.id,
-        diverifikasiAdminNama: currentUser.displayName,
-        // when (re)assigned, ensure it goes to PIC as unread unless already in progress/done
-        status: (d.status === "BELUM_DIBACA" || d.status === "DIBACA") ? "BELUM_DIBACA" : d.status,
-        updatedAt: nowIso(),
-      };
-    }));
-    const d = disposisi.find((x) => x.id === id);
+    if (!existing) throw new Error("Disposisi tidak ditemukan.");
+    const pic = users.find((user) => user.id === input.picId && user.role === "PIC" && user.isActive);
+    if (!pic) throw new Error("Pilih PIC aktif untuk disposisi ini.");
+    const deadline = new Date(input.tenggatWaktu).getTime();
+    if (!input.arahanTeknis.trim() || !Number.isFinite(deadline) || deadline <= Date.now()) {
+      throw new Error("Arahan teknis dan tenggat waktu yang akan datang wajib diisi.");
+    }
+    if (existing.picId !== pic.id && (existing.progress > 0 || existing.buktiPelaporan)) {
+      throw new Error("PIC tidak dapat diganti setelah progress atau bukti pelaporan tercatat.");
+    }
+    const reassigned = existing.picId !== pic.id;
+    const next: Disposisi = {
+      ...existing,
+      picId: pic.id,
+      picNama: pic.displayName,
+      picJabatan: pic.jabatan,
+      arahanTeknis: input.arahanTeknis.trim(),
+      tenggatWaktu: input.tenggatWaktu,
+      catatanAdmin: input.catatanAdmin ?? existing.catatanAdmin,
+      diverifikasiAdminId: currentUser.id,
+      diverifikasiAdminNama: currentUser.displayName,
+      status: reassigned || existing.status === "BELUM_DIBACA" || existing.status === "DIBACA"
+        ? "BELUM_DIBACA"
+        : existing.status,
+      updatedAt: nowIso(),
+    };
+    if (canUseFirebase()) {
+      try {
+        await saveDisposisi(next);
+      } catch (error) {
+        window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } }));
+        throw error;
+      }
+    }
+    setDisposisi((prev) => prev.map((item) => item.id === id ? next : item));
     pushActivity({
       disposisiId: id,
       userId: currentUser.id,
       userName: currentUser.displayName,
       userRole: currentUser.role,
       action: "VERIFY",
-      description: `Memverifikasi & menetapkan PIC ${pic.displayName} untuk disposisi: ${d?.perihal ?? id}`,
+      description: `Memverifikasi & menetapkan PIC ${pic.displayName} untuk disposisi: ${existing.perihal}`,
     });
-    void createNotification({
-      userId: pic.id,
-      title: "Disposisi ditugaskan ke Anda",
-      description: `${d?.nomorAgenda ?? ""} - ${d?.perihal ?? "Disposisi"}. Status: Belum Dibaca.`,
-      type: "WARNING",
-      route: `/disposisi/${id}`,
-      dedupeKey: `notif-assign-${id}-${pic.id}`,
-    }).catch(() => {});
+    if (reassigned || !existing.diverifikasiAdminId) {
+      void createNotification({
+        userId: pic.id,
+        title: "Disposisi ditugaskan ke Anda",
+        description: `${next.nomorAgenda} - ${next.perihal}. Status: Belum Dibaca.`,
+        type: "WARNING",
+        route: `/disposisi/${id}`,
+        dedupeKey: `notif-assign-${id}-${pic.id}`,
+      }).catch(() => {});
+    }
   }, [users, currentUser, disposisi, pushActivity]);
 
   const markAsRead = useCallback(async (id: string) => {
     const target = disposisi.find((d) => d.id === id);
-    if (!target || target.status !== "BELUM_DIBACA" || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
+    if (!target || !target.diverifikasiAdminId || target.status !== "BELUM_DIBACA" || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
     const next = { ...target, status: "DIBACA" as const, dibacaAt: nowIso(), updatedAt: nowIso() };
     if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
     setDisposisi((prev) => prev.map((d) => {
       if (d.id !== id) return d;
       if (d.status !== "BELUM_DIBACA") return d;
       // Only the assigned PIC should trigger this
-      if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return d;
+      if (currentUser.role !== "PIC" || currentUser.id !== d.picId || !d.diverifikasiAdminId) return d;
       return { ...d, status: "DIBACA", dibacaAt: nowIso(), updatedAt: nowIso() };
     }));
     const d = disposisi.find((x) => x.id === id);
@@ -433,12 +472,21 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
 
   const startProcess = useCallback(async (id: string) => {
     const target = disposisi.find((d) => d.id === id);
-    if (!target || (target.status !== "DIBACA" && target.status !== "BELUM_DIBACA") || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
+    if (!target || !target.diverifikasiAdminId || (target.status !== "DIBACA" && target.status !== "BELUM_DIBACA") || currentUser.role !== "PIC" || currentUser.id !== target.picId) {
+      throw new Error("Disposisi ini belum dapat dimulai oleh akun Anda.");
+    }
     const next = { ...target, status: "PROSES" as const, dibacaAt: target.dibacaAt ?? nowIso(), diprosesAt: nowIso(), updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
+    if (canUseFirebase()) {
+      try {
+        await saveDisposisi(next);
+      } catch (error) {
+        window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } }));
+        throw error;
+      }
+    }
     setDisposisi((prev) => prev.map((d) => {
       if (d.id !== id) return d;
-      if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return d;
+      if (currentUser.role !== "PIC" || currentUser.id !== d.picId || !d.diverifikasiAdminId) return d;
       if (d.status !== "DIBACA" && d.status !== "BELUM_DIBACA") return d;
       return { ...d, status: "PROSES", dibacaAt: d.dibacaAt ?? nowIso(), diprosesAt: nowIso(), updatedAt: nowIso() };
     }));
@@ -456,19 +504,28 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
   }, [currentUser, disposisi, pushActivity]);
 
   const updateProgress = useCallback(async (id: string, progress: number, kendala: string) => {
-    const clamped = Math.max(0, Math.min(100, Math.round(progress)));
+    const clamped = Math.max(0, Math.min(99, Math.round(progress)));
     const target = disposisi.find((d) => d.id === id);
-    if (!target || target.status !== "PROSES" || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
+    if (!target || !target.diverifikasiAdminId || (target.status !== "PROSES" && target.status !== "BELUM_SELESAI") || currentUser.role !== "PIC" || currentUser.id !== target.picId) {
+      throw new Error("Progress hanya dapat diperbarui pada disposisi aktif milik Anda.");
+    }
     const next = { ...target, progress: clamped, kendala: kendala.trim(), updatedAt: nowIso() };
-    if (canUseFirebase()) { try { await saveDisposisi(next); } catch { window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } })); return; } }
+    if (canUseFirebase()) {
+      try {
+        await saveDisposisi(next);
+      } catch (error) {
+        window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Perubahan disposisi gagal disimpan ke server." } }));
+        throw error;
+      }
+    }
     setDisposisi((prev) => prev.map((d) => {
       if (d.id !== id) return d;
-      if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return d;
-      if (d.status !== "PROSES") return d;
+      if (currentUser.role !== "PIC" || currentUser.id !== d.picId || !d.diverifikasiAdminId) return d;
+      if (d.status !== "PROSES" && d.status !== "BELUM_SELESAI") return d;
       return { ...d, progress: clamped, kendala: kendala.trim(), updatedAt: nowIso() };
     }));
     const d = disposisi.find((x) => x.id === id);
-    if (d && d.status === "PROSES" && currentUser.role === "PIC" && currentUser.id === d.picId) {
+    if (d && (d.status === "PROSES" || d.status === "BELUM_SELESAI") && currentUser.role === "PIC" && currentUser.id === d.picId) {
       pushActivity({
         disposisiId: id,
         userId: currentUser.id,
@@ -484,8 +541,11 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const d = disposisi.find((x) => x.id === id);
     if (!d) return { ok: false, error: "Disposisi tidak ditemukan." };
     if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return { ok: false, error: "Anda tidak berhak mengubah disposisi ini." };
-    if (d.status !== "PROSES") return { ok: false, error: "Status harus 'Proses Tindak Lanjut' sebelum mengunggah bukti pelaporan." };
+    if (!d.diverifikasiAdminId) return { ok: false, error: "Disposisi belum diverifikasi Admin." };
+    if (d.status !== "PROSES" && d.status !== "BELUM_SELESAI") return { ok: false, error: "Status harus 'Proses Tindak Lanjut' sebelum mengunggah bukti pelaporan." };
     if (!file.name) return { ok: false, error: "File bukti pelaporan wajib diunggah." };
+    const deadline = new Date(d.tenggatWaktu);
+    if (!Number.isFinite(deadline.getTime())) return { ok: false, error: "Tenggat waktu belum ditetapkan Admin." };
 
     let uploadedUrl = file.dataUrl;
     // Foto bukti menggunakan Cloudinary; dokumen tetap menggunakan Firebase Storage.
@@ -509,13 +569,20 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     }
 
     const now = new Date();
-    const deadline = new Date(d.tenggatWaktu);
     const onTime = now.getTime() <= deadline.getTime();
     const newStatus: DisposisiStatus = onTime ? "SELESAI_TEPAT" : "SELESAI_TERLAMBAT";
-    const evidence = { id: uid("bukti"), name: file.name, type: file.type, size: file.size, dataUrl: uploadedUrl, uploadedAt: nowIso() };
+    const completedAt = nowIso();
+    const evidence = {
+      id: uid("bukti"),
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      ...(uploadedUrl ? { dataUrl: uploadedUrl } : {}),
+      uploadedAt: completedAt,
+    };
     if (canUseFirebase()) {
       try {
-        await saveDisposisi({ ...d, status: newStatus, progress: 100, buktiPelaporan: evidence, selesaiAt: nowIso(), updatedAt: nowIso() });
+        await saveDisposisi({ ...d, status: newStatus, progress: 100, buktiPelaporan: evidence, selesaiAt: completedAt, updatedAt: completedAt });
       } catch {
         return { ok: false, error: "Bukti berhasil diunggah tetapi perubahan disposisi gagal disimpan. Silakan coba lagi." };
       }
@@ -527,16 +594,9 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
         ...x,
         status: newStatus,
         progress: 100,
-        buktiPelaporan: {
-          id: uid("bukti"),
-          name: file.name,
-          type: file.type,
-          size: file.size,
-          dataUrl: uploadedUrl,
-          uploadedAt: nowIso(),
-        },
-        selesaiAt: nowIso(),
-        updatedAt: nowIso(),
+        buktiPelaporan: evidence,
+        selesaiAt: completedAt,
+        updatedAt: completedAt,
       };
     }));
 
@@ -593,7 +653,6 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     updateProgress,
     uploadBuktiAndComplete,
     verifyReport,
-    addIntervention,
     addActivity,
     upsertUser,
     toggleUserActive,

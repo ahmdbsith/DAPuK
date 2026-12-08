@@ -4,8 +4,83 @@ import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { RouteSkeleton } from "@/components/shared/RouteSkeleton";
+import { Skeleton } from "@/components/shared/SkeletonLoaders";
 import { useAuth } from "@/context/AuthContext";
 import { SyncStatusBanner } from "@/components/shared/SyncStatusBanner";
+
+function AppShellSkeleton({ collapsed }: { collapsed: boolean }) {
+  const sidebarWidth = collapsed ? "w-[78px]" : "w-[272px]";
+
+  return (
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-background" role="status" aria-busy="true" aria-label="Memuat aplikasi">
+      <aside className={`hidden h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex ${sidebarWidth}`}>
+        <div className={`flex h-16 shrink-0 items-center border-b border-sidebar-border ${collapsed ? "justify-center px-2" : "gap-3 px-4"}`}>
+          <Skeleton className="h-10 w-10 shrink-0 rounded-xl bg-sidebar-foreground/10" />
+          {!collapsed && (
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-3 w-28 bg-sidebar-foreground/10" />
+              <Skeleton className="h-2.5 w-32 bg-sidebar-foreground/10" />
+            </div>
+          )}
+        </div>
+        <nav className="flex-1 space-y-5 overflow-hidden px-3 py-4" aria-label="Menu memuat">
+          {[5, 2, 2].map((itemCount, groupIndex) => (
+            <div key={groupIndex} className="space-y-2">
+              {!collapsed && <Skeleton className="mb-3 ml-3 h-2.5 w-16 bg-sidebar-foreground/10" />}
+              {Array.from({ length: itemCount }).map((_, itemIndex) => (
+                <div
+                  key={itemIndex}
+                  className={`flex h-10 items-center rounded-lg px-3 ${collapsed ? "justify-center" : "gap-3"}`}
+                >
+                  <Skeleton className="h-5 w-5 shrink-0 rounded-md bg-sidebar-foreground/10" />
+                  {!collapsed && (
+                    <Skeleton
+                      className={`h-3 bg-sidebar-foreground/10 ${itemIndex % 2 === 0 ? "w-28" : "w-20"}`}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="border-t border-sidebar-border p-3">
+          <div className={`flex items-center gap-3 rounded-xl bg-sidebar-accent/40 p-2.5 ${collapsed ? "justify-center" : ""}`}>
+            <Skeleton className="h-9 w-9 shrink-0 rounded-lg bg-sidebar-foreground/10" />
+            {!collapsed && (
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-3 w-24 bg-sidebar-foreground/10" />
+                <Skeleton className="h-2.5 w-16 bg-sidebar-foreground/10" />
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/95 px-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <Skeleton className="h-9 w-9 rounded-lg md:hidden" />
+            <Skeleton className="hidden h-10 w-10 rounded-xl sm:block" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="hidden h-2.5 w-56 md:block" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="hidden h-10 w-10 rounded-xl sm:block" />
+            <Skeleton className="h-10 w-10 rounded-xl" />
+            <Skeleton className="h-10 w-10 rounded-xl" />
+            <Skeleton className="h-10 w-10 rounded-xl sm:w-28" />
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto px-3 pb-6 pt-3 md:px-5 md:pt-4 lg:px-6">
+          <RouteSkeleton />
+        </main>
+      </div>
+    </div>
+  );
+}
 
 export function AppLayout() {
   const { profile, isLoading, logout } = useAuth();
@@ -28,86 +103,7 @@ export function AppLayout() {
   }, [location.pathname]);
 
   if (isLoading) {
-    const sidebarW = collapsed ? "md:w-[72px]" : "md:w-[272px]";
-    return (
-      <div className="flex h-[100dvh] w-full overflow-hidden bg-background">
-        {/* Sidebar skeleton */}
-        <div className={`hidden h-full shrink-0 border-r border-border/60 bg-card md:flex md:flex-col ${sidebarW}`}>
-          <div className="flex h-16 items-center gap-3 border-b border-border/60 px-4">
-            <div className="h-9 w-9 shrink-0 animate-pulse rounded-xl bg-muted" />
-            {!collapsed && (
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="h-3 w-20 animate-pulse rounded bg-muted" />
-                <div className="h-2.5 w-28 animate-pulse rounded bg-muted" />
-              </div>
-            )}
-          </div>
-          <div className="flex-1 space-y-4 px-3 py-4">
-            {[1, 2, 3].map((group) => (
-              <div key={group} className="space-y-2">
-                {!collapsed && <div className="h-2.5 w-16 animate-pulse rounded bg-muted/80 px-2" />}
-                {[1, 2, 3].slice(0, group === 1 ? 3 : 2).map((i) => (
-                  <div key={i} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${collapsed ? "justify-center" : ""}`}>
-                    <div className="h-4 w-4 shrink-0 animate-pulse rounded bg-muted" />
-                    {!collapsed && <div className="h-3 w-full max-w-[120px] animate-pulse rounded bg-muted" />}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-          <div className="border-t border-border/60 p-3">
-            <div className={`flex items-center gap-3 rounded-xl px-2 py-2 ${collapsed ? "justify-center" : ""}`}>
-              <div className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-muted" />
-              {!collapsed && (
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="h-3 w-24 animate-pulse rounded bg-muted" />
-                  <div className="h-2.5 w-16 animate-pulse rounded bg-muted" />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Main skeleton */}
-        <div className="flex h-full flex-1 flex-col overflow-hidden bg-background">
-          {/* Topbar skeleton */}
-          <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/95 px-3 sm:px-5">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="h-9 w-9 animate-pulse rounded-lg bg-muted md:hidden" />
-              <div className="hidden h-10 w-10 animate-pulse rounded-xl bg-muted sm:block" />
-              <div className="space-y-2">
-                <div className="h-4 w-36 animate-pulse rounded bg-muted" />
-                <div className="hidden h-2.5 w-56 animate-pulse rounded bg-muted md:block" />
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="h-10 w-10 animate-pulse rounded-xl bg-muted" />
-              <div className="h-10 w-10 animate-pulse rounded-xl bg-muted" />
-              <div className="h-10 w-10 animate-pulse rounded-xl bg-muted" />
-              <div className="h-10 w-28 animate-pulse rounded-xl bg-muted" />
-            </div>
-          </div>
-
-          {/* Content skeleton */}
-          <div className="flex-1 overflow-hidden px-3 pb-6 pt-4 md:px-5 lg:px-6">
-            <div className="space-y-5 animate-pulse">
-              <div className="space-y-2">
-                <div className="h-3 w-20 rounded bg-muted" />
-                <div className="h-7 w-56 rounded bg-muted" />
-                <div className="h-4 w-full max-w-md rounded bg-muted" />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[1,2,3,4].map((i) => <div key={i} className="h-28 rounded-2xl border border-border/60 bg-muted/40" />)}
-              </div>
-              <div className="grid gap-4 xl:grid-cols-3">
-                <div className="h-72 rounded-2xl border border-border/60 bg-muted/40 xl:col-span-2" />
-                <div className="h-72 rounded-2xl border border-border/60 bg-muted/40" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <AppShellSkeleton collapsed={collapsed} />;
   }
 
   if (!profile) {

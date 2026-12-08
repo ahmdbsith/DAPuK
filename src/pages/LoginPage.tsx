@@ -67,9 +67,9 @@ export function LoginPage() {
       </div>
 
       {leaving && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-100/60 backdrop-blur-sm transition-opacity duration-300 dark:bg-[#081120]/70">
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-background/70 backdrop-blur-sm transition-opacity duration-300">
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-border/60 bg-background/90 px-8 py-6 shadow-xl">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-muted-foreground/15 border-t-muted-foreground/60" />
             <p className="text-sm font-semibold text-foreground">Memasuki DAPuK...</p>
           </div>
         </div>
