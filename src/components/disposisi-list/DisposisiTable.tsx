@@ -21,7 +21,7 @@ export function DisposisiTable({ items, onOpen }: Props) {
             <th className="px-4 py-3">Tenggat Waktu</th>
             <th className="px-4 py-3">Progress</th>
             <th className="px-4 py-3">Status</th>
-            <th className="px-4 py-3 text-right">Aksi</th>
+            <th className="px-4 py-3 text-center">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -51,7 +51,7 @@ export function DisposisiTable({ items, onOpen }: Props) {
                   <td className="px-4 py-4">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0">
-                        <p className="font-semibold text-foreground">{d.perihal}</p>
+                        <p className="line-clamp-3 font-semibold text-foreground">{d.perihal}</p>
                         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">Asal: {d.asalSurat}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${SIFAT_BADGE_CLASSES[d.sifat] || "bg-muted text-muted-foreground"}`}>{d.sifat}</span>
@@ -63,13 +63,17 @@ export function DisposisiTable({ items, onOpen }: Props) {
                   <td className="px-4 py-4">
                     <p className="text-sm font-medium text-foreground">{formatDate(d.tenggatWaktu, "dd MMM yyyy")}</p>
                     <p className="text-[11px] text-muted-foreground">{formatDate(d.tenggatWaktu, "HH:mm")} WIB</p>
-                    <div className={`mt-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold ${
+                    <div className={`mt-2 inline-flex max-w-[170px] items-start gap-1 rounded-md px-2 py-1 text-[10px] font-semibold ${
                       d.status === "SELESAI_TEPAT" ? "bg-emerald-50 text-emerald-700" :
                       d.status === "SELESAI_TERLAMBAT" || d.status === "BELUM_SELESAI" || cd.isOverdue ? "bg-red-50 text-red-700" :
                       "bg-amber-50 text-amber-700"
                     }`}>
-                      <Clock className="h-3 w-3" />
-                      {["SELESAI_TEPAT", "SELESAI_TERLAMBAT", "BELUM_SELESAI"].includes(d.status) ? (d.status === "SELESAI_TEPAT" ? "Selesai tepat waktu" : d.status === "SELESAI_TERLAMBAT" ? "Selesai terlambat" : "Lewat tenggat") : cd.text}
+                      <Clock className="mt-0.5 h-3 w-3 shrink-0" />
+                      <span className="line-clamp-2">
+                        {["SELESAI_TEPAT", "SELESAI_TERLAMBAT", "BELUM_SELESAI"].includes(d.status)
+                          ? (d.status === "SELESAI_TEPAT" ? "Selesai tepat waktu" : d.status === "SELESAI_TERLAMBAT" ? "Selesai terlambat" : "Lewat tenggat")
+                          : cd.text}
+                      </span>
                     </div>
                   </td>
                   <td className="px-4 py-4">
@@ -102,7 +106,7 @@ export function DisposisiTable({ items, onOpen }: Props) {
                       <p className="mt-2 text-[10px] text-emerald-700">✓ Bukti terunggah</p>
                     )}
                   </td>
-                  <td className="px-4 py-4 text-right">
+                  <td className="px-4 py-4 text-center">
                     <Button size="sm" variant="outline" onClick={() => onOpen(d.id)} className="gap-1.5">
                       <Eye className="h-3.5 w-3.5" /> Detail
                     </Button>

@@ -27,7 +27,7 @@ export function DisposisiMobileList({ items, onOpen }: Props) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold text-muted-foreground">{d.nomorAgenda}</p>
-                  <p className="mt-1 font-semibold text-foreground">{d.perihal}</p>
+                  <p className="mt-1 line-clamp-3 font-semibold text-foreground">{d.perihal}</p>
                 </div>
                 <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
               </div>
@@ -51,8 +51,9 @@ export function DisposisiMobileList({ items, onOpen }: Props) {
                   <div className={`h-full rounded-full ${d.progress >= 100 ? "bg-emerald-500" : d.progress >= 50 ? "bg-sky-500" : "bg-amber-500"}`} style={{ width: `${d.progress}%` }} />
                 </div>
               </div>
-              <div className={`mt-3 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold ${cd.isOverdue ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
-                <Clock className="h-3 w-3" /> {cd.text}
+              <div className={`mt-3 inline-flex max-w-full items-start gap-1 rounded-md px-2 py-1 text-[10px] font-semibold ${cd.isOverdue ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
+                <Clock className="mt-0.5 h-3 w-3 shrink-0" />
+                <span className="line-clamp-2">{cd.text}</span>
               </div>
             </button>
           );
