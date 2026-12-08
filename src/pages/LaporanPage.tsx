@@ -145,57 +145,6 @@ export function LaporanPage() {
         </div>
       </div>
 
-      {/* Filters */}
-      <Card className="border-border/60 print:hidden">
-        <CardContent className="p-3 sm:p-4">
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:items-end">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">Status</label>
-              <Select
-                value={status}
-                onChange={(value) => setStatus(value as any)}
-                aria-label="Filter status"
-                options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-              />
-            </div>
-            {!isPic && (
-              <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">PIC Pelaksana</label>
-                <Select
-                  value={picId}
-                  onChange={setPicId}
-                  aria-label="Filter PIC"
-                  options={[{ value: "ALL", label: "Semua PIC" }, ...picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))]}
-                />
-              </div>
-            )}
-            <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">Dari Tanggal</label>
-              <DatePicker value={fromDate} onChange={setFromDate} aria-label="Dari tanggal" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
-              <DatePicker value={toDate} onChange={setToDate} aria-label="Sampai tanggal" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Summary */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-5">
-        {[
-          { label: "Jumlah Disposisi", value: stats.total, cls: "text-foreground bg-card border-border" },
-          { label: "Tertindak Lanjuti", value: stats.tertindakLanjuti, cls: "text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-900/60" },
-          { label: "Tidak Tertindak Lanjuti", value: stats.tidakTertindakLanjuti, cls: "text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/30 dark:border-amber-900/60" },
-          { label: "TL Tepat Waktu", value: stats.tepatWaktu, cls: "text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-900/60" },
-          { label: "TL Melebihi Waktu", value: stats.melebihiWaktu, cls: "text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/30 dark:border-red-900/60" },
-        ].map((c, i) => (
-          <div key={c.label} className={`rounded-xl border p-3 sm:p-4 ${c.cls} ${i === 4 ? "col-span-2 xl:col-span-1" : ""}`}>
-            <p className="text-[10px] font-semibold uppercase leading-tight tracking-wide opacity-80 sm:text-[11px]">{c.label}</p>
-            <p className="mt-1 text-2xl font-black leading-none sm:mt-2 sm:text-3xl">{c.value}</p>
-          </div>
-        ))}
-      </div>
 
       {!isPic && (
         <div className="flex flex-wrap gap-2 rounded-xl border border-border/60 bg-card p-2 shadow-sm print:hidden">
@@ -315,7 +264,61 @@ export function LaporanPage() {
       )}
 
       {/* Detail table */}
-      <Card className={`min-w-0 border-border/60 ${(isPic || tab === "rincian") ? "" : "hidden print:block"}`}>
+      <div className={`space-y-5 ${(isPic || tab === "rincian") ? "" : "hidden print:block"}`}>
+      {/* Filters */}
+      <Card className="border-border/60 print:hidden">
+        <CardContent className="p-3 sm:p-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:items-end">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">Status</label>
+              <Select
+                value={status}
+                onChange={(value) => setStatus(value as any)}
+                aria-label="Filter status"
+                options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+              />
+            </div>
+            {!isPic && (
+              <div>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">PIC Pelaksana</label>
+                <Select
+                  value={picId}
+                  onChange={setPicId}
+                  aria-label="Filter PIC"
+                  options={[{ value: "ALL", label: "Semua PIC" }, ...picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))]}
+                />
+              </div>
+            )}
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">Dari Tanggal</label>
+              <DatePicker value={fromDate} onChange={setFromDate} aria-label="Dari tanggal" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
+              <DatePicker value={toDate} onChange={setToDate} aria-label="Sampai tanggal" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Summary */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-5">
+        {[
+          { label: "Jumlah Disposisi", value: stats.total, cls: "text-foreground bg-card border-border" },
+          { label: "Tertindak Lanjuti", value: stats.tertindakLanjuti, cls: "text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-900/60" },
+          { label: "Tidak Tertindak Lanjuti", value: stats.tidakTertindakLanjuti, cls: "text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/30 dark:border-amber-900/60" },
+          { label: "TL Tepat Waktu", value: stats.tepatWaktu, cls: "text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-900/60" },
+          { label: "TL Melebihi Waktu", value: stats.melebihiWaktu, cls: "text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/30 dark:border-red-900/60" },
+        ].map((c, i) => (
+          <div key={c.label} className={`rounded-xl border p-3 sm:p-4 ${c.cls} ${i === 4 ? "col-span-2 xl:col-span-1" : ""}`}>
+            <p className="text-[10px] font-semibold uppercase leading-tight tracking-wide opacity-80 sm:text-[11px]">{c.label}</p>
+            <p className="mt-1 text-2xl font-black leading-none sm:mt-2 sm:text-3xl">{c.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <Card className="min-w-0 border-border/60">
+
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold">Daftar Rincian Disposisi ({filtered.length})</CardTitle>
         </CardHeader>
@@ -409,6 +412,7 @@ export function LaporanPage() {
           </div>
         </CardContent>
       </Card>
+      </div>
 
       <div className="hidden print:block pt-8 text-sm">
         <div className="flex justify-end">
