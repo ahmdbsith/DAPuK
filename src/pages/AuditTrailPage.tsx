@@ -163,8 +163,8 @@ export function AuditTrailPage() {
                   <tr className="border-b border-border/60 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground dark:bg-muted/30">
                     <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
                     <th className="px-4 py-3">Waktu</th>
-                    <th className="px-4 py-3">Pengguna</th>
-                    <th className="px-4 py-3">Peran</th>
+                    <th className="w-[230px] px-4 py-3">Pengguna</th>
+                    <th className="w-[96px] px-4 py-3">Peran</th>
                     <th className="px-4 py-3">Aktivitas</th>
                     <th className="px-4 py-3">Keterangan</th>
                   </tr>
@@ -203,16 +203,21 @@ function FragmentGroup({ day, items, rowOffset }: { day: string; items: Activity
             <p className="text-xs font-medium text-foreground">{formatDateTime(a.timestamp)}</p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">{formatRelative(a.timestamp)}</p>
           </td>
-          <td className="px-4 py-3">
-            <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0f2a4a] text-[10px] font-bold text-white">
+          <td className="min-w-[230px] px-4 py-3">
+            <div className="flex items-start gap-2">
+              <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0f2a4a] text-[10px] font-bold text-white">
                 {(a.userName || "A").charAt(0).toUpperCase()}
               </div>
-              <span className="font-medium text-foreground">{a.userName}</span>
+              <span
+                className="line-clamp-3 min-w-0 break-words font-medium leading-snug text-foreground"
+                title={a.userName}
+              >
+                {a.userName}
+              </span>
             </div>
           </td>
-          <td className="px-4 py-3">
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <td className="whitespace-nowrap px-4 py-3">
+            <span className="inline-block whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               {ROLE_LABELS[a.userRole] || a.userRole}
             </span>
           </td>
