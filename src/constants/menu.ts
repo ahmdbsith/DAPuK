@@ -41,7 +41,7 @@ export const MENU_GROUPS: AppMenuGroup[] = [
     group: "Laporan",
     items: [
       { to: "/laporan", icon: FileBarChart2, label: "Laporan", roles: ["ADMIN"] },
-      { to: "/audit-trail", icon: History, label: "Aktivitas", roles: ["ADMIN"] },
+      { to: "/audit-trail", icon: History, label: "Aktivitas", roles: ["ADMIN", "PIMPINAN"] },
     ],
   },
   {

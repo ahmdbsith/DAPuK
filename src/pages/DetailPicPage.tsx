@@ -51,7 +51,7 @@ export function DetailPicPage() {
                 <div><p className="text-xs text-muted-foreground">Username</p><p className="font-medium">{selected.username || "-"}</p></div>
                 <div><p className="text-xs text-muted-foreground">Email</p><p className="font-medium">{selected.email || "-"}</p></div>
                 <div><p className="text-xs text-muted-foreground">Tugas aktif</p><p className="font-medium">{aktif.length}</p></div>
-                <div><p className="text-xs text-muted-foreground">Overdue</p><p className="font-medium text-red-700">{overdue.length}</p></div>
+                <div><p className="text-xs text-muted-foreground">Overdue</p><p className="font-medium text-red-700 dark:text-red-300">{overdue.length}</p></div>
               </div>
             </SectionCard>
 

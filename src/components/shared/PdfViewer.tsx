@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { FileWarning, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
-interface PdfViewerProps { url: string; title?: string; className?: string; }
+interface PdfViewerProps { url: string; title?: string; className?: string; style?: CSSProperties; }
 
 /** PDF renderer mandiri berbasis PDF.js; tidak bergantung pada viewer browser. */
-export function PdfViewer({ url, title = "Dokumen PDF", className }: PdfViewerProps) {
+export function PdfViewer({ url, title = "Dokumen PDF", className, style }: PdfViewerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
@@ -48,9 +48,9 @@ export function PdfViewer({ url, title = "Dokumen PDF", className }: PdfViewerPr
     return () => { disposed = true; if (hostRef.current) hostRef.current.replaceChildren(); };
   }, [url, title]);
 
-  return <div ref={hostRef} className={cn("min-h-[50vh] p-3", className)} role="document" aria-label={title}>
+  return <div ref={hostRef} className={cn("min-h-[50vh] p-3", className)} style={style} role="document" aria-label={title}>
     {state === "ready" && <div className="sticky top-0 z-10 mb-3 rounded-md bg-slate-900/80 px-3 py-1.5 text-center text-xs font-medium text-white">{pageCount} halaman</div>}
-    {state === "loading" && <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Memuat PDF…</div>}
-    {state === "error" && <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground"><FileWarning className="h-8 w-8 text-amber-600" /><p>PDF gagal dirender.</p><p className="max-w-md text-xs">{error}</p></div>}
+    {state === "loading" && <div className="flex min-h-0 h-full items-center justify-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Memuat PDF…</div>}
+    {state === "error" && <div className="flex min-h-0 h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground"><FileWarning className="h-8 w-8 text-amber-600" /><p>PDF gagal dirender.</p><p className="max-w-md text-xs">{error}</p></div>}
   </div>;
 }

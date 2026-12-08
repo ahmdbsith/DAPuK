@@ -223,7 +223,7 @@ export function Topbar({ onMobileMenuToggle }: TopbarProps) {
       </div>
 
       <Dialog open={profileDialog} onOpenChange={resetProfileDialog}>
-        <DialogContent className="z-[100] max-h-[90vh] max-w-md overflow-y-auto rounded-2xl border-border/70 bg-popover shadow-2xl">
+        <DialogContent className="z-[100] max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto rounded-2xl border-border/70 bg-popover shadow-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserIcon className="h-4 w-4" /> Profil Pengguna

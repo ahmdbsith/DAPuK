@@ -5,6 +5,7 @@ import { useDapuk } from "@/context/DapukContext";
 import { useAuth } from "@/context/AuthContext";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { StatCard } from "@/components/shared/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -54,9 +55,9 @@ export function KendalaPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="border-amber-200 bg-amber-50/50"><CardContent className="p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-amber-700">Ada Kendala</p><p className="mt-1 text-3xl font-black text-amber-700">{totalKendala}</p></div><AlertTriangle className="h-8 w-8 text-amber-500" /></div></CardContent></Card>
-        <Card className="border-emerald-200 bg-emerald-50/50"><CardContent className="p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Sudah Diintervensi</p><p className="mt-1 text-3xl font-black text-emerald-700">{sudahIntervensi}</p></div><ShieldCheck className="h-8 w-8 text-emerald-500" /></div></CardContent></Card>
-        <Card className="border-red-200 bg-red-50/50"><CardContent className="p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-red-700">Belum Intervensi</p><p className="mt-1 text-3xl font-black text-red-700">{belumIntervensi}</p></div><MessageSquareWarning className="h-8 w-8 text-red-500" /></div></CardContent></Card>
+        <StatCard label="Ada Kendala" value={totalKendala} icon={AlertTriangle} tone="amber" />
+        <StatCard label="Sudah Diintervensi" value={sudahIntervensi} icon={ShieldCheck} tone="emerald" />
+        <StatCard label="Belum Intervensi" value={belumIntervensi} icon={MessageSquareWarning} tone="red" />
       </div>
 
       <Card className="border-border/60">
@@ -96,13 +97,13 @@ export function KendalaPage() {
                     <Button variant="outline" size="sm" onClick={() => navigate(`/disposisi/${d.id}`)}>Buka Disposisi</Button>
                   </div>
                   <div className="mt-4 grid gap-3 md:grid-cols-2">
-                    <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800">Kendala PIC</p>
-                      <p className="mt-1 text-sm text-amber-950 whitespace-pre-wrap">{d.kendala?.trim() || "Tidak ada kendala."}</p>
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 dark:border-amber-900/60 dark:bg-amber-950/25">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">Kendala PIC</p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm text-amber-950 dark:text-amber-100">{d.kendala?.trim() || "Tidak ada kendala."}</p>
                     </div>
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-800">Catatan/Intervensi Pimpinan</p>
-                      <p className="mt-1 text-sm text-emerald-950 whitespace-pre-wrap">{d.catatanPimpinan?.trim() || "Belum ada intervensi."}</p>
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/25">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">Catatan/Intervensi Pimpinan</p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm text-emerald-950 dark:text-emerald-100">{d.catatanPimpinan?.trim() || "Belum ada intervensi."}</p>
                     </div>
                   </div>
                 </div>

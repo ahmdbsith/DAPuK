@@ -39,7 +39,7 @@ export function StatusSistemPage() {
                     <p className="text-xs text-muted-foreground">{c.desc}</p>
                   </div>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${c.ok ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{c.ok ? "SIAP" : "PERLU CEK"}</span>
+                <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${c.ok ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"}`}>{c.ok ? "SIAP" : "PERLU CEK"}</span>
               </div>
             ))}
           </div>

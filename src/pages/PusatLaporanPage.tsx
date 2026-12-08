@@ -6,14 +6,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 const reports = [
-  { to: "/laporan", title: "Laporan Kinerja", desc: "Rekap kinerja tindak lanjut disposisi (5 metrik utama).", icon: FileBarChart2, color: "bg-sky-100 text-sky-700" },
-  { to: "/laporan-bulanan", title: "Laporan Bulanan", desc: "Rekap disposisi per bulan dengan export CSV.", icon: CalendarRange, color: "bg-emerald-100 text-emerald-700" },
-  { to: "/laporan-keterlambatan", title: "Laporan Keterlambatan", desc: "Daftar disposisi terlambat/melewati tenggat.", icon: AlertTriangle, color: "bg-red-100 text-red-700" },
-  { to: "/rekap-pic", title: "Rekap per PIC", desc: "Perbandingan kinerja tiap PIC.", icon: Users, color: "bg-amber-100 text-amber-700" },
-  { to: "/detail-pic", title: "Detail PIC", desc: "Detail profil dan riwayat disposisi per PIC.", icon: Users, color: "bg-indigo-100 text-indigo-700" },
-  { to: "/matriks-bulanan", title: "Matriks Bulanan", desc: "Matriks jumlah disposisi per PIC per bulan.", icon: Grid3X3, color: "bg-violet-100 text-violet-700" },
-  { to: "/monitoring-sla", title: "Monitoring SLA", desc: "Pantau tenggat aktif dan risiko keterlambatan.", icon: Clock, color: "bg-orange-100 text-orange-700" },
-  { to: "/pusat-export", title: "Pusat Export", desc: "Export CSV disposisi, pengguna, aktivitas.", icon: Download, color: "bg-slate-100 text-slate-700" },
+  { to: "/laporan", title: "Laporan Kinerja", desc: "Rekap kinerja tindak lanjut disposisi (5 metrik utama).", icon: FileBarChart2, color: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
+  { to: "/laporan-bulanan", title: "Laporan Bulanan", desc: "Rekap disposisi per bulan dengan export CSV.", icon: CalendarRange, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
+  { to: "/laporan-keterlambatan", title: "Laporan Keterlambatan", desc: "Daftar disposisi terlambat/melewati tenggat.", icon: AlertTriangle, color: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300" },
+  { to: "/rekap-pic", title: "Rekap per PIC", desc: "Perbandingan kinerja tiap PIC.", icon: Users, color: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
+  { to: "/detail-pic", title: "Detail PIC", desc: "Detail profil dan riwayat disposisi per PIC.", icon: Users, color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" },
+  { to: "/matriks-bulanan", title: "Matriks Bulanan", desc: "Matriks jumlah disposisi per PIC per bulan.", icon: Grid3X3, color: "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300" },
+  { to: "/monitoring-sla", title: "Monitoring SLA", desc: "Pantau tenggat aktif dan risiko keterlambatan.", icon: Clock, color: "bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300" },
+  { to: "/pusat-export", title: "Pusat Export", desc: "Export CSV disposisi, pengguna, aktivitas.", icon: Download, color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
 ];
 
 export function PusatLaporanPage() {

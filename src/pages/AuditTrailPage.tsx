@@ -7,6 +7,7 @@ import { formatDateTime, formatRelative } from "@/lib/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import type { ActivityLog, UserProfile } from "@/types";
 
 const ACTION_LABELS: Record<string, string> = {
   CREATE: "Buat Disposisi",
@@ -38,19 +39,53 @@ function dayKey(ts: string) {
   return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
+function getAccountLabel(user: UserProfile) {
+  const name = user.displayName || user.nama || user.username || "Pengguna";
+  return user.username && user.username !== name ? `${name} (@${user.username})` : name;
+}
+
+function getActivityDescription(activity: ActivityLog, users: UserProfile[]) {
+  const verb = activity.action === "USER_UPDATE"
+    ? "Memperbarui akun"
+    : activity.action === "USER_DELETE"
+      ? "Menghapus akun"
+      : null;
+  const legacyTargetId = verb && (activity.description || "").match(/^.+ akun (.+)\.$/)?.[1];
+  if (!verb || !legacyTargetId) return activity.description || "Aktivitas tercatat.";
+
+  const target = users.find((user) => user.id === legacyTargetId);
+  if (target) return `${verb} ${getAccountLabel(target)}.`;
+  return /^[A-Za-z0-9_-]{20,}$/.test(legacyTargetId)
+    ? `${verb} (profil akun sudah tidak tersedia).`
+    : activity.description || "Aktivitas tercatat.";
+}
+
 export function AuditTrailPage() {
   const { profile } = useAuth();
-  const { activities, visibleDisposisi } = useDapuk();
+  const { activities, visibleDisposisi, users } = useDapuk();
   const role = profile?.role ?? "PIC";
   const [q, setQ] = useState("");
   const [actionFilter, setActionFilter] = useState("ALL");
   const [userFilter, setUserFilter] = useState("ALL");
 
   const base = useMemo(() => {
-    return role === "PIC"
+    const scopedActivities = role === "PIC"
       ? activities.filter((a) => a.userId === profile?.id || visibleDisposisi.some((d) => d.id === a.disposisiId))
       : activities;
-  }, [activities, role, profile?.id, visibleDisposisi]);
+    return scopedActivities.map((activity) => {
+      const actor = users.find((user) => user.id === activity.userId);
+      return {
+        ...activity,
+        userName: activity.userName?.trim()
+          || (activity.userId === profile?.id ? profile?.displayName || profile?.nama : "")
+          || actor?.displayName
+          || actor?.nama
+          || actor?.username
+          || "Akun tidak tersedia",
+        description: getActivityDescription(activity, users),
+      };
+    });
+  }, [activities, role, profile, users, visibleDisposisi]);
 
   const userOptions = useMemo(() => {
     const names = Array.from(new Set(base.map((a) => a.userName).filter(Boolean))).sort((a, b) => a.localeCompare(b));
@@ -147,7 +182,7 @@ export function AuditTrailPage() {
   );
 }
 
-function FragmentGroup({ day, items }: { day: string; items: any[] }) {
+function FragmentGroup({ day, items }: { day: string; items: ActivityLog[] }) {
   return (
     <>
       <tr className="border-y border-border/50 bg-muted/30">
@@ -155,7 +190,7 @@ function FragmentGroup({ day, items }: { day: string; items: any[] }) {
           {day} <span className="ml-1 font-semibold normal-case text-muted-foreground/80">({items.length} aktivitas)</span>
         </td>
       </tr>
-      {items.map((a: any) => (
+      {items.map((a) => (
         <tr key={a.id} className="border-b border-border/40 align-top hover:bg-muted/20">
           <td className="whitespace-nowrap px-4 py-3">
             <p className="text-xs font-medium text-foreground">{formatDateTime(a.timestamp)}</p>
@@ -164,14 +199,14 @@ function FragmentGroup({ day, items }: { day: string; items: any[] }) {
           <td className="px-4 py-3">
             <div className="flex items-center gap-2">
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0f2a4a] text-[10px] font-bold text-white">
-                {(a.userName || "U").charAt(0)}
+                {(a.userName || "A").charAt(0).toUpperCase()}
               </div>
               <span className="font-medium text-foreground">{a.userName}</span>
             </div>
           </td>
           <td className="px-4 py-3">
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              {ROLE_LABELS[a.userRole as keyof typeof ROLE_LABELS] || a.userRole}
+              {ROLE_LABELS[a.userRole] || a.userRole}
             </span>
           </td>
           <td className="px-4 py-3">

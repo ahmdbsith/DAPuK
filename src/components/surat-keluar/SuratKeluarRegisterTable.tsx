@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Eye, History, Pencil, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils/format";
@@ -24,7 +24,7 @@ interface Props {
 export function SuratKeluarRegisterTable({ rows, canManage, onPreview, onHistory, onEdit, onDelete }: Props) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
+      <table className="w-full min-w-[1080px] text-left text-sm">
         <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
           <tr>
             <th className="px-4 py-3">Nomor Keluar</th>
@@ -48,12 +48,26 @@ export function SuratKeluarRegisterTable({ rows, canManage, onPreview, onHistory
                 </Badge>
               </td>
               <td className="px-4 py-3 text-right">
-                <div className="flex justify-end gap-1">
-                  <Button size="sm" variant="ghost" onClick={() => onPreview(d)}>Lihat</Button>
-                  <Button size="sm" variant="ghost" onClick={() => onHistory(d)}>Riwayat</Button>
-                  {canManage && d.status === "DRAFT" && <Button size="sm" variant="ghost" onClick={() => onEdit(d)}>Edit</Button>}
-                  <Button size="sm" variant="ghost" onClick={() => window.print()}>Cetak</Button>
-                  {canManage && <Button size="sm" variant="ghost" onClick={() => onDelete(d.id)} aria-label={`Hapus ${d.nomorKeluar}`} className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>}
+                <div className="inline-flex max-w-full flex-wrap justify-end gap-1.5 rounded-xl border border-border/70 bg-muted/30 p-1.5">
+                  <Button size="sm" variant="outline" onClick={() => onPreview(d)} className="h-8 gap-1.5 px-2.5 text-xs">
+                    <Eye className="h-3.5 w-3.5" /> Lihat
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => onHistory(d)} className="h-8 gap-1.5 px-2.5 text-xs">
+                    <History className="h-3.5 w-3.5" /> Riwayat
+                  </Button>
+                  {canManage && d.status === "DRAFT" && (
+                    <Button size="sm" variant="outline" onClick={() => onEdit(d)} className="h-8 gap-1.5 px-2.5 text-xs">
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </Button>
+                  )}
+                  <Button size="sm" variant="outline" onClick={() => window.print()} className="h-8 gap-1.5 px-2.5 text-xs">
+                    <Printer className="h-3.5 w-3.5" /> Cetak
+                  </Button>
+                  {canManage && (
+                    <Button size="sm" variant="outline" onClick={() => onDelete(d.id)} aria-label={`Hapus ${d.nomorKeluar}`} className="h-8 gap-1.5 border-destructive/30 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
+                      <Trash2 className="h-3.5 w-3.5" /> Hapus
+                    </Button>
+                  )}
                 </div>
               </td>
             </tr>

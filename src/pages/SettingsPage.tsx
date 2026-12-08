@@ -26,21 +26,18 @@ import {
   Shield,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   User,
   Users,
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { APP_FULL_NAME, APP_NAME, APP_ORG, APP_UNIT, APP_ADDRESS, ROLE_LABELS } from "@/constants";
-import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { changeOwnPassword } from "@/lib/firebase/auth";
 import { patchDoc } from "@/lib/firebase/firestore";
 import { uploadPhotoToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { toast } from "@/hooks/useToast";
 import { activatePush, deactivatePush, getPushPermissionState, isPushSupported, testPush } from "@/lib/push";
 
@@ -56,15 +53,6 @@ const TABS: {
   { key: "notifikasi", label: "Notifikasi", icon: BellRing },
   { key: "tentang", label: "Tentang", icon: Info },
 ];
-
-const PROFILE_FIELDS = [
-  { key: "displayName", label: "Nama Lengkap", icon: User },
-  { key: "username", label: "Username", icon: AtSign },
-  { key: "nip", label: "NIP", icon: Hash },
-  { key: "jabatan", label: "Jabatan", icon: Briefcase },
-  { key: "unitKerja", label: "Unit Kerja", icon: MapPin },
-  { key: "avatar", label: "Foto Profil", icon: Camera },
-] as const;
 
 function passwordStrength(pass: string) {
   if (!pass) {
@@ -267,12 +255,6 @@ export function SettingsPage() {
   const strength = passwordStrength(newPass);
   const confirmMatches = confirmPass.length > 0 && confirmPass === newPass;
 
-  const filledProfileFields = useMemo(
-    () => PROFILE_FIELDS.filter((f) => Boolean(profile?.[f.key])).length,
-    [profile],
-  );
-  const profilePercent = Math.round((filledProfileFields / PROFILE_FIELDS.length) * 100);
-
   return (
     <div className="space-y-5">
       {/* Tab navigation */}
@@ -403,33 +385,6 @@ export function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-border/60">
-              <CardHeader className="pb-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <CardTitle className="text-base font-semibold">Kelengkapan Profil</CardTitle>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {profilePercent}%
-                  </span>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Progress value={profilePercent} className="h-2.5" />
-                <p className="text-xs text-muted-foreground">
-                  {filledProfileFields} dari {PROFILE_FIELDS.length} data terisi.
-                  {profilePercent === 100 ? " Lengkap." : ""}
-                </p>
-                <div className="flex items-start gap-2.5 rounded-xl border border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <p>
-                    Data kepegawaian hanya dapat diubah Administrator melalui menu{" "}
-                    <span className="font-semibold text-foreground">Pengguna</span>.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </div>
       )}
@@ -739,7 +694,6 @@ export function SettingsPage() {
                 { label: "Unit Kerja", value: APP_UNIT },
                 { label: "Alamat", value: APP_ADDRESS },
                 { label: "Dasar SOP", value: "SOP No. 065/01/SOP-DAPUK/405.30.08/2026" },
-                { label: "Mode Data", value: isFirebaseConfigured ? "Firebase Production" : "Belum Terkonfigurasi" },
                 { label: "Versi Aplikasi", value: "v1.0.0" },
               ].map((r) => (
                 <div

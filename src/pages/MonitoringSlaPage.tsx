@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useDapuk } from "@/context/DapukContext";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { StatCard } from "@/components/shared/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -39,11 +40,11 @@ function bucketLabel(bucket: SlaFilter) {
 
 function bucketClass(bucket: SlaFilter) {
   switch (bucket) {
-    case "OVERDUE": return "bg-red-100 text-red-800 border-red-200";
-    case "DUE_TODAY": return "bg-amber-100 text-amber-800 border-amber-200";
-    case "DUE_SOON": return "bg-orange-100 text-orange-800 border-orange-200";
-    case "ONTRACK": return "bg-emerald-100 text-emerald-800 border-emerald-200";
-    case "DONE": return "bg-slate-100 text-slate-700 border-slate-200";
+    case "OVERDUE": return "border-red-200 bg-red-100 text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300";
+    case "DUE_TODAY": return "border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300";
+    case "DUE_SOON": return "border-orange-200 bg-orange-100 text-orange-800 dark:border-orange-900/60 dark:bg-orange-950/40 dark:text-orange-300";
+    case "ONTRACK": return "border-emerald-200 bg-emerald-100 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300";
+    case "DONE": return "border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300";
     default: return "bg-muted text-muted-foreground border-border";
   }
 }
@@ -93,11 +94,11 @@ export function MonitoringSlaPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Card className="border-red-200 bg-red-50/50"><CardContent className="p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-red-700">Lewat Tenggat</p><p className="mt-1 text-3xl font-black text-red-700">{counts.overdue}</p></div><Siren className="h-8 w-8 text-red-500" /></div></CardContent></Card>
-        <Card className="border-amber-200 bg-amber-50/50"><CardContent className="p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-amber-700">Hari Ini</p><p className="mt-1 text-3xl font-black text-amber-700">{counts.today}</p></div><CalendarClock className="h-8 w-8 text-amber-500" /></div></CardContent></Card>
-        <Card className="border-orange-200 bg-orange-50/50"><CardContent className="p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-orange-700">{"<= 24 Jam"}</p><p className="mt-1 text-3xl font-black text-orange-700">{counts.soon}</p></div><AlertTriangle className="h-8 w-8 text-orange-500" /></div></CardContent></Card>
-        <Card className="border-emerald-200 bg-emerald-50/50"><CardContent className="p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Aman</p><p className="mt-1 text-3xl font-black text-emerald-700">{counts.ontrack}</p></div><CheckCircle2 className="h-8 w-8 text-emerald-500" /></div></CardContent></Card>
-        <Card className="border-slate-200 bg-slate-50/50"><CardContent className="p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-700">Selesai</p><p className="mt-1 text-3xl font-black text-slate-700">{counts.done}</p></div><Clock className="h-8 w-8 text-slate-500" /></div></CardContent></Card>
+        <StatCard label="Lewat Tenggat" value={counts.overdue} icon={Siren} tone="red" />
+        <StatCard label="Hari Ini" value={counts.today} icon={CalendarClock} tone="amber" />
+        <StatCard label="<= 24 Jam" value={counts.soon} icon={AlertTriangle} tone="orange" />
+        <StatCard label="Aman" value={counts.ontrack} icon={CheckCircle2} tone="emerald" />
+        <StatCard label="Selesai" value={counts.done} icon={Clock} tone="slate" />
       </div>
 
       <Card className="border-border/60">

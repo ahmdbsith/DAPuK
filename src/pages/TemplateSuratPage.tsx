@@ -142,8 +142,8 @@ export function TemplateSuratPage() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-semibold text-foreground">{t.nama}</p>
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${t.aktif ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{t.aktif ? "Aktif" : "Nonaktif"}</span>
-                          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">{t.jenis}</span>
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${t.aktif ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>{t.aktif ? "Aktif" : "Nonaktif"}</span>
+                          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800 dark:bg-sky-950/40 dark:text-sky-300">{t.jenis}</span>
                         </div>
                         {t.deskripsi && <p className="mt-1 text-sm text-muted-foreground">{t.deskripsi}</p>}
                         <p className="mt-1 text-[11px] text-muted-foreground">Diperbarui: {formatDateTime(t.updatedAt)}</p>

@@ -102,7 +102,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
           aria-modal="true"
           tabIndex={-1}
           className={cn(
-            "relative z-10 grid w-full max-w-lg gap-4 rounded-2xl border border-border bg-background p-6 shadow-2xl outline-none animate-in fade-in-0 zoom-in-95 duration-200",
+            "relative z-10 grid max-h-[calc(100dvh-2rem)] w-full max-w-lg gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background p-6 shadow-2xl outline-none animate-in fade-in-0 zoom-in-95 duration-200",
             className,
           )}
           {...props}

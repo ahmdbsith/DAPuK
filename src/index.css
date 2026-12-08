@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
+    --background: 210 20% 96%;
     --foreground: 215 25% 12%;
 
     --card: 0 0% 100%;
@@ -36,8 +36,8 @@
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 215 20% 90%;
-    --input: 215 20% 90%;
+    --border: 215 18% 83%;
+    --input: 215 18% 87%;
     --ring: 217 91% 60%;
 
     --radius: 0.75rem;
@@ -116,11 +116,95 @@
   }
 }
 
+.print-preview-document {
+  width: 100%;
+  color: #1e293b;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.print-preview-document .print-header {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #0f2a4a;
+  text-align: center;
+}
+
+.print-preview-document .print-header .instansi {
+  color: #334155;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.print-preview-document .print-header .title {
+  margin-top: 5px;
+  color: #0f2a4a;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.print-preview-document .print-header .subtitle {
+  margin-top: 3px;
+  color: #475569;
+  font-size: 10px;
+}
+
+.print-preview-document .print-meta {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 9px;
+}
+
+.print-preview-document table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.print-preview-document thead {
+  display: table-header-group;
+}
+
+.print-preview-document th,
+.print-preview-document td {
+  border: 1px solid #cbd5e1;
+  padding: 7px 8px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.print-preview-document th {
+  background: #eaf1f8;
+  color: #0f2a4a;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.print-preview-document td {
+  font-size: 10px;
+}
+
+.print-preview-document tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.print-preview-document tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
 @media print {
   body { background: #fff !important; color: #111827 !important; }
   body * { visibility: hidden !important; }
   .print\:shadow-none, .print\:shadow-none * { visibility: visible !important; }
-  .print\:shadow-none { position: absolute; inset: 0; width: 100%; max-width: none; margin: 0; border-radius: 0; box-shadow: none !important; }
+  .print\:shadow-none { position: absolute; inset: 0; width: 100%; max-width: none; max-height: none; overflow: visible; margin: 0; border-radius: 0; box-shadow: none !important; }
   @page { size: A4; margin: 14mm; }
 }
 
@@ -255,28 +339,29 @@
   position: absolute;
   left: -10%;
   right: -10%;
-  height: 42vh;
+  height: 46vh;
   border-radius: 999px;
-  filter: blur(18px);
-  opacity: 0.55;
+  filter: blur(14px);
+  opacity: 0.68;
   transform: translate3d(0,0,0);
+  will-change: transform;
 }
 .login-wave-a {
   bottom: -8vh;
-  background: linear-gradient(90deg, rgba(14,165,233,0.0), rgba(14,165,233,0.35), rgba(56,189,248,0.12), rgba(14,165,233,0.0));
-  animation: dapukWaveA 14s ease-in-out infinite;
+  background: linear-gradient(90deg, rgba(14,165,233,0.0), rgba(14,165,233,0.44), rgba(56,189,248,0.2), rgba(14,165,233,0.0));
+  animation: dapukWaveA 12s ease-in-out infinite;
 }
 .login-wave-b {
   bottom: 8vh;
-  height: 34vh;
-  background: linear-gradient(90deg, rgba(59,130,246,0.0), rgba(59,130,246,0.28), rgba(125,211,252,0.10), rgba(59,130,246,0.0));
-  animation: dapukWaveB 18s ease-in-out infinite;
+  height: 36vh;
+  background: linear-gradient(90deg, rgba(59,130,246,0.0), rgba(59,130,246,0.36), rgba(125,211,252,0.18), rgba(59,130,246,0.0));
+  animation: dapukWaveB 15s ease-in-out infinite;
 }
 .login-wave-c {
   top: 8vh;
-  height: 28vh;
-  background: linear-gradient(90deg, rgba(30,64,175,0.0), rgba(30,64,175,0.18), rgba(56,189,248,0.10), rgba(30,64,175,0.0));
-  animation: dapukWaveC 20s ease-in-out infinite;
+  height: 30vh;
+  background: linear-gradient(90deg, rgba(30,64,175,0.0), rgba(30,64,175,0.26), rgba(56,189,248,0.16), rgba(30,64,175,0.0));
+  animation: dapukWaveC 18s ease-in-out infinite;
 }
 .login-orb-glow {
   position: absolute;
@@ -296,20 +381,55 @@
 }
 .login-grid-lines {
   position: absolute; inset: 0;
+  opacity: 0.7;
   background-image:
-    linear-gradient(to right, rgba(148,163,184,0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148,163,184,0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(71,85,105,0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(71,85,105,0.15) 1px, transparent 1px);
   background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse at center, black 24%, transparent 88%);
 }
-.dark .login-wave-a { opacity: 0.45; }
-.dark .login-wave-b { opacity: 0.40; }
-.dark .login-wave-c { opacity: 0.35; }
+.dark .login-wave-a { opacity: 0.62; }
+.dark .login-wave-b { opacity: 0.54; }
+.dark .login-wave-c { opacity: 0.46; }
 .dark .login-orb-glow { opacity: 0.5; }
 .dark .login-grid-lines {
   background-image:
-    linear-gradient(to right, rgba(148,163,184,0.10) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148,163,184,0.10) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148,163,184,0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,163,184,0.15) 1px, transparent 1px);
+}
+
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset;
+  -webkit-text-fill-color: #0f172a;
+  caret-color: #0f172a;
+  transition: background-color 9999s ease-out 0s;
+}
+.login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+}
+.login-input:autofill {
+  box-shadow: 0 0 0 1000px #f8fafc inset;
+  color: #0f172a;
+  caret-color: #0f172a;
+}
+.login-input:autofill:focus {
+  box-shadow: 0 0 0 1000px #ffffff inset;
+}
+.dark .login-input:-webkit-autofill,
+.dark .login-input:-webkit-autofill:hover,
+.dark .login-input:-webkit-autofill:active,
+.dark .login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #0f172a inset;
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+}
+.dark .login-input:autofill,
+.dark .login-input:autofill:focus {
+  box-shadow: 0 0 0 1000px #0f172a inset;
+  color: #ffffff;
+  caret-color: #ffffff;
 }
 
 @keyframes dapukWaveA {

@@ -56,8 +56,8 @@ export function FileViewer({ url, open, onOpenChange, title = "Pratinjau Dokumen
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          "flex max-h-[92dvh] flex-col gap-3 overflow-hidden",
-          fullscreen ? "h-[100dvh] max-h-[100dvh] w-[100vw] max-w-none rounded-none sm:max-w-none" : kind === "image" ? "sm:max-w-3xl" : "sm:max-w-4xl",
+          "flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col gap-3 overflow-hidden",
+          fullscreen ? "h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-none rounded-2xl sm:max-w-none" : kind === "image" ? "sm:max-w-3xl" : "sm:max-w-4xl",
         )}
       >
         <DialogHeader>
@@ -100,7 +100,7 @@ export function FileViewer({ url, open, onOpenChange, title = "Pratinjau Dokumen
         )}
 
         {/* Area pratinjau */}
-        <div className="custom-scrollbar flex-1 overflow-auto rounded-xl border border-border/50 bg-muted/30">
+        <div className="custom-scrollbar min-h-0 flex-1 overflow-auto rounded-xl border border-border/50 bg-muted/30">
           {kind === "image" ? (
             <div className="flex min-h-[50vh] items-center justify-center p-3">
               {imageError ? (
@@ -118,7 +118,7 @@ export function FileViewer({ url, open, onOpenChange, title = "Pratinjau Dokumen
               )}
             </div>
           ) : kind === "pdf" ? (
-            <PdfViewer url={url} title={title} className="h-[72dvh] overflow-auto bg-slate-100" />
+            <PdfViewer url={url} title={title} className="min-h-0 overflow-auto bg-slate-100" style={{ height: "min(72dvh, calc(100dvh - 11rem))" }} />
           ) : (
             <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 p-6 text-center">
               <FileText className="h-10 w-10 text-muted-foreground" />

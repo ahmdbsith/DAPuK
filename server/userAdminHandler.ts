@@ -3,13 +3,25 @@ import { adminAuth, adminDb } from "./firebaseAdmin.js";
 
 const roles = new Set(["PIMPINAN", "ADMIN", "PIC"]);
 
+function readableUserLabel(data: Record<string, unknown> | undefined, fallback: string) {
+  const name = [data?.displayName, data?.nama, data?.username].find(
+    (value): value is string => typeof value === "string" && value.trim().length > 0,
+  )?.trim() ?? fallback;
+  const username = typeof data?.username === "string" ? data.username.trim() : "";
+  return username && username !== name ? `${name} (@${username})` : name;
+}
+
 async function requireAdmin(req: VercelRequest) {
   const header = req.headers.authorization;
   if (!header?.startsWith("Bearer ")) throw new Error("AUTH_REQUIRED");
   const token = await adminAuth.verifyIdToken(header.slice(7));
   const profile = await adminDb.collection("dapuk_users").doc(token.uid).get();
-  if (profile.data()?.role !== "ADMIN" || profile.data()?.isActive !== true) throw new Error("FORBIDDEN");
-  return token;
+  const profileData = profile.data();
+  if (profileData?.role !== "ADMIN" || profileData?.isActive !== true) throw new Error("FORBIDDEN");
+  return {
+    uid: token.uid,
+    displayName: readableUserLabel(profileData, token.name || token.email || "Administrator"),
+  };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -24,12 +36,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const user = await adminAuth.createUser({ email: loginEmail, password, displayName, disabled: false });
       await adminAuth.setCustomUserClaims(user.uid, { role });
       await adminDb.collection("dapuk_users").doc(user.uid).set({ id: user.uid, uid: user.uid, username: cleanUsername, email: loginEmail, displayName, nama, nip, jabatan, unitKerja, role, isActive: true, createdAt: new Date().toISOString(), createdBy: actor.uid }, { merge: true });
-      await adminDb.collection("dapuk_activities").add({ userId: actor.uid, userRole: "ADMIN", action: "USER_CREATE", description: `Membuat akun ${email} dengan role ${role}.`, timestamp: new Date().toISOString(), createdAt: new Date().toISOString() });
+      const targetName = readableUserLabel({ displayName, nama, username: cleanUsername }, cleanUsername);
+      const timestamp = new Date().toISOString();
+      await adminDb.collection("dapuk_activities").add({
+        userId: actor.uid,
+        userName: actor.displayName,
+        userRole: "ADMIN",
+        action: "USER_CREATE",
+        description: `Membuat akun ${targetName} dengan peran ${role}.`,
+        timestamp,
+        createdAt: timestamp,
+      });
       return res.status(201).json({ uid: user.uid });
     }
     if (!uid) return res.status(400).json({ error: "UID wajib diisi." });
     if (req.method === "PATCH") {
       const { role, isActive, password, ...profile } = req.body ?? {};
+      const targetRef = adminDb.collection("dapuk_users").doc(uid);
+      const targetSnapshot = await targetRef.get();
+      const targetProfile = targetSnapshot.data();
+      const targetName = readableUserLabel({ ...targetProfile, ...profile }, "Pengguna");
       if (role && !roles.has(role)) return res.status(400).json({ error: "Role tidak valid." });
       if (typeof password === "string" && password.length > 0 && password.length < 4) {
         return res.status(400).json({ error: "Password minimal 4 karakter." });
@@ -55,15 +81,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // jangan simpan password plaintext ke Firestore
       delete (docUpdate as any).password;
 
-      await adminDb.collection("dapuk_users").doc(uid).set(docUpdate, { merge: true });
-      await adminDb.collection("dapuk_activities").add({ userId: actor.uid, userRole: "ADMIN", action: "USER_UPDATE", description: `Memperbarui akun ${uid}.`, timestamp: new Date().toISOString(), createdAt: new Date().toISOString() });
+      await targetRef.set(docUpdate, { merge: true });
+      const timestamp = new Date().toISOString();
+      await adminDb.collection("dapuk_activities").add({
+        userId: actor.uid,
+        userName: actor.displayName,
+        userRole: "ADMIN",
+        action: "USER_UPDATE",
+        description: `Memperbarui akun ${targetName}.`,
+        timestamp,
+        createdAt: timestamp,
+      });
       return res.status(200).json({ ok: true });
     }
     if (req.method === "DELETE") {
       if (uid === actor.uid) return res.status(400).json({ error: "Akun admin yang sedang digunakan tidak dapat dihapus." });
+      const targetSnapshot = await adminDb.collection("dapuk_users").doc(uid).get();
+      const targetName = readableUserLabel(targetSnapshot.data(), "Pengguna");
       await adminAuth.deleteUser(uid);
       await adminDb.collection("dapuk_users").doc(uid).delete();
-      await adminDb.collection("dapuk_activities").add({ userId: actor.uid, userRole: "ADMIN", action: "USER_DELETE", description: `Menghapus akun ${uid}.`, timestamp: new Date().toISOString(), createdAt: new Date().toISOString() });
+      const timestamp = new Date().toISOString();
+      await adminDb.collection("dapuk_activities").add({
+        userId: actor.uid,
+        userName: actor.displayName,
+        userRole: "ADMIN",
+        action: "USER_DELETE",
+        description: `Menghapus akun ${targetName}.`,
+        timestamp,
+        createdAt: timestamp,
+      });
       return res.status(204).end();
     }
     return res.status(405).json({ error: "Method tidak didukung." });

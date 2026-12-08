@@ -374,17 +374,21 @@ export function DashboardPage() {
               {recentActivities.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Belum ada aktivitas.</p>
               ) : (
-                recentActivities.map((a) => (
-                  <div key={a.id} className="flex gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">
-                      <Activity className="h-4 w-4" />
+                recentActivities.map((a) => {
+                  const actor = users.find((user) => user.id === a.userId);
+                  const actorName = a.userName?.trim() || actor?.displayName || actor?.nama || actor?.username || "Akun tidak tersedia";
+                  return (
+                    <div key={a.id} className="flex gap-3">
+                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">
+                        <Activity className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="break-words text-sm text-foreground"><span className="font-semibold">{actorName.split(",")[0]}</span> <span className="text-muted-foreground">{a.description}</span></p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">{formatRelative(a.timestamp)}</p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="break-words text-sm text-foreground"><span className="font-semibold">{a.userName.split(",")[0]}</span> <span className="text-muted-foreground">{a.description}</span></p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">{formatRelative(a.timestamp)}</p>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </CardContent>

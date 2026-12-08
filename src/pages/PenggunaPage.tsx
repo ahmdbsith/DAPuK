@@ -576,7 +576,7 @@ export function PenggunaPage() {
 
       {/* Add/Edit Modal */}
       <Dialog open={showForm} onOpenChange={(v) => { if (!v) resetForm(); }}>
-        <DialogContent className="z-[100] max-h-[92vh] max-w-3xl overflow-y-auto rounded-2xl p-0">
+        <DialogContent className="z-[100] max-h-[calc(100dvh-2rem)] max-w-3xl overflow-y-auto rounded-2xl p-0">
           <div className="border-b border-border/60 px-6 py-5">
             <DialogHeader>
               <DialogTitle>{editing ? "Ubah Pengguna" : "Tambah Pengguna Baru"}</DialogTitle>

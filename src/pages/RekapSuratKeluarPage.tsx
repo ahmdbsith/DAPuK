@@ -81,7 +81,7 @@ export function RekapSuratKeluarPage() {
                     <td className="px-4 py-3 text-muted-foreground">{d.tanggal}</td>
                     <td className="px-4 py-3 text-muted-foreground">{d.perihal}</td>
                     <td className="px-4 py-3 text-muted-foreground">{d.kepada}</td>
-                    <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${d.status === "TERKIRIM" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{d.status}</span></td>
+                    <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${d.status === "TERKIRIM" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"}`}>{d.status}</span></td>
                   </tr>
                 ))}
               </tbody>

@@ -114,11 +114,11 @@ export function LaporanKeterlambatanPage() {
                       <td className="px-4 py-3">
                         <p className="font-semibold text-foreground">{d.nomorAgenda}</p>
                         <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{d.perihal}</p>
-                        {d.kendala && <p className="mt-1 text-[11px] text-amber-700">Kendala: {d.kendala}</p>}
+                        {d.kendala && <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">Kendala: {d.kendala}</p>}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{d.picNama || "-"}</td>
                       <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{formatDateTime(d.tenggatWaktu)}</td>
-                      <td className="px-4 py-3 whitespace-nowrap text-red-700 font-medium">{cd.text}</td>
+                      <td className="px-4 py-3 whitespace-nowrap font-medium text-red-700 dark:text-red-300">{cd.text}</td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold ${STATUS_BADGE_CLASSES[d.status]}`}>
                           <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />

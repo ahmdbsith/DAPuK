@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Printer } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 
 type PaperSize = "A4" | "F4" | "LETTER";
 type Orientation = "portrait" | "landscape";
@@ -11,6 +12,19 @@ const PAPER_SIZES: Record<PaperSize, { label: string; width: string; height: str
   F4: { label: "F4/Folio (215 x 330 mm)", width: "215mm", height: "330mm" },
   LETTER: { label: "Letter (216 x 279 mm)", width: "216mm", height: "279mm" },
 };
+const ORIENTATION_OPTIONS = [
+  { value: "portrait", label: "Portrait (Tegak)" },
+  { value: "landscape", label: "Landscape (Mendatar)" },
+] as const;
+const MARGIN_OPTIONS = [
+  { value: "10mm", label: "Sempit (10 mm)" },
+  { value: "15mm", label: "Normal (15 mm)" },
+  { value: "20mm", label: "Lebar (20 mm)" },
+] as const;
+
+function isPaperSize(value: string): value is PaperSize {
+  return Object.prototype.hasOwnProperty.call(PAPER_SIZES, value);
+}
 
 interface Props {
   open: boolean;
@@ -30,6 +44,7 @@ export function PrintPreviewDialog({ open, onOpenChange, title, subtitle, docume
   const paperLabel = PAPER_SIZES[paper].label;
   const pageWidth = orientation === "portrait" ? PAPER_SIZES[paper].width : PAPER_SIZES[paper].height;
   const pageHeight = orientation === "portrait" ? PAPER_SIZES[paper].height : PAPER_SIZES[paper].width;
+  const pageAspectRatio = `${Number.parseFloat(pageWidth)} / ${Number.parseFloat(pageHeight)}`;
 
   const handlePrint = () => {
     const node = contentRef.current;
@@ -54,17 +69,18 @@ export function PrintPreviewDialog({ open, onOpenChange, title, subtitle, docume
     .print-header .title { margin-top: 4px; font-size: 16px; font-weight: 800; color: #0f2a4a; }
     .print-header .subtitle { margin-top: 3px; font-size: 10px; color: #475569; }
     .print-meta { margin-top: 6px; font-size: 9px; color: #64748b; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 7px; vertical-align: top; }
-    th { background: #eaf1f8; color: #0f2a4a; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
-    td { font-size: 10px; }
-    tr:nth-child(even) td { background: #f8fafc; }
+    .print-preview-document { width: 100%; color: #1e293b; }
+    .print-preview-document table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 14px; }
+    .print-preview-document thead { display: table-header-group; }
+    .print-preview-document th, .print-preview-document td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .print-preview-document th { background: #eaf1f8 !important; color: #0f2a4a; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+    .print-preview-document td { font-size: 10px; }
+    .print-preview-document tbody tr:nth-child(even) td { background: #f8fafc; }
+    .print-preview-document tr { break-inside: avoid; page-break-inside: avoid; }
     .no-print { display: none !important; }
     .muted { color: #64748b; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 9px; font-weight: 700; }
-    @media print {
-      body { margin: 0; }
-    }
+    @media print { body { margin: 0; } }
   </style>
 </head>
 <body>
@@ -83,7 +99,7 @@ export function PrintPreviewDialog({ open, onOpenChange, title, subtitle, docume
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="z-[100] flex max-h-[95vh] w-[96vw] max-w-6xl flex-col overflow-hidden rounded-2xl border-border/70 bg-popover p-0 shadow-2xl">
+      <DialogContent className="z-[100] flex max-h-[calc(100dvh-2rem)] w-[96vw] max-w-6xl flex-col overflow-y-auto rounded-2xl border-border/70 bg-popover p-0 shadow-2xl lg:overflow-hidden">
         <DialogHeader className="border-b border-border/60 px-4 py-3 sm:px-5">
           <div className="flex items-start justify-between gap-3 pr-8">
             <div>
@@ -93,29 +109,39 @@ export function PrintPreviewDialog({ open, onOpenChange, title, subtitle, docume
           </div>
         </DialogHeader>
 
-        <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <div className="grid gap-0 lg:min-h-0 lg:flex-1 lg:grid-cols-[280px_minmax(0,1fr)]">
           {/* Settings */}
           <div className="space-y-4 border-b border-border/60 bg-muted/20 p-4 lg:border-b-0 lg:border-r">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ukuran Kertas</label>
-              <select value={paper} onChange={(e) => setPaper(e.target.value as PaperSize)} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm">
-                {Object.entries(PAPER_SIZES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-              </select>
+              <Select
+                value={paper}
+                onChange={(value) => { if (isPaperSize(value)) setPaper(value); }}
+                options={Object.entries(PAPER_SIZES).map(([value, size]) => ({ value, label: size.label }))}
+                aria-label="Ukuran kertas"
+              />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Orientasi</label>
-              <select value={orientation} onChange={(e) => setOrientation(e.target.value as Orientation)} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm">
-                <option value="portrait">Portrait (Tegak)</option>
-                <option value="landscape">Landscape (Mendatar)</option>
-              </select>
+              <Select
+                value={orientation}
+                onChange={(value) => {
+                  if (value === "portrait" || value === "landscape") setOrientation(value);
+                }}
+                options={ORIENTATION_OPTIONS.map((option) => ({ ...option }))}
+                aria-label="Orientasi kertas"
+              />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Margin</label>
-              <select value={margin} onChange={(e) => setMargin(e.target.value as "10mm" | "15mm" | "20mm")} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm">
-                <option value="10mm">Sempit (10 mm)</option>
-                <option value="15mm">Normal (15 mm)</option>
-                <option value="20mm">Lebar (20 mm)</option>
-              </select>
+              <Select
+                value={margin}
+                onChange={(value) => {
+                  if (value === "10mm" || value === "15mm" || value === "20mm") setMargin(value);
+                }}
+                options={MARGIN_OPTIONS.map((option) => ({ ...option }))}
+                aria-label="Margin kertas"
+              />
             </div>
 
             <div className="rounded-xl border border-border/60 bg-background p-3 text-xs text-muted-foreground">
@@ -134,9 +160,12 @@ export function PrintPreviewDialog({ open, onOpenChange, title, subtitle, docume
           </div>
 
           {/* Preview */}
-          <div className="min-h-0 overflow-auto bg-slate-100 p-4 dark:bg-slate-900/40">
-            <div className="mx-auto max-w-full overflow-auto rounded-sm bg-white p-6 text-slate-900 shadow-lg" style={{ minHeight: "320px" }}>
-              <div ref={contentRef}>
+          <div className="min-h-[352px] overflow-auto bg-slate-100 p-4 dark:bg-slate-900/40 lg:min-h-0">
+            <div
+              className="mx-auto max-w-full overflow-auto rounded-sm bg-white p-4 text-slate-900 shadow-lg sm:p-6"
+              style={{ aspectRatio: pageAspectRatio }}
+            >
+              <div ref={contentRef} className="print-preview-document">
                 <div className="print-header">
                   <p className="instansi">Pemerintah Kabupaten Ponorogo — Kecamatan Sampung</p>
                   <h2 className="title">{title}</h2>

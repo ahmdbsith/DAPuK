@@ -20,25 +20,25 @@ export function PanduanPage() {
       <Card className="border-border/60">
         <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="h-4 w-4 text-primary" /> Hak Akses Pengguna</CardTitle></CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-3">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <div className="flex items-center gap-2 text-amber-800"><ShieldCheck className="h-4 w-4" /><p className="text-sm font-bold">Pimpinan</p></div>
-            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-amber-900">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/25">
+            <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300"><ShieldCheck className="h-4 w-4" /><p className="text-sm font-bold">Pimpinan</p></div>
+            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-amber-900 dark:text-amber-100">
               <li>• Memberi disposisi tugas prioritas.</li>
               <li>• Memantau progress, kendala, dan pelaporan seluruh PIC.</li>
               <li>• Melihat statistik kinerja keseluruhan.</li>
             </ul>
           </div>
-          <div className="rounded-xl border border-sky-200 bg-sky-50 p-4">
-            <div className="flex items-center gap-2 text-sky-800"><UserCog className="h-4 w-4" /><p className="text-sm font-bold">Admin (Sekcam/Tim)</p></div>
-            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-sky-900">
+          <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-900/60 dark:bg-sky-950/25">
+            <div className="flex items-center gap-2 text-sky-800 dark:text-sky-300"><UserCog className="h-4 w-4" /><p className="text-sm font-bold">Admin (Sekcam/Tim)</p></div>
+            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-sky-900 dark:text-sky-100">
               <li>• Memverifikasi disposisi Pimpinan.</li>
               <li>• Menetapkan PIC, arahan teknis, dan tenggat waktu.</li>
               <li>• Memantau dan memverifikasi pelaporan seluruh PIC.</li>
             </ul>
           </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <div className="flex items-center gap-2 text-emerald-800"><UserRound className="h-4 w-4" /><p className="text-sm font-bold">PIC (Pelaksana)</p></div>
-            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-emerald-900">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/25">
+            <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300"><UserRound className="h-4 w-4" /><p className="text-sm font-bold">PIC (Pelaksana)</p></div>
+            <ul className="mt-2 space-y-1 text-xs leading-relaxed text-emerald-900 dark:text-emerald-100">
               <li>• Mengelola tugas pada akun sendiri.</li>
               <li>• Memperbarui status, progress, dan kendala.</li>
               <li>• Mengunggah bukti pelaporan.</li>
@@ -51,14 +51,14 @@ export function PanduanPage() {
         <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><BookOpen className="h-4 w-4 text-primary" /> Alur SOP DAPuK</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {[
-            { no: "1", title: "Pemberian Disposisi (Pimpinan ke Admin)", desc: "Pimpinan login ke aplikasi DAPuK dan menginput disposisi tugas prioritas kepada PIC melalui sistem untuk diteruskan ke akun Admin.", icon: ShieldCheck, tone: "bg-sky-100 text-sky-700" },
-            { no: "2", title: "Penetapan Parameter Tindak Lanjut (Admin ke PIC)", desc: "Admin (Sekretaris Kecamatan dan Tim) memverifikasi disposisi Pimpinan, kemudian menetapkan PIC pelaksana, rincian arahan, serta tenggat waktu (deadline).", icon: UserCog, tone: "bg-slate-100 text-slate-700" },
-            { no: "3", title: "Status Awal: Belum Dibaca (Merah)", desc: "Setelah parameter ditetapkan, status awal pada akun PIC tercatat sebagai Belum Dibaca.", icon: Clock3, tone: "bg-red-100 text-red-700" },
-            { no: "4", title: "PIC Membuka Disposisi → Dibaca (Biru)", desc: "Ketika PIC membuka/mengeklik disposisi masuk di dalam aplikasi, status otomatis berubah dari Belum Dibaca (Merah) menjadi Dibaca (Biru).", icon: CheckCircle2, tone: "bg-blue-100 text-blue-700" },
-            { no: "5", title: "PIC Mulai Mengerjakan → Proses Tindak Lanjut (Kuning)", desc: "Saat mulai mengerjakan tugas, PIC mengubah status dari Dibaca (Biru) menjadi Proses Tindak Lanjut (Kuning).", icon: Clock3, tone: "bg-amber-100 text-amber-700" },
-            { no: "6", title: "Pembaruan Progress & Kendala", desc: "Selama tenggat waktu berjalan, PIC wajib memperbarui Progress (%) sesuai capaian riil dan mengisi Kendala bila ada hambatan lapangan.", icon: CheckCircle2, tone: "bg-amber-100 text-amber-700" },
-            { no: "7", title: "Unggah Bukti Pelaporan", desc: "Setelah pekerjaan selesai, PIC wajib mengunggah bukti pelaporan. Sistem mengunci perubahan status menjadi Selesai apabila bukti pelaporan belum diunggah.", icon: FileUp, tone: "bg-sky-100 text-sky-700" },
-            { no: "8", title: "Status Akhir Otomatis", desc: "Selesai Hijau: diunggah sebelum/tepat tenggat. Selesai Oranye: diunggah setelah tenggat. Belum Selesai Merah: melewati batas waktu tanpa penyelesaian (otomatis oleh sistem).", icon: CheckCircle2, tone: "bg-emerald-100 text-emerald-700" },
+            { no: "1", title: "Pemberian Disposisi (Pimpinan ke Admin)", desc: "Pimpinan login ke aplikasi DAPuK dan menginput disposisi tugas prioritas kepada PIC melalui sistem untuk diteruskan ke akun Admin.", icon: ShieldCheck, tone: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
+            { no: "2", title: "Penetapan Parameter Tindak Lanjut (Admin ke PIC)", desc: "Admin (Sekretaris Kecamatan dan Tim) memverifikasi disposisi Pimpinan, kemudian menetapkan PIC pelaksana, rincian arahan, serta tenggat waktu (deadline).", icon: UserCog, tone: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+            { no: "3", title: "Status Awal: Belum Dibaca (Merah)", desc: "Setelah parameter ditetapkan, status awal pada akun PIC tercatat sebagai Belum Dibaca.", icon: Clock3, tone: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300" },
+            { no: "4", title: "PIC Membuka Disposisi → Dibaca (Biru)", desc: "Ketika PIC membuka/mengeklik disposisi masuk di dalam aplikasi, status otomatis berubah dari Belum Dibaca (Merah) menjadi Dibaca (Biru).", icon: CheckCircle2, tone: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" },
+            { no: "5", title: "PIC Mulai Mengerjakan → Proses Tindak Lanjut (Kuning)", desc: "Saat mulai mengerjakan tugas, PIC mengubah status dari Dibaca (Biru) menjadi Proses Tindak Lanjut (Kuning).", icon: Clock3, tone: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
+            { no: "6", title: "Pembaruan Progress & Kendala", desc: "Selama tenggat waktu berjalan, PIC wajib memperbarui Progress (%) sesuai capaian riil dan mengisi Kendala bila ada hambatan lapangan.", icon: CheckCircle2, tone: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
+            { no: "7", title: "Unggah Bukti Pelaporan", desc: "Setelah pekerjaan selesai, PIC wajib mengunggah bukti pelaporan. Sistem mengunci perubahan status menjadi Selesai apabila bukti pelaporan belum diunggah.", icon: FileUp, tone: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
+            { no: "8", title: "Status Akhir Otomatis", desc: "Selesai Hijau: diunggah sebelum/tepat tenggat. Selesai Oranye: diunggah setelah tenggat. Belum Selesai Merah: melewati batas waktu tanpa penyelesaian (otomatis oleh sistem).", icon: CheckCircle2, tone: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
           ].map((s) => {
             const Icon = s.icon;
             return (
@@ -94,9 +94,9 @@ export function PanduanPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-amber-200 bg-amber-50/30">
-          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base text-amber-900"><AlertTriangle className="h-4 w-4" /> Aturan Penting</CardTitle></CardHeader>
-          <CardContent className="space-y-2 text-sm text-amber-900">
+        <Card className="border-amber-200 bg-amber-50/30 dark:border-amber-900/60 dark:bg-amber-950/20">
+          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base text-amber-900 dark:text-amber-200"><AlertTriangle className="h-4 w-4" /> Aturan Penting</CardTitle></CardHeader>
+          <CardContent className="space-y-2 text-sm text-amber-900 dark:text-amber-100">
             <p>• PIC wajib mengunggah bukti pelaporan sebelum status dapat menjadi <b>Selesai</b>.</p>
             <p>• Progress (%) diperbarui manual oleh PIC sesuai capaian riil.</p>
             <p>• Kendala diisi bila ada hambatan lapangan untuk bahan pertimbangan intervensi Pimpinan/Admin.</p>

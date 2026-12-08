@@ -23,8 +23,6 @@ export function ProfilPage() {
 
   return (
     <div className="space-y-5">
-
-
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="border-border/60 lg:col-span-1">
           <CardContent className="p-6">
@@ -60,10 +58,10 @@ export function ProfilPage() {
         </Card>
       </div>
 
-      <Card className="border-amber-200 bg-amber-50/40">
-        <CardContent className="p-4 text-sm text-amber-900">
+      <Card className="border-amber-200 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/25">
+        <CardContent className="p-4 text-sm text-amber-900 dark:text-amber-200">
           <p className="font-semibold">Keamanan Akun</p>
-          <p className="mt-1 text-amber-800">Untuk perubahan password/role/data akun, hubungi Admin. Pastikan Anda logout setelah selesai menggunakan perangkat bersama.</p>
+          <p className="mt-1 text-amber-800 dark:text-amber-300">Untuk perubahan password/role/data akun, hubungi Admin. Pastikan Anda logout setelah selesai menggunakan perangkat bersama.</p>
         </CardContent>
       </Card>
     </div>

@@ -88,7 +88,7 @@ export function BebanKerjaPicPage() {
                               <td className="px-3 py-3 font-medium">{d.nomorAgenda}</td>
                               <td className="px-3 py-3 text-muted-foreground">{d.perihal}</td>
                               <td className="px-3 py-3 whitespace-nowrap text-muted-foreground">{formatDateTime(d.tenggatWaktu)}</td>
-                              <td className={`px-3 py-3 whitespace-nowrap font-medium ${cd.isOverdue ? "text-red-700" : "text-amber-700"}`}>{cd.text}</td>
+                              <td className={`px-3 py-3 whitespace-nowrap font-medium ${cd.isOverdue ? "text-red-700 dark:text-red-300" : "text-amber-700 dark:text-amber-300"}`}>{cd.text}</td>
                               <td className="px-3 py-3">
                                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold ${STATUS_BADGE_CLASSES[d.status]}`}>
                                   <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT_CLASSES[d.status]}`} />

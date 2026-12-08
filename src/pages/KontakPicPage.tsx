@@ -59,7 +59,7 @@ export function KontakPicPage() {
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Total: {total}</span>
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${aktif > 0 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>Aktif: {aktif}</span>
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${aktif > 0 ? "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"}`}>Aktif: {aktif}</span>
                 </div>
               </div>
             ))}

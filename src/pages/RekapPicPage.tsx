@@ -5,6 +5,7 @@ import { useDapuk } from "@/context/DapukContext";
 import { useAuth } from "@/context/AuthContext";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { StatCard } from "@/components/shared/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -66,11 +67,11 @@ export function RekapPicPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Card className="border-slate-200"><CardContent className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jumlah Disposisi</p><p className="mt-1 text-3xl font-black text-foreground">{totals.total}</p></CardContent></Card>
-        <Card className="border-emerald-200 bg-emerald-50/50"><CardContent className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Tertindak Lanjuti</p><p className="mt-1 text-3xl font-black text-emerald-700">{totals.tertindakLanjuti}</p></CardContent></Card>
-        <Card className="border-amber-200 bg-amber-50/50"><CardContent className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-amber-700">Tidak Tertindak Lanjuti</p><p className="mt-1 text-3xl font-black text-amber-700">{totals.tidakTertindakLanjuti}</p></CardContent></Card>
-        <Card className="border-emerald-200 bg-emerald-50/50"><CardContent className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">TL Tepat Waktu</p><p className="mt-1 text-3xl font-black text-emerald-700">{totals.tepatWaktu}</p></CardContent></Card>
-        <Card className="border-red-200 bg-red-50/50"><CardContent className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-red-700">TL Melebihi Waktu</p><p className="mt-1 text-3xl font-black text-red-700">{totals.melebihiWaktu}</p></CardContent></Card>
+        <StatCard label="Jumlah Disposisi" value={totals.total} icon={Users} tone="slate" />
+        <StatCard label="Tertindak Lanjuti" value={totals.tertindakLanjuti} icon={CheckCircle2} tone="emerald" />
+        <StatCard label="Tidak Tertindak Lanjuti" value={totals.tidakTertindakLanjuti} icon={AlertTriangle} tone="amber" />
+        <StatCard label="TL Tepat Waktu" value={totals.tepatWaktu} icon={CheckCircle2} tone="emerald" />
+        <StatCard label="TL Melebihi Waktu" value={totals.melebihiWaktu} icon={AlertTriangle} tone="red" />
       </div>
 
       {!isPic && (
@@ -114,10 +115,10 @@ export function RekapPicPage() {
                         <p className="text-xs text-muted-foreground">{r.u.jabatan}</p>
                       </td>
                       <td className="px-4 py-3 text-center font-semibold">{r.stats.total}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-emerald-700">{r.stats.tertindakLanjuti}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-amber-700">{r.stats.tidakTertindakLanjuti}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-emerald-700">{r.stats.tepatWaktu}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-red-700">{r.stats.melebihiWaktu}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.stats.tertindakLanjuti}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-amber-700 dark:text-amber-300">{r.stats.tidakTertindakLanjuti}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.stats.tepatWaktu}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-red-700 dark:text-red-300">{r.stats.melebihiWaktu}</td>
                       <td className="px-4 py-3 text-center">
                         <div className="flex items-center justify-center gap-2">
                           <div className="h-2 w-20 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${r.rate}%` }} /></div>
@@ -137,9 +138,9 @@ export function RekapPicPage() {
       </Card>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-border/60"><CardContent className="p-4 flex items-center gap-3"><div className="rounded-xl bg-emerald-100 p-2 text-emerald-700"><CheckCircle2 className="h-5 w-5" /></div><div><p className="text-xs text-muted-foreground">Rata-rata penyelesaian</p><p className="text-lg font-bold">{rows.length ? Math.round(rows.reduce((a,r)=>a+r.rate,0)/rows.length) + "%" : "0%"}</p></div></CardContent></Card>
-        <Card className="border-border/60"><CardContent className="p-4 flex items-center gap-3"><div className="rounded-xl bg-sky-100 p-2 text-sky-700"><TrendingUp className="h-5 w-5" /></div><div><p className="text-xs text-muted-foreground">Rata-rata tepat waktu</p><p className="text-lg font-bold">{rows.length ? Math.round(rows.reduce((a,r)=>a+r.onTime,0)/rows.length) + "%" : "0%"}</p></div></CardContent></Card>
-        <Card className="border-border/60"><CardContent className="p-4 flex items-center gap-3"><div className="rounded-xl bg-amber-100 p-2 text-amber-700"><AlertTriangle className="h-5 w-5" /></div><div><p className="text-xs text-muted-foreground">PIC perlu perhatian</p><p className="text-lg font-bold">{rows.filter((r)=>r.stats.melebihiWaktu > 0).length}</p></div></CardContent></Card>
+        <Card className="border-border/60"><CardContent className="flex items-center gap-3 p-4"><div className="rounded-xl bg-emerald-100 p-2 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"><CheckCircle2 className="h-5 w-5" /></div><div><p className="text-xs text-muted-foreground">Rata-rata penyelesaian</p><p className="text-lg font-bold">{rows.length ? Math.round(rows.reduce((a,r)=>a+r.rate,0)/rows.length) + "%" : "0%"}</p></div></CardContent></Card>
+        <Card className="border-border/60"><CardContent className="flex items-center gap-3 p-4"><div className="rounded-xl bg-sky-100 p-2 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300"><TrendingUp className="h-5 w-5" /></div><div><p className="text-xs text-muted-foreground">Rata-rata tepat waktu</p><p className="text-lg font-bold">{rows.length ? Math.round(rows.reduce((a,r)=>a+r.onTime,0)/rows.length) + "%" : "0%"}</p></div></CardContent></Card>
+        <Card className="border-border/60"><CardContent className="flex items-center gap-3 p-4"><div className="rounded-xl bg-amber-100 p-2 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"><AlertTriangle className="h-5 w-5" /></div><div><p className="text-xs text-muted-foreground">PIC perlu perhatian</p><p className="text-lg font-bold">{rows.filter((r)=>r.stats.melebihiWaktu > 0).length}</p></div></CardContent></Card>
       </div>
     </div>
   );

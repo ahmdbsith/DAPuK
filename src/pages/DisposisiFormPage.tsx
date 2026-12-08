@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save, Send, Info } from "lucide-react";
+import { ArrowLeft, CalendarClock, Clock3, Info, Save } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk } from "@/context/DapukContext";
 import { SIFAT_OPTIONS } from "@/constants";
@@ -189,11 +189,23 @@ export function DisposisiFormPage() {
         </div>
 
         <div className="space-y-5">
-          <Card className="border-amber-200 bg-amber-50/20">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold">Parameter Tindak Lanjut {role === "PIMPINAN" ? "(diteruskan ke Admin)" : ""}</CardTitle>
+          <Card className="overflow-hidden border-amber-200/80 bg-card dark:border-amber-900/60">
+            <CardHeader className="border-b border-amber-200/60 bg-amber-50/50 pb-4 dark:border-amber-900/40 dark:bg-amber-950/20">
+              <div className="flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                  <CalendarClock className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <CardTitle className="text-sm font-semibold">Parameter Tindak Lanjut</CardTitle>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    {role === "PIMPINAN"
+                      ? "PIC menjadi usulan. Admin menetapkan arahan dan tenggat setelah disposisi diteruskan."
+                      : "Tetapkan PIC, tenggat waktu, dan arahan pelaksanaan."}
+                  </p>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 pt-4">
               <div>
                 <label className="mb-1.5 block text-sm font-semibold text-foreground">PIC Pelaksana <span className="text-red-500">*</span></label>
                 <Select
@@ -203,7 +215,6 @@ export function DisposisiFormPage() {
                   aria-label="PIC pelaksana"
                   options={picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))}
                 />
-                {role === "PIMPINAN" && <p className="mt-1 text-[11px] text-muted-foreground">PIC yang dipilih menjadi usulan. Admin menerima disposisi ini untuk menetapkan arahan teknis dan tenggat waktu.</p>}
               </div>
 
               {role === "ADMIN" ? (
@@ -211,13 +222,15 @@ export function DisposisiFormPage() {
                   <div>
                     <label className="mb-1.5 block text-sm font-semibold text-foreground">Tenggat Waktu (Deadline) <span className="text-red-500">*</span></label>
                     <DatePicker value={tenggatWaktu} onChange={setTenggatWaktu} withTime aria-label="Tenggat waktu" />
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <div className="mt-2 grid grid-cols-3 gap-1.5">
                       {[{label:'+1 hari',days:1},{label:'+3 hari',days:3},{label:'+7 hari',days:7}].map((p) => (
-                        <button key={p.days} type="button" onClick={() => { const d=new Date(Date.now()+p.days*24*60*60*1000); const pad=(n:number)=>String(n).padStart(2,'0'); setTenggatWaktu(`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`); }} className="rounded-md border border-amber-200 bg-white px-2 py-1 text-[10px] font-semibold text-amber-800 hover:bg-amber-50">{p.label}</button>
+                        <button key={p.days} type="button" onClick={() => { const d=new Date(Date.now()+p.days*24*60*60*1000); const pad=(n:number)=>String(n).padStart(2,'0'); setTenggatWaktu(`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`); }} className="rounded-lg border border-border/70 bg-background px-2 py-1.5 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary/40 hover:bg-accent">{p.label}</button>
                       ))}
-                      <span className="self-center text-[10px] text-muted-foreground">(otomatis hitung mundur)</span>
                     </div>
-                    <p className="mt-1 text-[11px] text-muted-foreground">Sistem menghitung mundur (countdown) dan menandai terlambat otomatis bila melewati tenggat.</p>
+                    <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                      <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      Sistem menghitung mundur dan menandai keterlambatan otomatis setelah tenggat terlewati.
+                    </p>
                   </div>
                   <div>
                     <label className="mb-1.5 block text-sm font-semibold text-foreground">Arahan Teknis <span className="text-red-500">*</span></label>
@@ -225,16 +238,16 @@ export function DisposisiFormPage() {
                   </div>
                 </>
               ) : (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
                   Arahan teknis dan tenggat waktu akan diisi oleh Admin setelah disposisi diteruskan.
                 </div>
               )}
             </CardContent>
           </Card>
 
-          <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs text-sky-800">
+          <div role="note" className="rounded-xl border border-sky-200/80 bg-sky-50/90 p-4 text-xs text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-200">
             <div className="flex items-start gap-2">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300" />
               <div>
                 <p className="font-semibold">Alur setelah disimpan</p>
                 <p className="mt-1 leading-relaxed">
@@ -244,7 +257,7 @@ export function DisposisiFormPage() {
             </div>
           </div>
 
-          {error && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</div>}
+          {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">{error}</div>}
 
           <div className="flex justify-end">
             <Button type="button" variant="outline" onClick={() => navigate(-1)}>Batal</Button>

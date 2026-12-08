@@ -108,11 +108,11 @@ export function MatriksBulananPage() {
                     </td>
                     {r.byMonth.map((m) => (
                       <td key={m.month} className="px-2 py-3 text-center">
-                        <span className={`inline-flex min-w-7 items-center justify-center rounded-md px-1.5 py-0.5 text-xs font-semibold ${m.total === 0 ? "text-muted-foreground" : m.melebihiWaktu > 0 ? "bg-red-50 text-red-700" : m.tertindakLanjuti === m.total && m.total > 0 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{m.total}</span>
+                        <span className={`inline-flex min-w-7 items-center justify-center rounded-md px-1.5 py-0.5 text-xs font-semibold ${m.total === 0 ? "text-muted-foreground" : m.melebihiWaktu > 0 ? "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" : m.tertindakLanjuti === m.total && m.total > 0 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>{m.total}</span>
                       </td>
                     ))}
                     <td className="px-3 py-3 text-center font-bold">{r.yearTotal.total}</td>
-                    <td className="px-3 py-3 text-center font-semibold text-emerald-700">{r.yearTotal.tertindakLanjuti}</td>
+                    <td className="px-3 py-3 text-center font-semibold text-emerald-700 dark:text-emerald-300">{r.yearTotal.tertindakLanjuti}</td>
                   </tr>
                 ))}
               </tbody>

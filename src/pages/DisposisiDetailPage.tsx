@@ -119,7 +119,7 @@ export function DisposisiDetailPage() {
   if (role === "PIC" && d.picId !== profile?.id) {
     return (
       <div className="mx-auto max-w-2xl py-16 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/30">
           <ShieldCheck className="h-6 w-6 text-red-600" />
         </div>
         <h1 className="text-xl font-bold text-foreground">Akses dibatasi</h1>
@@ -281,7 +281,7 @@ export function DisposisiDetailPage() {
               <StatusBadge status={d.status} />
               <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${SIFAT_BADGE_CLASSES[d.sifat] || ""}`}>{d.sifat}</span>
               {d.buktiPelaporan && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:ring-emerald-900/60">
                   <CheckCircle2 className="h-3 w-3" /> Bukti terunggah
                 </span>
               )}
@@ -298,14 +298,14 @@ export function DisposisiDetailPage() {
             <Printer className="mr-2 h-4 w-4" /> Cetak
           </Button>
           <div className={`rounded-xl border px-4 py-3 ${
-            isDone ? (d.status === "SELESAI_TEPAT" ? "border-emerald-200 bg-emerald-50" : "border-orange-200 bg-orange-50") :
-            isOverdue || cd.isOverdue ? "border-red-200 bg-red-50" : "border-amber-200 bg-amber-50"
+            isDone ? (d.status === "SELESAI_TEPAT" ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/25" : "border-orange-200 bg-orange-50 dark:border-orange-900/60 dark:bg-orange-950/25") :
+            isOverdue || cd.isOverdue ? "border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/25" : "border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/25"
           }`}>
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tenggat Waktu</p>
             <p className="mt-1 text-sm font-bold text-foreground">{d.tenggatWaktu ? `${formatDate(d.tenggatWaktu, "dd MMM yyyy, HH:mm")} WIB` : "Belum ditetapkan"}</p>
             <p className={`mt-1 flex items-center gap-1 text-xs font-semibold ${
-              d.status === "SELESAI_TEPAT" ? "text-emerald-700" :
-              isOverdue || cd.isOverdue || d.status === "SELESAI_TERLAMBAT" ? "text-red-700" : "text-amber-700"
+              d.status === "SELESAI_TEPAT" ? "text-emerald-700 dark:text-emerald-300" :
+              isOverdue || cd.isOverdue || d.status === "SELESAI_TERLAMBAT" ? "text-red-700 dark:text-red-300" : "text-amber-700 dark:text-amber-300"
             }`}>
               <Clock className="h-3.5 w-3.5" />
               {isDone ? (d.status === "SELESAI_TEPAT" ? "Selesai tepat waktu" : "Selesai melewati tenggat") :
@@ -317,22 +317,22 @@ export function DisposisiDetailPage() {
 
       {/* Pending admin parameter banner */}
       {canManage && (!d.picId || !d.tenggatWaktu) && d.status === "BELUM_DIBACA" && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
           <div>
             <p className="font-semibold">Menunggu parameter tindak lanjut Admin</p>
-            <p className="mt-0.5 text-sm text-amber-800">Disposisi ini perlu ditetapkan PIC, arahan teknis, dan tenggat waktu agar alur berjalan dan countdown aktif.</p>
+            <p className="mt-0.5 text-sm text-amber-800 dark:text-amber-200">Disposisi ini perlu ditetapkan PIC, arahan teknis, dan tenggat waktu agar alur berjalan dan countdown aktif.</p>
           </div>
         </div>
       )}
 
       {/* Overdue banner */}
       {isOverdue && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
           <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <p className="font-semibold">Disposisi Belum Selesai (Melewati Tenggat)</p>
-            <p className="mt-0.5 text-sm text-red-700">Tenggat waktu telah terlewati dan bukti pelaporan belum diunggah. Status diubah otomatis oleh sistem menjadi <span className="font-semibold">Belum Selesai</span>.</p>
+            <p className="mt-0.5 text-sm text-red-700 dark:text-red-300">Tenggat waktu telah terlewati dan bukti pelaporan belum diunggah. Status diubah otomatis oleh sistem menjadi <span className="font-semibold">Belum Selesai</span>.</p>
           </div>
         </div>
       )}
@@ -383,9 +383,9 @@ export function DisposisiDetailPage() {
 
           {/* PIC Action Panel */}
           {isPicOwner && (
-            <Card className="border-sky-200 bg-sky-50/30">
+            <Card className="border-sky-200 bg-sky-50/30 dark:border-sky-900/60 dark:bg-sky-950/20">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-sky-900">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-sky-900 dark:text-sky-200">
                   <PlayCircle className="h-4 w-4" /> Panel Tindak Lanjut PIC
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">Kelola status, progress, kendala, dan bukti pelaporan disposisi ini.</p>
@@ -393,16 +393,16 @@ export function DisposisiDetailPage() {
               <CardContent className="space-y-5">
                 {/* Step 1: read status info */}
                 {d.status === "BELUM_DIBACA" && (
-                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200">
                     Disposisi ini otomatis ditandai <span className="font-semibold">Dibaca</span> karena Anda telah membuka halamannya.
                   </div>
                 )}
 
                 {/* Step 2: start process */}
                 {(d.status === "DIBACA" || d.status === "BELUM_DIBACA") && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                    <p className="text-sm font-semibold text-amber-900">Mulai tindak lanjuti disposisi ini?</p>
-                    <p className="mt-1 text-xs text-amber-800">Status akan berubah menjadi <span className="font-semibold">Proses Tindak Lanjut</span> (Kuning).</p>
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/30">
+                    <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">Mulai tindak lanjuti disposisi ini?</p>
+                    <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">Status akan berubah menjadi <span className="font-semibold">Proses Tindak Lanjut</span> (Kuning).</p>
                     <Button onClick={handleStart} className="mt-3 bg-amber-500 text-white hover:bg-amber-600">
                       <PlayCircle className="mr-2 h-4 w-4" /> Mulai Proses Tindak Lanjut
                     </Button>
@@ -415,7 +415,7 @@ export function DisposisiDetailPage() {
                     <div>
                       <div className="mb-2 flex items-center justify-between">
                         <label className="text-sm font-semibold text-foreground">Progress Capaian (%)</label>
-                        <span className="rounded-md bg-sky-100 px-2 py-1 text-sm font-bold text-sky-800">{progressVal}%</span>
+                        <span className="rounded-md bg-sky-100 px-2 py-1 text-sm font-bold text-sky-800 dark:bg-sky-950/40 dark:text-sky-300">{progressVal}%</span>
                       </div>
                       <input
                         type="range"
@@ -443,8 +443,8 @@ export function DisposisiDetailPage() {
                       <Button onClick={handleSaveProgress} className="bg-[#0f2a4a] text-white hover:bg-[#163a63]">
                         <Save className="mr-2 h-4 w-4" /> Simpan Progress & Kendala
                       </Button>
-                      {saveMsg && <span className="text-sm font-medium text-emerald-700">{saveMsg}</span>}
-                      {saveErr && <span className="text-sm font-medium text-red-600">{saveErr}</span>}
+                      {saveMsg && <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">{saveMsg}</span>}
+                      {saveErr && <span className="text-sm font-medium text-red-600 dark:text-red-300">{saveErr}</span>}
                     </div>
                   </div>
                 )}
@@ -453,7 +453,7 @@ export function DisposisiDetailPage() {
                 {(d.status === "PROSES" || isOverdue) && (
                   <div className="rounded-xl border border-emerald-200 bg-card p-4 dark:border-emerald-900/70">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
                         <Upload className="h-5 w-5" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -471,12 +471,12 @@ export function DisposisiDetailPage() {
                             <Upload className="mr-2 h-4 w-4" /> {uploading ? "Mengunggah..." : "Upload & Selesaikan"}
                           </Button>
                         </div>
-                        {uploading && <div className="mt-3" role="status" aria-live="polite"><div className="mb-1 flex justify-between text-[11px] font-semibold text-emerald-700"><span>Memproses file…</span><span>{uploadProgress}%</span></div><div className="h-2 overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${uploadProgress}%` }} /></div></div>}
+                        {uploading && <div className="mt-3" role="status" aria-live="polite"><div className="mb-1 flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"><span>Memproses file…</span><span>{uploadProgress}%</span></div><div className="h-2 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950/50"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${uploadProgress}%` }} /></div></div>}
                         <p className="mt-2 text-[11px] text-muted-foreground">
-                          Setelah diunggah, status otomatis menjadi <span className="font-semibold text-emerald-700">Selesai (Hijau)</span> jika tepat waktu, atau <span className="font-semibold text-orange-700">Selesai (Oranye)</span> jika melewati tenggat.
+                          Setelah diunggah, status otomatis menjadi <span className="font-semibold text-emerald-700 dark:text-emerald-300">Selesai (Hijau)</span> jika tepat waktu, atau <span className="font-semibold text-orange-700 dark:text-orange-300">Selesai (Oranye)</span> jika melewati tenggat.
                         </p>
-                        {uploadErr && <p className="mt-2 text-sm font-medium text-red-600">{uploadErr}</p>}
-                        {uploadOk && <p className="mt-2 text-sm font-medium text-emerald-700">{uploadOk}</p>}
+                        {uploadErr && <p className="mt-2 text-sm font-medium text-red-600 dark:text-red-300">{uploadErr}</p>}
+                        {uploadOk && <p className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">{uploadOk}</p>}
                       </div>
                     </div>
                   </div>
@@ -490,14 +490,14 @@ export function DisposisiDetailPage() {
                 )}
 
                 {isDone && (
-                  <div className={`rounded-xl border p-4 ${d.status === "SELESAI_TEPAT" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-orange-200 bg-orange-50 text-orange-800"}`}>
+                  <div className={`rounded-xl border p-4 ${d.status === "SELESAI_TEPAT" ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200" : "border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-900/60 dark:bg-orange-950/30 dark:text-orange-200"}`}>
                     <p className="font-semibold flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> Disposisi telah diselesaikan</p>
                     <p className="mt-1 text-sm">{d.status === "SELESAI_TEPAT" ? "Bukti pelaporan diunggah sebelum/tenggat waktu." : "Bukti pelaporan diunggah setelah melewati tenggat waktu."}</p>
                   </div>
                 )}
 
                 {isOverdue && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+                  <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">
                     <p className="font-semibold flex items-center gap-2"><XCircle className="h-4 w-4" /> Tenggat waktu telah lewat</p>
                     <p className="mt-1 text-sm">Anda masih dapat memperbarui progress dan mengunggah bukti. Setelah laporan diunggah, status akan tercatat sebagai selesai terlambat.</p>
                   </div>
@@ -508,14 +508,19 @@ export function DisposisiDetailPage() {
 
           {/* Admin assignment panel */}
           {canManage && (
-            <Card className="border-amber-200 bg-amber-50/20">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                  <CalendarClock className="h-4 w-4 text-amber-700" /> Panel Admin – Parameter Tindak Lanjut
-                </CardTitle>
-                <p className="text-xs text-muted-foreground">Tetapkan PIC pelaksana, arahan teknis, dan tenggat waktu (deadline) disposisi.</p>
+            <Card className="overflow-hidden border-amber-200/80 bg-card dark:border-amber-900/60">
+              <CardHeader className="border-b border-amber-200/60 bg-amber-50/50 pb-4 dark:border-amber-900/40 dark:bg-amber-950/20">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                    <CalendarClock className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <CardTitle className="text-sm font-semibold">Parameter Tindak Lanjut</CardTitle>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Tetapkan PIC pelaksana, arahan teknis, dan tenggat waktu disposisi.</p>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 pt-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 block text-sm font-semibold text-foreground">PIC Pelaksana</label>
@@ -530,9 +535,9 @@ export function DisposisiDetailPage() {
                   <div>
                     <label className="mb-1.5 block text-sm font-semibold text-foreground">Tenggat Waktu (Deadline)</label>
                     <DatePicker value={assignDeadline} onChange={setAssignDeadline} withTime aria-label="Tenggat waktu" />
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <div className="mt-2 grid grid-cols-3 gap-1.5">
                       {[{label:'+1 hari',days:1},{label:'+3 hari',days:3},{label:'+7 hari',days:7}].map((p) => (
-                        <button key={p.days} type="button" onClick={() => { const dt=new Date(Date.now()+p.days*24*60*60*1000); const pad=(n:number)=>String(n).padStart(2,'0'); setAssignDeadline(`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`); }} className="rounded-md border border-amber-200 bg-white px-2 py-1 text-[10px] font-semibold text-amber-800 hover:bg-amber-50">{p.label}</button>
+                        <button key={p.days} type="button" onClick={() => { const dt=new Date(Date.now()+p.days*24*60*60*1000); const pad=(n:number)=>String(n).padStart(2,'0'); setAssignDeadline(`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`); }} className="rounded-lg border border-border/70 bg-background px-2 py-1.5 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary/40 hover:bg-accent">{p.label}</button>
                       ))}
                     </div>
                   </div>
@@ -549,7 +554,7 @@ export function DisposisiDetailPage() {
                   <Button onClick={handleAssign} className="bg-[#0f2a4a] text-white hover:bg-[#163a63]">
                     <Save className="mr-2 h-4 w-4" /> Simpan Parameter Tindak Lanjut
                   </Button>
-                  {assignMsg && <span className={`text-sm font-medium ${assignError ? "text-red-600" : "text-emerald-700"}`}>{assignMsg}</span>}
+                  {assignMsg && <span className={`text-sm font-medium ${assignError ? "text-red-600 dark:text-red-300" : "text-emerald-700 dark:text-emerald-300"}`}>{assignMsg}</span>}
                 </div>
               </CardContent>
             </Card>
@@ -577,7 +582,7 @@ export function DisposisiDetailPage() {
               </div>
               <div className="mt-4 space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kendala</p>
-                <div className={`rounded-lg border p-3 text-sm ${d.kendala ? "border-amber-200 bg-amber-50 text-amber-900" : "border-border bg-muted/30 text-muted-foreground"}`}>
+                <div className={`rounded-lg border p-3 text-sm ${d.kendala ? "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200" : "border-border bg-muted/30 text-muted-foreground"}`}>
                   {d.kendala || "Tidak ada kendala dilaporkan."}
                 </div>
               </div>
@@ -585,15 +590,15 @@ export function DisposisiDetailPage() {
           </Card>
 
           {canManage && d.buktiPelaporan && (d.status === "SELESAI_TEPAT" || d.status === "SELESAI_TERLAMBAT") && (
-            <Card className="border-indigo-200 bg-indigo-50/50">
-              <CardHeader className="pb-3"><CardTitle className="text-sm font-semibold text-indigo-950">Verifikasi Laporan</CardTitle></CardHeader>
+            <Card className="border-indigo-200 bg-indigo-50/50 dark:border-indigo-900/60 dark:bg-indigo-950/25">
+              <CardHeader className="pb-3"><CardTitle className="text-sm font-semibold text-indigo-950 dark:text-indigo-200">Verifikasi Laporan</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <Textarea value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} placeholder="Catatan verifikasi atau permintaan revisi (opsional)" className="min-h-[80px] bg-background" />
                 <div className="flex flex-wrap gap-2">
                   <Button onClick={async () => { await verifyReport(d.id, true, reviewNote); toast({ title: "Laporan diverifikasi", description: "Bukti pelaporan dinyatakan sesuai.", variant: "success" }); }} className="bg-emerald-600 text-white hover:bg-emerald-700"><CheckCircle2 className="mr-2 h-4 w-4" /> Setujui Laporan</Button>
-                  <Button variant="outline" onClick={async () => { await verifyReport(d.id, false, reviewNote); toast({ title: "Laporan dikembalikan", description: "PIC diminta melakukan revisi.", variant: "default" }); }} className="border-amber-300 text-amber-800 hover:bg-amber-100"><XCircle className="mr-2 h-4 w-4" /> Minta Revisi</Button>
+                  <Button variant="outline" onClick={async () => { await verifyReport(d.id, false, reviewNote); toast({ title: "Laporan dikembalikan", description: "PIC diminta melakukan revisi.", variant: "default" }); }} className="border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/40"><XCircle className="mr-2 h-4 w-4" /> Minta Revisi</Button>
                 </div>
-                {d.laporanDiverifikasiOleh && <p className="text-xs text-indigo-800">Diverifikasi oleh {d.laporanDiverifikasiOleh} pada {formatDateTime(d.laporanDiverifikasiAt)}</p>}
+                {d.laporanDiverifikasiOleh && <p className="text-xs text-indigo-800 dark:text-indigo-300">Diverifikasi oleh {d.laporanDiverifikasiOleh} pada {formatDateTime(d.laporanDiverifikasiAt)}</p>}
               </CardContent>
             </Card>
           )}
@@ -604,15 +609,15 @@ export function DisposisiDetailPage() {
             </CardHeader>
             <CardContent>
               {d.buktiPelaporan ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/25">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
                       <Paperclip className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="break-all text-sm font-semibold text-emerald-900">{d.buktiPelaporan.name}</p>
-                      <p className="mt-0.5 text-xs text-emerald-700">Diunggah: {formatDateTime(d.buktiPelaporan.uploadedAt)}</p>
-                      <p className="text-xs text-emerald-700">{Math.round(d.buktiPelaporan.size / 1024)} KB</p>
+                      <p className="break-all text-sm font-semibold text-emerald-900 dark:text-emerald-200">{d.buktiPelaporan.name}</p>
+                      <p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">Diunggah: {formatDateTime(d.buktiPelaporan.uploadedAt)}</p>
+                      <p className="text-xs text-emerald-700 dark:text-emerald-300">{Math.round(d.buktiPelaporan.size / 1024)} KB</p>
                     </div>
                   </div>
                   {d.buktiPelaporan.dataUrl && d.buktiPelaporan.type.startsWith("image/") && (
@@ -621,7 +626,7 @@ export function DisposisiDetailPage() {
                     </button>
                   )}
                   {d.buktiPelaporan.dataUrl && (
-                    <button type="button" onClick={() => setPreviewOpen(true)} className="mt-3 inline-flex text-xs font-semibold text-emerald-800 underline">
+                    <button type="button" onClick={() => setPreviewOpen(true)} className="mt-3 inline-flex text-xs font-semibold text-emerald-800 underline dark:text-emerald-300">
                       Buka pratinjau / unduh bukti
                     </button>
                   )}
@@ -648,21 +653,25 @@ export function DisposisiDetailPage() {
                 <p className="text-sm text-muted-foreground">Belum ada aktivitas tercatat.</p>
               ) : (
                 <div className="space-y-4">
-                  {relatedActivities.map((a, idx) => (
-                    <div key={a.id} className="flex gap-3">
-                      <div className="relative flex flex-col items-center">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[10px] font-bold text-sky-800">
-                          {a.userName.charAt(0)}
+                  {relatedActivities.map((a, idx) => {
+                    const actor = users.find((user) => user.id === a.userId);
+                    const actorName = a.userName?.trim() || actor?.displayName || actor?.nama || actor?.username || "Akun tidak tersedia";
+                    return (
+                      <div key={a.id} className="flex gap-3">
+                        <div className="relative flex flex-col items-center">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[10px] font-bold text-sky-800 dark:bg-sky-950/40 dark:text-sky-300">
+                            {actorName.charAt(0)}
+                          </div>
+                          {idx < relatedActivities.length - 1 && <div className="mt-1 h-full w-px bg-border" />}
                         </div>
-                        {idx < relatedActivities.length - 1 && <div className="mt-1 h-full w-px bg-border" />}
+                        <div className="min-w-0 pb-1">
+                          <p className="text-xs font-semibold text-foreground">{actorName.split(",")[0]}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">{a.description}</p>
+                          <p className="mt-1 text-[10px] text-muted-foreground">{formatRelative(a.timestamp)}</p>
+                        </div>
                       </div>
-                      <div className="min-w-0 pb-1">
-                        <p className="text-xs font-semibold text-foreground">{a.userName.split(",")[0]}</p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{a.description}</p>
-                        <p className="mt-1 text-[10px] text-muted-foreground">{formatRelative(a.timestamp)}</p>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </CardContent>

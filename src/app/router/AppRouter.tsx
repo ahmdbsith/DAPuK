@@ -162,12 +162,14 @@ export function AppRouter() {
             <Route path="/detail-pic" element={<DetailPicPage />} />
             <Route path="/kendala" element={<KendalaPage />} />
             <Route path="/template-surat" element={<TemplateSuratPage />} />
-            <Route path="/audit-trail" element={<AuditTrailPage />} />
             <Route path="/pengguna" element={<PenggunaPage />} />
             <Route path="/kontak-pic" element={<KontakPicPage />} />
             <Route path="/diagnostik-notifikasi" element={<PusatNotifikasiPage />} />
             <Route path="/status-sistem" element={<StatusSistemPage />} />
             <Route path="/pengaturan" element={<SettingsPage />} />
+          </Route>
+          <Route element={<RoleGuard allowedRoles={["ADMIN", "PIMPINAN"]} />}>
+            <Route path="/audit-trail" element={<AuditTrailPage />} />
           </Route>
         </Route>
 

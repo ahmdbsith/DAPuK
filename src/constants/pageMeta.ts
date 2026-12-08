@@ -1,5 +1,23 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutDashboard, PencilLine, PlusCircle } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  BookOpen,
+  CalendarRange,
+  Clock,
+  Download,
+  FileBarChart2,
+  FileText,
+  Flame,
+  Grid3X3,
+  History,
+  LayoutDashboard,
+  PencilLine,
+  PlusCircle,
+  Send,
+  UserCircle2,
+  Users,
+} from "lucide-react";
 import { MENU_GROUPS } from "./menu";
 
 export interface PageMeta {
@@ -42,7 +60,31 @@ const DESCRIPTIONS: Record<string, string> = {
   "/pengaturan": "Informasi akun dan pengaturan aplikasi.",
 };
 
-const BASE: Record<string, PageMeta> = Object.fromEntries(
+const EXTRA_PAGE_META: Record<string, Omit<PageMeta, "description">> = {
+  "/panduan": { title: "Panduan Penggunaan", icon: BookOpen },
+  "/profil": { title: "Profil Pengguna", icon: UserCircle2 },
+  "/riwayat-saya": { title: "Riwayat Aktivitas Saya", icon: History },
+  "/rekap-surat-keluar": { title: "Rekap Surat Keluar", icon: Send },
+  "/pusat-laporan": { title: "Pusat Laporan", icon: FileBarChart2 },
+  "/laporan-bulanan": { title: "Laporan Bulanan", icon: CalendarRange },
+  "/laporan-keterlambatan": { title: "Laporan Keterlambatan", icon: AlertTriangle },
+  "/matriks-bulanan": { title: "Matriks Bulanan per PIC", icon: Grid3X3 },
+  "/pusat-export": { title: "Pusat Export", icon: Download },
+  "/monitoring-sla": { title: "Monitoring SLA", icon: Clock },
+  "/kalender-tenggat": { title: "Kalender Tenggat", icon: CalendarRange },
+  "/prioritas": { title: "Prioritas Disposisi", icon: Flame },
+  "/beban-kerja-pic": { title: "Beban Kerja PIC", icon: Users },
+  "/arsip-bukti": { title: "Arsip Bukti Pelaporan", icon: FileText },
+  "/rekap-pic": { title: "Rekap Kinerja per PIC", icon: Users },
+  "/detail-pic": { title: "Detail Kinerja PIC", icon: Users },
+  "/kendala": { title: "Kendala & Intervensi", icon: AlertTriangle },
+  "/template-surat": { title: "Template Surat", icon: FileText },
+  "/kontak-pic": { title: "Kontak PIC", icon: Users },
+  "/diagnostik-notifikasi": { title: "Diagnostik Notifikasi", icon: Activity },
+  "/status-sistem": { title: "Status Sistem", icon: Activity },
+};
+
+const MENU_PAGE_META: Record<string, PageMeta> = Object.fromEntries(
   MENU_GROUPS.flatMap((g) =>
     g.items.flatMap((item) =>
       (item.children?.length ? item.children : [item]).map((leaf) => [
@@ -56,6 +98,15 @@ const BASE: Record<string, PageMeta> = Object.fromEntries(
     ),
   ),
 );
+
+const EXTRA_PAGE_DATA: Record<string, PageMeta> = Object.fromEntries(
+  Object.entries(EXTRA_PAGE_META).map(([path, meta]) => [
+    path,
+    { ...meta, description: DESCRIPTIONS[path] ?? "" },
+  ]),
+);
+
+const BASE: Record<string, PageMeta> = { ...MENU_PAGE_META, ...EXTRA_PAGE_DATA };
 
 export function getPageMeta(pathname: string): PageMeta {
   const basePath = Object.keys(BASE)
