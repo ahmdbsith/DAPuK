@@ -74,15 +74,21 @@ export function LoginPage() {
   };
 
   return (
-    <div className={`relative flex h-dvh items-center justify-center overflow-hidden bg-slate-100 p-4 transition-all duration-500 dark:bg-[#081120] sm:p-6 ${leaving ? "opacity-0 scale-[0.99]" : "opacity-100 scale-100"}`}>
-      {/* Animated background */}
+    <div className={`relative flex h-dvh items-center justify-center overflow-hidden bg-slate-900 p-4 transition-all duration-500 sm:p-6 ${leaving ? "opacity-0 scale-[0.99]" : "opacity-100 scale-100"}`}>
+      {/* Background photo */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="login-wave login-wave-a" />
-        <div className="login-wave login-wave-b" />
-        <div className="login-wave login-wave-c" />
-        <div className="login-orb-glow login-orb-glow-a" />
-        <div className="login-orb-glow login-orb-glow-b" />
-        <div className="login-grid-lines" />
+        <img
+          src="/sampung-bg.webp"
+          alt=""
+          className="h-full w-full object-cover object-center scale-[1.02]"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+        />
+        {/* overlay tipis agar foto tetap terlihat jelas */}
+        <div className="absolute inset-0 bg-slate-900/25 dark:bg-slate-950/45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/15 via-transparent to-slate-900/40 dark:from-slate-950/25 dark:via-slate-950/5 dark:to-slate-950/60" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(15,23,42,0.12)_100%)] dark:bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(2,6,23,0.28)_100%)]" />
       </div>
 
       {leaving && (
@@ -122,8 +128,8 @@ export function LoginPage() {
 
           <div className="relative">
             <div className="flex items-center gap-3 md:gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-lg ring-1 ring-white/30 md:h-14 md:w-14 md:rounded-2xl md:p-2">
-                <img src="/dapuk.svg" alt="Logo DAPuK" className="h-full w-full object-contain dark:invert" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-lg ring-1 ring-white/30 transition-colors dark:bg-slate-900/90 dark:ring-sky-400/20 md:h-14 md:w-14 md:rounded-2xl md:p-2">
+                <img src="/dapuk.svg" alt="Logo DAPuK" className="h-full w-full object-contain dark:brightness-0 dark:invert" />
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-sky-200/90 md:text-[11px] md:tracking-[0.2em]">{APP_ORG}</p>
