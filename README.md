@@ -242,6 +242,8 @@ cp .env.example .env
 
 > Preset harus **unsigned** dan mengizinkan format **PDF, JPG, PNG, DOC, DOCX** (maksimal 15 MB). Seluruh foto, bukti pelaporan, dan surat dasar PDF disimpan di Cloudinary.
 
+> **Wajib sekali setup:** buka **Cloudinary Console → Settings → Security** lalu aktifkan **Allow delivery of PDF and ZIP files**. Tanpa opsi ini, file PDF berhasil diunggah tetapi akan gagal dibuka (HTTP 401 `deny or ACL failure`).
+
 > Jangan pernah menaruh `CLOUDINARY_API_SECRET` dengan prefix `VITE_`.
 
 ### Web Push / VAPID
