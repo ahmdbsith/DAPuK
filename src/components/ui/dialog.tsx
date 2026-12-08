@@ -39,21 +39,38 @@ const DialogContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
   ({ className, children, hideClose, ...props }, ref) => {
     const { open, onOpenChange } = React.useContext(DialogContext);
     const panelRef = React.useRef<HTMLDivElement | null>(null);
+    const onOpenChangeRef = React.useRef(onOpenChange);
+    onOpenChangeRef.current = onOpenChange;
 
     React.useEffect(() => {
       if (!open) return;
       const previous = document.activeElement as HTMLElement | null;
       const panel = panelRef.current;
       const focusFirst = () => {
+        const active = document.activeElement as HTMLElement | null;
+        // Jangan paksa pindah fokus bila user sudah fokus di dalam dialog.
+        if (active && panel?.contains(active)) return;
         const nodes = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
         if (nodes && nodes.length > 0) nodes[0].focus();
         else panel?.focus();
       };
       const raf = requestAnimationFrame(focusFirst);
 
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        cancelAnimationFrame(raf);
+        document.body.style.overflow = prevOverflow;
+        previous?.focus?.();
+      };
+    }, [open]);
+
+    React.useEffect(() => {
+      if (!open) return;
       const onKey = (e: KeyboardEvent) => {
+        const panel = panelRef.current;
         if (e.key === "Escape") {
-          onOpenChange?.(false);
+          onOpenChangeRef.current?.(false);
           return;
         }
         if (e.key !== "Tab" || !panel) return;
@@ -77,15 +94,10 @@ const DialogContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
       };
 
       document.addEventListener("keydown", onKey);
-      const prev = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
       return () => {
-        cancelAnimationFrame(raf);
         document.removeEventListener("keydown", onKey);
-        document.body.style.overflow = prev;
-        previous?.focus?.();
       };
-    }, [open, onOpenChange]);
+    }, [open]);
 
     if (!open) return null;
 
