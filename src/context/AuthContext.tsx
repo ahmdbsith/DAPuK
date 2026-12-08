@@ -4,28 +4,58 @@ import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { listenAuth, loginFirebase, logoutFirebase } from "@/lib/firebase/auth";
 import { getDocById } from "@/lib/firebase/firestore";
 
-const LS_KEY_LOGIN_GUARD = "dapuk_login_guard_v1";
+const LS_KEY_LOGIN_GUARD = "dapuk_login_guard_v2";
 const MAX_LOGIN_ATTEMPTS = 5;
-const LOCKOUT_MS = 5 * 60 * 1000;
+const LOCKOUT_SCHEDULE_MS = [
+  1 * 60 * 1000,   // 5x salah -> tunggu 1 menit
+  5 * 60 * 1000,   // salah lagi -> 5 menit
+  15 * 60 * 1000,  // 15 menit
+  30 * 60 * 1000,  // 30 menit
+  60 * 60 * 1000,  // 60 menit (maks)
+];
 
-type LoginGuard = { attempts: number; lockedUntil: number };
+type LoginGuard = { attempts: number; lockedUntil: number; stage: number };
 function readLoginGuard(): LoginGuard {
-  try { return JSON.parse(localStorage.getItem(LS_KEY_LOGIN_GUARD) || '{"attempts":0,"lockedUntil":0}'); } catch { return { attempts: 0, lockedUntil: 0 }; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS_KEY_LOGIN_GUARD) || "{}");
+    return {
+      attempts: Number(raw.attempts) || 0,
+      lockedUntil: Number(raw.lockedUntil) || 0,
+      stage: Number(raw.stage) || 0,
+    };
+  } catch {
+    return { attempts: 0, lockedUntil: 0, stage: 0 };
+  }
 }
-function writeLoginGuard(value: LoginGuard) { try { localStorage.setItem(LS_KEY_LOGIN_GUARD, JSON.stringify(value)); } catch { /* storage unavailable */ } }
+function writeLoginGuard(value: LoginGuard) {
+  try { localStorage.setItem(LS_KEY_LOGIN_GUARD, JSON.stringify(value)); } catch { /* storage unavailable */ }
+}
+function formatWait(ms: number) {
+  const totalSeconds = Math.max(1, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  if (mins <= 0) return `${secs} detik`;
+  if (secs === 0) return `${mins} menit`;
+  return `${mins} menit ${secs} detik`;
+}
 function assertLoginAllowed() {
   const guard = readLoginGuard();
-  if (guard.lockedUntil > Date.now()) {
-    const mins = Math.ceil((guard.lockedUntil - Date.now()) / 60000);
-    throw new Error(`Terlalu banyak percobaan gagal. Coba lagi dalam ${mins} menit.`);
+  const remaining = guard.lockedUntil - Date.now();
+  if (remaining > 0) {
+    throw new Error(`Terlalu banyak percobaan gagal. Coba lagi dalam ${formatWait(remaining)}.`);
   }
 }
 function registerLoginFailure() {
   const guard = readLoginGuard();
   const attempts = guard.attempts + 1;
-  writeLoginGuard({ attempts, lockedUntil: attempts >= MAX_LOGIN_ATTEMPTS ? Date.now() + LOCKOUT_MS : 0 });
+  if (attempts >= MAX_LOGIN_ATTEMPTS) {
+    const duration = LOCKOUT_SCHEDULE_MS[Math.min(guard.stage, LOCKOUT_SCHEDULE_MS.length - 1)];
+    writeLoginGuard({ attempts: 0, lockedUntil: Date.now() + duration, stage: guard.stage + 1 });
+    return;
+  }
+  writeLoginGuard({ ...guard, attempts });
 }
-function clearLoginFailures() { writeLoginGuard({ attempts: 0, lockedUntil: 0 }); }
+function clearLoginFailures() { writeLoginGuard({ attempts: 0, lockedUntil: 0, stage: 0 }); }
 
 interface AuthContextValue {
   user: { uid: string; email: string } | null;

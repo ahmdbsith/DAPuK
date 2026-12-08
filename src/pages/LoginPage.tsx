@@ -5,6 +5,26 @@ import { useAuth } from "@/context/AuthContext";
 import { autoActivatePush } from "@/lib/push";
 import { APP_FULL_NAME, APP_NAME, APP_ORG, APP_UNIT } from "@/constants";
 
+const LOCK_GUARD_KEY = "dapuk_login_guard_v2";
+
+function readLockedUntil() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOCK_GUARD_KEY) || "{}");
+    return Number(raw.lockedUntil) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function formatWait(ms: number) {
+  const totalSeconds = Math.max(1, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  if (mins <= 0) return `${secs} detik`;
+  if (secs === 0) return `${mins} menit`;
+  return `${mins} menit ${secs} detik`;
+}
+
 export function LoginPage() {
   const { loginWithFirebase } = useAuth();
   const navigate = useNavigate();
@@ -15,6 +35,8 @@ export function LoginPage() {
   const [hasError, setHasError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [lockedUntil, setLockedUntil] = useState<number>(() => readLockedUntil());
+  const [nowTick, setNowTick] = useState<number>(Date.now());
   const [dark, setDark] = useState(() =>
     typeof document === "undefined" ? true : document.documentElement.classList.contains("dark"),
   );
@@ -22,6 +44,18 @@ export function LoginPage() {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
+
+  useEffect(() => {
+    if (lockedUntil <= Date.now()) return;
+    const id = window.setInterval(() => setNowTick(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [lockedUntil]);
+
+  const lockRemainingMs = Math.max(0, lockedUntil - nowTick);
+  const isLocked = lockRemainingMs > 0;
+  const lockMessage = isLocked
+    ? `Terlalu banyak percobaan gagal. Coba lagi dalam ${formatWait(lockRemainingMs)}.`
+    : "";
 
   const toggleTheme = () => {
     const next = !dark;
@@ -34,6 +68,14 @@ export function LoginPage() {
     e.preventDefault();
     setError("");
     setHasError(false);
+
+    const currentLockedUntil = readLockedUntil();
+    if (currentLockedUntil > Date.now()) {
+      setLockedUntil(currentLockedUntil);
+      setNowTick(Date.now());
+      setHasError(true);
+      return;
+    }
 
     const formData = new FormData(e.currentTarget as HTMLFormElement);
     const submittedUsername = String(formData.get("username") ?? "").replace(/\s/g, "");
@@ -50,6 +92,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       await loginWithFirebase(submittedUsername, submittedPassword);
+      setLockedUntil(0);
       setLeaving(true);
       // Langsung minta izin notifikasi setelah login berhasil (best-effort).
       // Prompt tetap tampil walau navigasi dashboard sudah berjalan.
@@ -60,12 +103,19 @@ export function LoginPage() {
       await new Promise((r) => setTimeout(r, 500));
       navigate("/dashboard");
     } catch (err: any) {
-      const message = String(err?.message || "");
-      const isCredentialError =
-        !message ||
-        message === "Username atau password salah." ||
-        message === "Email atau password tidak valid.";
-      setError(isCredentialError ? "Username atau password salah." : message);
+      const nextLockedUntil = readLockedUntil();
+      if (nextLockedUntil > Date.now()) {
+        setLockedUntil(nextLockedUntil);
+        setNowTick(Date.now());
+        setError("");
+      } else {
+        const message = String(err?.message || "");
+        const isCredentialError =
+          !message ||
+          message === "Username atau password salah." ||
+          message === "Email atau password tidak valid.";
+        setError(isCredentialError ? "Username atau password salah." : message);
+      }
       setHasError(true);
       setLoading(false);
     }
@@ -191,7 +241,7 @@ export function LoginPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4 md:space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="space-y-3 md:space-y-4">
               <div>
                 <label
                   htmlFor="username"
@@ -213,11 +263,12 @@ export function LoginPage() {
                   spellCheck={false}
                   autoCapitalize="none"
                   autoCorrect="off"
+                  disabled={loading}
                   className={`login-input w-full rounded-xl border bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 ${
                     hasError
                       ? "border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-400 dark:focus:border-red-400"
                       : "border-slate-300 focus:border-sky-500 focus:ring-sky-500/10 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/10"
-                  } focus:bg-white focus:ring-4 dark:focus:bg-slate-900`}
+                  } focus:bg-white focus:ring-4 dark:focus:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-70`}
                   placeholder="Masukkan username"
                   autoComplete="username"
                 />
@@ -242,11 +293,12 @@ export function LoginPage() {
                       setError("");
                       setHasError(false);
                     }}
+                    disabled={loading}
                     className={`login-input w-full rounded-xl border bg-slate-50 px-4 py-3 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 ${
                       hasError
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-400 dark:focus:border-red-400"
                         : "border-slate-300 focus:border-sky-500 focus:ring-sky-500/10 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/10"
-                    } focus:bg-white focus:ring-4 dark:focus:bg-slate-900`}
+                    } focus:bg-white focus:ring-4 dark:focus:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-70`}
                     placeholder="Masukkan password"
                     autoComplete="current-password"
                   />
@@ -261,24 +313,24 @@ export function LoginPage() {
                 </div>
               </div>
 
-              <div className="flex h-9 items-center sm:h-10" aria-live="polite">
-                {error && (
+              <div className="flex min-h-[36px] items-center sm:min-h-[40px]" aria-live="polite">
+                {(error || lockMessage) && (
                   <div
                     role="alert"
                     className="w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-[13px] font-medium leading-tight text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
                   >
-                    {error}
+                    {lockMessage || error}
                   </div>
                 )}
               </div>
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || isLocked}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2a4a] to-[#1b4a7a] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-slate-900/15 transition hover:from-[#163a63] hover:to-[#23608f] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:from-sky-600 dark:to-sky-500 dark:hover:from-sky-500 dark:hover:to-sky-400 dark:focus-visible:ring-offset-[#0e192b]"
               >
                 <LogIn className="h-4 w-4" />
-                {loading ? "Memproses..." : "Masuk"}
+                {loading ? "Memproses..." : isLocked ? `Tunggu ${formatWait(lockRemainingMs)}` : "Masuk"}
               </button>
             </form>
 
