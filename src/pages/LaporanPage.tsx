@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Printer, Download, X, FileText } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk, computeStats } from "@/context/DapukContext";
@@ -11,6 +11,8 @@ import { Select } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/useToast";
+import { getDocById } from "@/lib/firebase/firestore";
+import { DEFAULT_PRINT_SETTINGS, mergePrintSettings, resolveKopLogoSrc, type PrintSettings } from "@/lib/printSettings";
 
 const STATUS_OPTIONS: { value: "ALL" | DisposisiStatus; label: string }[] = [
   { value: "ALL", label: "Semua Status" },
@@ -60,6 +62,22 @@ export function LaporanPage() {
   const [tab, setTab] = useState<"rekap" | "rincian">("rincian");
   const [showPdfPreview, setShowPdfPreview] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [printSettings, setPrintSettings] = useState<PrintSettings>(DEFAULT_PRINT_SETTINGS);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const raw = await getDocById<Record<string, unknown>>("dapuk_settings", "print");
+        if (active && raw) setPrintSettings(mergePrintSettings(raw));
+      } catch {
+        // fallback default
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const base = isPic ? visibleDisposisi : disposisi;
   const picUsers = sortUsersByHierarchy(users.filter((u) => u.role === "PIC"));
@@ -131,9 +149,21 @@ export function LaporanPage() {
   };
 
   const buildReportHtml = () => {
+    const kop = printSettings.kop;
+    const ttd = printSettings.tandaTangan;
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const logoLeft = kop.showLogo ? resolveKopLogoSrc(kop.logoLeftUrl) : "";
+    const logoRight = kop.showLogo ? resolveKopLogoSrc(kop.logoRightUrl) : "";
+    const logoLeftAbs = logoLeft ? (logoLeft.startsWith("http") ? logoLeft : origin + logoLeft) : "";
+    const logoRightAbs = logoRight ? (logoRight.startsWith("http") ? logoRight : origin + logoRight) : "";
+    const signDate = `${esc(ttd.kota || "Sampung")}, ${esc(printedDate)}`;
+    const signName = (ttd.nama || "").trim();
+    const signNip = (ttd.nip || "").trim();
+    const signJabatan = (ttd.jabatan || "").trim();
+
     const rowsHtml = filtered
       .map((d, i) => {
-        const s = statusTextColor(d.status);
+        const st = statusTextColor(d.status);
         return `<tr>
           <td class="c col-no">${i + 1}</td>
           <td>
@@ -150,7 +180,7 @@ export function LaporanPage() {
             <div class="sub">Tenggat: ${esc(formatDate(d.tenggatWaktu, "dd/MM/yyyy HH:mm"))}</div>
           </td>
           <td class="c">${esc(d.progress)}%</td>
-          <td class="c"><span class="badge" style="background:${s.bg};color:${s.fg};border:1px solid ${s.border};">${esc(STATUS_LABELS[d.status])}</span></td>
+          <td class="c"><span class="badge" style="background:${st.bg};color:${st.fg};border:1px solid ${st.border};">${esc(STATUS_LABELS[d.status])}</span></td>
           <td class="c">${d.buktiPelaporan ? '<span class="ok">Ada</span>' : '<span class="muted">-</span>'}</td>
         </tr>`;
       })
@@ -168,11 +198,17 @@ export function LaporanPage() {
   html, body { margin: 0; padding: 0; background: #fff; }
   body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 9.5px; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sheet { padding: 10mm 10mm 10mm 10mm; width: 297mm; min-height: 210mm; margin: 0 auto; background: #fff; }
-  .kop { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 7px; margin-bottom: 8px; }
+  .kop { display: grid; grid-template-columns: 80px 1fr 80px; align-items: center; gap: 8px; border-bottom: 2.5px solid #0f172a; padding-bottom: 7px; margin-bottom: 8px; }
+  .kop-logo { width: 74px; height: 74px; object-fit: contain; display: block; margin: 0 auto; }
+  .kop-logo.empty { visibility: hidden; }
+  .kop-text { text-align: center; min-width: 0; }
   .kop .org { font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; margin: 0; }
   .kop .unit { font-size: 14px; font-weight: 800; text-transform: uppercase; margin: 2px 0 0; letter-spacing: .2px; }
-  .kop .title { font-size: 11px; font-weight: 700; margin: 7px 0 0; text-transform: uppercase; letter-spacing: .2px; }
-  .kop .sub { font-size: 8.5px; color: #334155; margin: 3px 0 0; }
+  .kop .sub { font-size: 9px; font-weight: 600; margin: 4px 0 0; color: #1e293b; }
+  .kop .alamat { font-size: 8.2px; color: #334155; margin: 2px 0 0; line-height: 1.35; }
+  .report-title { text-align: center; margin: 0 0 8px; }
+  .report-title .title { font-size: 11px; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: .2px; }
+  .report-title .sub { font-size: 8.5px; color: #334155; margin: 3px 0 0; }
   .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; margin: 0 0 8px; font-size: 9px; }
   .meta span { color: #475569; }
   .meta b { color: #0f172a; font-weight: 700; }
@@ -201,9 +237,9 @@ export function LaporanPage() {
   .note { font-size: 8px; color: #475569; max-width: 62%; line-height: 1.4; }
   .sign { text-align: center; font-size: 9.5px; min-width: 220px; color: #0f172a; }
   .sign p { margin: 0; }
-  .sign .space { height: 52px; }
-  .sign .name { font-weight: 700; text-decoration: underline; }
-  .sign .nip { font-size: 8.5px; margin-top: 1px; }
+  .sign .space { height: 56px; }
+  .sign .name { font-weight: 700; text-decoration: underline; min-height: 14px; }
+  .sign .nip { font-size: 8.5px; margin-top: 1px; min-height: 12px; }
   .empty { text-align: center; padding: 18px; color: #64748b; font-style: italic; }
   tr { page-break-inside: avoid; }
   @media screen {
@@ -215,8 +251,17 @@ export function LaporanPage() {
 <body>
   <div class="sheet">
   <div class="kop">
-    <p class="org">${esc(APP_ORG)}</p>
-    <p class="unit">${esc(APP_UNIT)}</p>
+    ${logoLeftAbs ? `<img class="kop-logo" src="${esc(logoLeftAbs)}" alt="Logo" />` : `<div class="kop-logo empty"></div>`}
+    <div class="kop-text">
+      <p class="org">${esc(kop.instansi1 || APP_ORG)}</p>
+      <p class="unit">${esc(kop.instansi2 || APP_UNIT)}</p>
+      ${kop.sub ? `<p class="sub">${esc(kop.sub)}</p>` : ""}
+      ${kop.alamat ? `<p class="alamat">${esc(kop.alamat)}</p>` : ""}
+    </div>
+    ${logoRightAbs ? `<img class="kop-logo" src="${esc(logoRightAbs)}" alt="Logo" />` : `<div class="kop-logo empty"></div>`}
+  </div>
+
+  <div class="report-title">
     <p class="title">Rekapitulasi Laporan Kinerja Tindak Lanjut Disposisi (DAPuK)</p>
     <p class="sub">Dokumen cetak sistem DAPuK • Dicetak: ${esc(printedAt)}</p>
   </div>
@@ -254,26 +299,25 @@ export function LaporanPage() {
   </table>
 
   <div class="footer">
-    <div class="note">Dokumen ini dihasilkan dari sistem DAPuK (${esc(APP_UNIT)}). Data yang tercetak menyesuaikan filter yang dipilih pada saat cetak.</div>
+    <div class="note">${esc(printSettings.footer || `Dokumen ini dihasilkan dari sistem DAPuK (${APP_UNIT}). Data yang tercetak menyesuaikan filter yang dipilih pada saat cetak.`)}</div>
     <div class="sign">
-      <p>Sampung, ${esc(printedDate)}</p>
+      <p>${signDate}</p>
       <p>Mengetahui,</p>
-      <p><b>Pimpinan</b></p>
+      <p><b>${esc(signJabatan || "Pimpinan")}</b></p>
       <div class="space"></div>
-      <p class="name">BAMBANG PRIYONO, S.Sos., M.M.</p>
-      <p class="nip">NIP. 197306151998031005</p>
+      <p class="name">${signName ? esc(signName) : " "}</p>
+      ${signNip ? `<p class="nip">NIP. ${esc(signNip)}</p>` : `<p class="nip">&nbsp;</p>`}
     </div>
   </div>
   </div>
 </body>
 </html>`;
   };
-
   const reportHtml = useMemo(() => {
     if (!showPdfPreview) return "";
     return buildReportHtml();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showPdfPreview, filtered, stats, printedAt, printedDate, periodeLabel, statusFilterLabel, picFilterLabel, profile?.displayName, isPic]);
+  }, [showPdfPreview, filtered, stats, printedAt, printedDate, periodeLabel, statusFilterLabel, picFilterLabel, profile?.displayName, isPic, printSettings]);
 
   const handlePrintPdf = () => {
     const iframe = iframeRef.current;

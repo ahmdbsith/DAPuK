@@ -147,6 +147,13 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin() || isPimpinan();
     }
 
+    // Print/report settings (kop & tanda tangan)
+    match /dapuk_settings/{docId} {
+      allow read: if isStaff();
+      allow create, update: if isAdmin() || isPimpinan();
+      allow delete: if isAdmin();
+    }
+
     // Push subscriptions (user manages own; server uses Admin SDK)
     match /pushSubscriptions/{subId} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;

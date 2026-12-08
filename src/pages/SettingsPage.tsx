@@ -21,6 +21,7 @@ import {
   Lock,
   Mail,
   MapPin,
+  Printer,
   Save,
   Send,
   Shield,
@@ -33,15 +34,23 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { APP_FULL_NAME, APP_NAME, APP_ORG, APP_UNIT, APP_ADDRESS, ROLE_LABELS } from "@/constants";
 import { changeOwnPassword } from "@/lib/firebase/auth";
-import { patchDoc } from "@/lib/firebase/firestore";
+import { getDocById, patchDoc, upsertDoc } from "@/lib/firebase/firestore";
 import { uploadPhotoToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/useToast";
 import { activatePush, deactivatePush, getPushPermissionState, isPushSupported, testPush } from "@/lib/push";
+import {
+  DEFAULT_PRINT_SETTINGS,
+  KOP_BUILTIN_LOGOS,
+  mergePrintSettings,
+  normalizeKopLogoValue,
+  resolveKopLogoSrc,
+  type PrintSettings,
+} from "@/lib/printSettings";
 
-type TabKey = "profil" | "keamanan" | "notifikasi" | "tentang";
+type TabKey = "profil" | "keamanan" | "notifikasi" | "cetak" | "tentang";
 
 const TABS: {
   key: TabKey;
@@ -51,6 +60,7 @@ const TABS: {
   { key: "profil", label: "Profil", icon: User },
   { key: "keamanan", label: "Keamanan", icon: KeyRound },
   { key: "notifikasi", label: "Notifikasi", icon: BellRing },
+  { key: "cetak", label: "Cetak", icon: Printer },
   { key: "tentang", label: "Tentang", icon: Info },
 ];
 
@@ -129,6 +139,53 @@ export function SettingsPage() {
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  // print settings
+  const canEditPrint = profile?.role === "ADMIN" || profile?.role === "PIMPINAN";
+  const [printSettings, setPrintSettings] = useState<PrintSettings>(DEFAULT_PRINT_SETTINGS);
+  const [printLoading, setPrintLoading] = useState(true);
+  const [printSaving, setPrintSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const raw = await getDocById<Record<string, unknown>>("dapuk_settings", "print");
+        if (active && raw) setPrintSettings(mergePrintSettings(raw));
+      } catch {
+        // pakai default
+      } finally {
+        if (active) setPrintLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const setKop = <K extends keyof PrintSettings["kop"]>(key: K, value: PrintSettings["kop"][K]) =>
+    setPrintSettings((p) => ({ ...p, kop: { ...p.kop, [key]: value } }));
+  const setTtd = <K extends keyof PrintSettings["tandaTangan"]>(key: K, value: PrintSettings["tandaTangan"][K]) =>
+    setPrintSettings((p) => ({ ...p, tandaTangan: { ...p.tandaTangan, [key]: value } }));
+
+  const savePrintSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canEditPrint) {
+      toast({ title: "Akses ditolak", description: "Hanya Admin/Pimpinan yang dapat mengubah pengaturan cetak.", variant: "destructive" });
+      return;
+    }
+    setPrintSaving(true);
+    try {
+      const payload = mergePrintSettings(printSettings);
+      await upsertDoc("dapuk_settings", "print", payload as unknown as Record<string, unknown>);
+      setPrintSettings(payload);
+      toast({ title: "Pengaturan cetak disimpan", description: "Kop dan tanda tangan akan dipakai pada cetak/PDF laporan.", variant: "success" });
+    } catch (error) {
+      toast({ title: "Gagal menyimpan", description: error instanceof Error ? error.message : "Terjadi kesalahan.", variant: "destructive" });
+    } finally {
+      setPrintSaving(false);
+    }
+  };
 
   useEffect(() => {
     getPushPermissionState().then(setPermission).catch(() => setPermission("unsupported"));
@@ -674,6 +731,152 @@ export function SettingsPage() {
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {tab === "cetak" && (
+        <form onSubmit={savePrintSettings} className="space-y-5">
+          <Card className="border-border/60">
+            <CardHeader className="pb-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                    <Printer className="h-4 w-4 text-primary" /> Kop & Pengaturan Cetak Laporan
+                  </CardTitle>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Atur kop surat dan tanda tangan untuk preview/cetak PDF laporan disposisi.
+                  </p>
+                </div>
+                {!canEditPrint && (
+                  <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                    Hanya Admin/Pimpinan
+                  </span>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-[13px] font-medium text-foreground">Logo Kiri (Kop)</label>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/30 p-1">
+                      {resolveKopLogoSrc(printSettings.kop.logoLeftUrl) ? (
+                        <img src={resolveKopLogoSrc(printSettings.kop.logoLeftUrl)} alt="Logo kiri" className="h-full w-full object-contain" />
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">Kosong</span>
+                      )}
+                    </div>
+                    <select
+                      value={normalizeKopLogoValue(printSettings.kop.logoLeftUrl) || printSettings.kop.logoLeftUrl}
+                      onChange={(e) => setKop("logoLeftUrl", e.target.value)}
+                      disabled={!canEditPrint || printLoading}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <option value="">(Tanpa logo)</option>
+                      {KOP_BUILTIN_LOGOS.map((l) => (
+                        <option key={l.key} value={l.key}>{l.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[13px] font-medium text-foreground">Logo Kanan (Opsional)</label>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/30 p-1">
+                      {resolveKopLogoSrc(printSettings.kop.logoRightUrl) ? (
+                        <img src={resolveKopLogoSrc(printSettings.kop.logoRightUrl)} alt="Logo kanan" className="h-full w-full object-contain" />
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">Kosong</span>
+                      )}
+                    </div>
+                    <select
+                      value={normalizeKopLogoValue(printSettings.kop.logoRightUrl) || printSettings.kop.logoRightUrl}
+                      onChange={(e) => setKop("logoRightUrl", e.target.value)}
+                      disabled={!canEditPrint || printLoading}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <option value="">(Tanpa logo)</option>
+                      {KOP_BUILTIN_LOGOS.map((l) => (
+                        <option key={l.key} value={l.key}>{l.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={printSettings.kop.showLogo}
+                  onChange={(e) => setKop("showLogo", e.target.checked)}
+                  disabled={!canEditPrint || printLoading}
+                  className="h-4 w-4 rounded border-border"
+                />
+                Tampilkan logo pada kop
+              </label>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-[13px] font-medium text-foreground">Instansi Baris 1</label>
+                  <Input value={printSettings.kop.instansi1} onChange={(e) => setKop("instansi1", e.target.value)} disabled={!canEditPrint || printLoading} />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[13px] font-medium text-foreground">Instansi Baris 2</label>
+                  <Input value={printSettings.kop.instansi2} onChange={(e) => setKop("instansi2", e.target.value)} disabled={!canEditPrint || printLoading} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1.5 block text-[13px] font-medium text-foreground">Subjudul / Nama Sistem</label>
+                  <Input value={printSettings.kop.sub} onChange={(e) => setKop("sub", e.target.value)} disabled={!canEditPrint || printLoading} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1.5 block text-[13px] font-medium text-foreground">Alamat (opsional)</label>
+                  <Input value={printSettings.kop.alamat} onChange={(e) => setKop("alamat", e.target.value)} disabled={!canEditPrint || printLoading} placeholder="Alamat kantor" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/60">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-base font-semibold">Tanda Tangan Laporan</CardTitle>
+              <p className="mt-1 text-sm text-muted-foreground">Kosongkan nama/NIP jika ingin diisi manual setelah cetak.</p>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">Kota</label>
+                <Input value={printSettings.tandaTangan.kota} onChange={(e) => setTtd("kota", e.target.value)} disabled={!canEditPrint || printLoading} placeholder="Sampung" />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">Jabatan</label>
+                <Input value={printSettings.tandaTangan.jabatan} onChange={(e) => setTtd("jabatan", e.target.value)} disabled={!canEditPrint || printLoading} placeholder="Camat Sampung" />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">Nama Pejabat</label>
+                <Input value={printSettings.tandaTangan.nama} onChange={(e) => setTtd("nama", e.target.value)} disabled={!canEditPrint || printLoading} placeholder="(Kosongkan jika perlu)" />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-medium text-foreground">NIP</label>
+                <Input value={printSettings.tandaTangan.nip} onChange={(e) => setTtd("nip", e.target.value)} disabled={!canEditPrint || printLoading} placeholder="(Kosongkan jika perlu)" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/60">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-base font-semibold">Footer Dokumen</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <label className="mb-1.5 block text-[13px] font-medium text-foreground">Teks Footer</label>
+              <Input value={printSettings.footer} onChange={(e) => setPrintSettings((p) => ({ ...p, footer: e.target.value }))} disabled={!canEditPrint || printLoading} placeholder="Dicetak dari sistem DAPuK Kecamatan Sampung" />
+            </CardContent>
+          </Card>
+
+          <div className="flex items-center justify-end gap-2">
+            <Button type="submit" disabled={!canEditPrint || printSaving || printLoading} className="gap-2">
+              <Save className="h-4 w-4" />
+              {printSaving ? "Menyimpan..." : "Simpan Pengaturan Cetak"}
+            </Button>
+          </div>
+        </form>
       )}
 
       {tab === "tentang" && (
