@@ -121,10 +121,10 @@ export function LoginPage() {
               decoding="async"
               fetchPriority="high"
             />
-            {/* Overlay diperingan agar foto lebih terlihat, teks tetap terbaca */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#06182c]/62 via-[#0b3054]/38 to-[#04101f]/68 dark:from-[#020b16]/72 dark:via-[#061d34]/52 dark:to-[#01060d]/78" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#020a13]/72 via-[#041524]/10 to-[#041524]/5" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_16%,rgba(56,189,248,0.12),transparent_46%)]" />
+            {/* Overlay biru tipis agar foto tetap terlihat namun selaras dengan tema */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#06182c]/78 via-[#0b3054]/55 to-[#04101f]/80 dark:from-[#020b16]/86 dark:via-[#061d34]/68 dark:to-[#01060d]/90" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#020a13]/82 via-[#041524]/18 to-transparent" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_16%,rgba(56,189,248,0.14),transparent_46%)]" />
             <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
           </div>
 
