@@ -68,7 +68,7 @@ type StatusFilter = "ALL" | "AKTIF" | "NONAKTIF";
 
 export function PenggunaPage() {
   const { profile } = useAuth();
-  const { users, disposisi, upsertUser, toggleUserActive } = useDapuk();
+  const { users, upsertUser, toggleUserActive } = useDapuk();
   const role = profile?.role ?? "PIC";
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState(false);
@@ -377,16 +377,15 @@ export function PenggunaPage() {
             <>
               {/* Tabel desktop */}
               <div className="hidden overflow-x-auto border-t border-border/60 lg:block">
-              <table className="w-full min-w-[1120px] table-fixed text-sm">
+              <table className="w-full min-w-[980px] table-fixed text-sm">
                 <colgroup>
                   <col style={{ width: "6%" }} />
-                  <col style={{ width: canManage ? "21%" : "25%" }} />
-                  <col style={{ width: canManage ? "18%" : "25%" }} />
-                  <col style={{ width: "11%" }} />
-                  <col style={{ width: canManage ? "9%" : "11%" }} />
-                  <col style={{ width: canManage ? "12%" : "12%" }} />
+                  <col style={{ width: canManage ? "24%" : "30%" }} />
+                  <col style={{ width: canManage ? "24%" : "28%" }} />
+                  <col style={{ width: "12%" }} />
+                  <col style={{ width: canManage ? "12%" : "14%" }} />
                   <col style={{ width: canManage ? "8%" : "10%" }} />
-                  {canManage && <col style={{ width: "15%" }} />}
+                  {canManage && <col style={{ width: "14%" }} />}
                 </colgroup>
                   <thead>
                     <tr className="bg-muted/40 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -395,21 +394,12 @@ export function PenggunaPage() {
                     <th className="whitespace-nowrap px-4 py-3">Jabatan / Unit</th>
                     <th className="whitespace-nowrap px-4 py-3">Peran</th>
                     <th className="whitespace-nowrap px-4 py-3">Username</th>
-                      <th className="px-4 py-3">Beban Disposisi</th>
                     <th className="whitespace-nowrap px-4 py-3">Status</th>
                     {canManage && <th className="whitespace-nowrap px-4 py-3 text-right">Aksi</th>}
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredUsers.map((u, index) => {
-                      const total = u.role === "PIC" ? disposisi.filter((d) => d.picId === u.id).length : null;
-                      const active =
-                        u.role === "PIC"
-                          ? disposisi.filter(
-                              (d) => d.picId === u.id && ["BELUM_DIBACA", "DIBACA", "PROSES", "BELUM_SELESAI"].includes(d.status),
-                            ).length
-                          : null;
-                      return (
+                    {filteredUsers.map((u, index) => (
                         <tr key={u.id} className="border-b border-border/40 align-middle transition-colors last:border-0 hover:bg-muted/30">
                           <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                           <td className="px-4 py-3">
@@ -431,27 +421,17 @@ export function PenggunaPage() {
                             <p className="break-words leading-snug text-foreground">{u.jabatan || "-"}</p>
                             <p className="break-words text-xs leading-snug text-muted-foreground">{u.unitKerja || "-"}</p>
                           </td>
-                          <td className="px-4 py-3">
-                            <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${roleTone[u.role]}`}>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <span className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold ${roleTone[u.role]}`}>
                               {ROLE_LABELS[u.role]}
                             </span>
                           </td>
                           <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                             <span className="block truncate">{u.username}</span>
                           </td>
-                          <td className="px-4 py-3 text-xs">
-                            {total !== null ? (
-                              <span>
-                                <span className="font-semibold text-foreground">{total}</span> total •{" "}
-                                <span className="font-semibold text-amber-700 dark:text-amber-300">{active}</span> aktif
-                              </span>
-                            ) : (
-                              <span className="text-muted-foreground">-</span>
-                            )}
-                          </td>
                           <td className="px-4 py-3">
                             <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ${
+                              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${
                                 u.isActive
                                   ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
                                   : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -505,23 +485,14 @@ export function PenggunaPage() {
                             </td>
                           )}
                         </tr>
-                      );
-                    })}
+                    ))}
                   </tbody>
                 </table>
               </div>
 
               {/* Daftar kartu mobile/tablet */}
               <div className="divide-y divide-border/50 border-t border-border/60 lg:hidden">
-                {filteredUsers.map((u) => {
-                  const total = u.role === "PIC" ? disposisi.filter((d) => d.picId === u.id).length : null;
-                  const active =
-                    u.role === "PIC"
-                      ? disposisi.filter(
-                          (d) => d.picId === u.id && ["BELUM_DIBACA", "DIBACA", "PROSES", "BELUM_SELESAI"].includes(d.status),
-                        ).length
-                      : null;
-                  return (
+                {filteredUsers.map((u) => (
                     <div key={u.id} className="space-y-3 p-4">
                       <div className="flex items-start gap-3">
                         {u.avatar ? (
@@ -539,7 +510,7 @@ export function PenggunaPage() {
                           </p>
                         </div>
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ${
+                          className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${
                             u.isActive
                               ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
                               : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -550,16 +521,10 @@ export function PenggunaPage() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className={`inline-flex rounded-full border px-2.5 py-1 font-bold ${roleTone[u.role]}`}>
+                        <span className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 font-bold ${roleTone[u.role]}`}>
                           {ROLE_LABELS[u.role]}
                         </span>
                         <span className="rounded-full bg-muted px-2.5 py-1 font-mono text-muted-foreground">@{u.username}</span>
-                        {total !== null && (
-                          <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
-                            <span className="font-semibold text-foreground">{total}</span> disposisi •{" "}
-                            <span className="font-semibold text-amber-700 dark:text-amber-300">{active}</span> aktif
-                          </span>
-                        )}
                       </div>
 
                       {canManage && (
@@ -589,8 +554,7 @@ export function PenggunaPage() {
                         </div>
                       )}
                     </div>
-                  );
-                })}
+                ))}
               </div>
             </>
           )}

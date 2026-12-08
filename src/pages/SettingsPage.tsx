@@ -788,16 +788,22 @@ export function SettingsPage() {
                 <FileText className="h-4 w-4 text-primary" /> Statistik yang Dipantau
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+            <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
               {[
-                "Jumlah Disposisi",
-                "Tertindaklanjuti",
-                "Tidak Tertindaklanjuti",
-                "TL Tepat Waktu",
-                "TL Melebihi Waktu",
-              ].map((label) => (
-                <div key={label} className="min-w-max rounded-lg border border-border/60 bg-muted/20 px-2.5 py-2 lg:min-w-0 lg:rounded-xl lg:p-3">
-                  <p className="text-[10px] font-semibold leading-tight text-foreground lg:text-xs">{label}</p>
+                { label: "Jumlah Disposisi", tone: "bg-slate-500" },
+                { label: "Tertindaklanjuti", tone: "bg-emerald-500" },
+                { label: "Tidak Tertindaklanjuti", tone: "bg-amber-500" },
+                { label: "TL Tepat Waktu", tone: "bg-sky-500" },
+                { label: "TL Melebihi Waktu", tone: "bg-rose-500" },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="flex min-h-[92px] flex-col justify-between rounded-xl border border-border/60 bg-muted/20 p-3.5"
+                >
+                  <span className={`h-2.5 w-2.5 rounded-full ${item.tone}`} aria-hidden="true" />
+                  <p className="mt-4 text-[13px] font-semibold leading-snug text-foreground">
+                    {item.label}
+                  </p>
                 </div>
               ))}
             </CardContent>
