@@ -37,7 +37,7 @@ export function DisposisiDetailPage() {
   const { profile } = useAuth();
   const {
     getDisposisiById, users, activities,
-    markAsRead, startProcess, updateProgress, uploadBuktiAndComplete, verifyAndAssign, verifyReport,
+    markAsRead, startProcess, updateProgress, uploadBuktiAndComplete, verifyAndAssign, completeMissingParameters, verifyReport,
   } = useDapuk();
 
   const d = getDisposisiById(id || "");
@@ -78,8 +78,8 @@ export function DisposisiDetailPage() {
       setAssignPic(d.picId);
       setAssignArahan(d.arahanTeknis);
       const local = toLocalInput(d.tenggatWaktu);
-      // Jika tenggat kosong/tidak valid, usulkan +3 hari agar admin mudah menetapkan.
-      if (!local && role === "ADMIN") {
+      // Usulkan +3 hari untuk Admin atau Pimpinan saat tenggat belum diisi.
+      if (!local && (role === "ADMIN" || (role === "PIMPINAN" && !d.tenggatWaktu && !d.diverifikasiAdminId))) {
         const dt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
         const pad = (n: number) => String(n).padStart(2, "0");
         setAssignDeadline(`${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`);
@@ -132,6 +132,13 @@ export function DisposisiDetailPage() {
   const cd = formatCountdown(d.tenggatWaktu);
   const isDone = d.status === "SELESAI_TEPAT" || d.status === "SELESAI_TERLAMBAT";
   const isOverdue = d.status === "BELUM_SELESAI";
+  const canPimpinanComplete = role === "PIMPINAN"
+    && !d.diverifikasiAdminId
+    && d.status === "BELUM_DIBACA"
+    && d.progress === 0
+    && !d.buktiPelaporan
+    && !!d.picId
+    && (!d.arahanTeknis.trim() || !d.tenggatWaktu);
 
   const handleStart = async () => {
     setSaveErr("");
@@ -240,18 +247,27 @@ export function DisposisiDetailPage() {
   const handleAssign = async () => {
     setAssignMsg("");
     setAssignError("");
-    if (!assignPic) { setAssignMsg("Pilih PIC pelaksana terlebih dahulu."); setAssignError("required"); return; }
-    if (!assignDeadline) { setAssignMsg("Tentukan tenggat waktu."); setAssignError("required"); return; }
-    if (!assignArahan.trim()) { setAssignMsg("Isi arahan teknis untuk PIC."); setAssignError("required"); return; }
+    if (canManage && !assignPic) { setAssignMsg("Pilih PIC pelaksana terlebih dahulu."); setAssignError("required"); return; }
+    if ((canManage || !d.tenggatWaktu) && !assignDeadline) { setAssignMsg("Tentukan tenggat waktu."); setAssignError("required"); return; }
+    if ((canManage || !d.arahanTeknis.trim()) && !assignArahan.trim()) { setAssignMsg("Isi arahan teknis untuk PIC."); setAssignError("required"); return; }
     try {
-      await verifyAndAssign(d.id, {
-        picId: assignPic,
-        arahanTeknis: assignArahan,
-        tenggatWaktu: new Date(assignDeadline).toISOString(),
-        catatanAdmin: assignCatatan,
-      });
-      setAssignMsg("Parameter tindak lanjut berhasil disimpan.");
-      toast({ title: "Parameter disimpan", description: "PIC, arahan teknis, dan tenggat waktu berhasil diperbarui.", variant: "success" });
+      if (canManage) {
+        await verifyAndAssign(d.id, {
+          picId: assignPic,
+          arahanTeknis: assignArahan,
+          tenggatWaktu: new Date(assignDeadline).toISOString(),
+          catatanAdmin: assignCatatan,
+        });
+        setAssignMsg("Parameter tindak lanjut berhasil disimpan.");
+        toast({ title: "Parameter disimpan", description: "PIC, arahan teknis, dan tenggat waktu berhasil diperbarui.", variant: "success" });
+      } else {
+        await completeMissingParameters(d.id, {
+          ...(!d.arahanTeknis.trim() ? { arahanTeknis: assignArahan } : {}),
+          ...(!d.tenggatWaktu ? { tenggatWaktu: new Date(assignDeadline).toISOString() } : {}),
+        });
+        setAssignMsg("Parameter yang kosong berhasil dilengkapi.");
+        toast({ title: "Parameter dilengkapi", description: "Disposisi telah diteruskan kepada PIC yang ditetapkan.", variant: "success" });
+      }
       feedbackTimers.current.push(window.setTimeout(() => setAssignMsg(""), 2500));
     } catch (error) {
       const message = error instanceof Error ? error.message : "Parameter tindak lanjut gagal disimpan.";
@@ -316,7 +332,7 @@ export function DisposisiDetailPage() {
       </div>
 
       {/* Pending admin parameter banner */}
-      {canManage && (!d.picId || !d.tenggatWaktu) && d.status === "BELUM_DIBACA" && (
+      {canManage && (!d.picId || !d.tenggatWaktu || !d.arahanTeknis.trim()) && d.status === "BELUM_DIBACA" && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
           <div>
@@ -355,7 +371,7 @@ export function DisposisiDetailPage() {
                 <Info label="Isi Disposisi (dari Pimpinan)" value={d.isiDisposisi} multiline />
               </div>
               <div className="sm:col-span-2">
-                <Info label="Arahan Teknis (dari Admin/Sekcam)" value={d.arahanTeknis || "-"} multiline />
+                <Info label="Arahan Teknis" value={d.arahanTeknis || "-"} multiline />
               </div>
               {d.catatanAdmin && (
                 <div className="sm:col-span-2">
@@ -506,8 +522,8 @@ export function DisposisiDetailPage() {
             </Card>
           )}
 
-          {/* Admin assignment panel */}
-          {canManage && (
+          {/* Assignment parameter panel */}
+          {(canManage || canPimpinanComplete) && (
             <Card className="overflow-hidden border-amber-200/80 bg-card dark:border-amber-900/60">
               <CardHeader className="border-b border-amber-200/60 bg-amber-50/50 pb-4 dark:border-amber-900/40 dark:bg-amber-950/20">
                 <div className="flex items-start gap-3">
@@ -516,7 +532,11 @@ export function DisposisiDetailPage() {
                   </span>
                   <div className="min-w-0">
                     <CardTitle className="text-sm font-semibold">Parameter Tindak Lanjut</CardTitle>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Tetapkan PIC pelaksana, arahan teknis, dan tenggat waktu disposisi.</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {canManage
+                        ? "Tetapkan PIC pelaksana, arahan teknis, dan tenggat waktu disposisi."
+                        : "Lengkapi parameter yang masih kosong. PIC dan parameter yang sudah terisi tidak dapat diubah."}
+                    </p>
                   </div>
                 </div>
               </CardHeader>
@@ -524,35 +544,39 @@ export function DisposisiDetailPage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 block text-sm font-semibold text-foreground">PIC Pelaksana</label>
-                    <Select
-                      value={assignPic}
-                      onChange={setAssignPic}
-                      placeholder="-- Pilih PIC --"
-                      options={picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))}
-                      aria-label="PIC Pelaksana"
-                    />
+                    {canManage ? (
+                      <Select
+                        value={assignPic}
+                        onChange={setAssignPic}
+                        placeholder="-- Pilih PIC --"
+                        options={picUsers.map((u) => ({ value: u.id, label: `${u.displayName} – ${u.jabatan}` }))}
+                        aria-label="PIC Pelaksana"
+                      />
+                    ) : (
+                      <Input value={d.picNama || "(Belum ditetapkan)"} readOnly aria-label="PIC Pelaksana" />
+                    )}
                   </div>
                   <div>
                     <label className="mb-1.5 block text-sm font-semibold text-foreground">Tenggat Waktu (Deadline)</label>
-                    <DatePicker value={assignDeadline} onChange={setAssignDeadline} withTime aria-label="Tenggat waktu" />
-                    <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    <DatePicker value={assignDeadline} onChange={setAssignDeadline} withTime disabled={!canManage && !!d.tenggatWaktu} aria-label="Tenggat waktu" />
+                    {(!d.tenggatWaktu || canManage) && <div className="mt-2 grid grid-cols-3 gap-1.5">
                       {[{label:'+1 hari',days:1},{label:'+3 hari',days:3},{label:'+7 hari',days:7}].map((p) => (
                         <button key={p.days} type="button" onClick={() => { const dt=new Date(Date.now()+p.days*24*60*60*1000); const pad=(n:number)=>String(n).padStart(2,'0'); setAssignDeadline(`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`); }} className="rounded-lg border border-border/70 bg-background px-2 py-1.5 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary/40 hover:bg-accent">{p.label}</button>
                       ))}
-                    </div>
+                    </div>}
                   </div>
                 </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-semibold text-foreground">Arahan Teknis</label>
-                  <Textarea value={assignArahan} onChange={(e) => setAssignArahan(e.target.value)} placeholder="Tuliskan rincian arahan teknis untuk PIC..." className="min-h-[90px]" />
+                  <Textarea value={assignArahan} onChange={(e) => setAssignArahan(e.target.value)} placeholder="Tuliskan rincian arahan teknis untuk PIC..." className="min-h-[90px]" disabled={!canManage && !!d.arahanTeknis.trim()} />
                 </div>
-                <div>
+                {canManage && <div>
                   <label className="mb-1.5 block text-sm font-semibold text-foreground">Catatan Admin (opsional)</label>
                   <Input value={assignCatatan} onChange={(e) => setAssignCatatan(e.target.value)} placeholder="Catatan internal admin" />
-                </div>
+                </div>}
                 <div className="flex flex-wrap items-center gap-3">
                   <Button onClick={handleAssign} className="bg-[#0f2a4a] text-white hover:bg-[#163a63]">
-                    <Save className="mr-2 h-4 w-4" /> Simpan Parameter Tindak Lanjut
+                    <Save className="mr-2 h-4 w-4" /> {canManage ? "Simpan Parameter Tindak Lanjut" : "Lengkapi Parameter"}
                   </Button>
                   {assignMsg && <span className={`text-sm font-medium ${assignError ? "text-red-600 dark:text-red-300" : "text-emerald-700 dark:text-emerald-300"}`}>{assignMsg}</span>}
                 </div>

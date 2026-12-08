@@ -29,8 +29,37 @@ service cloud.firestore {
       allow create: if (isAdmin() || isPimpinan())
         && request.resource.data.dibuatOlehId == request.auth.uid
         && request.resource.data.dibuatOlehRole == role();
-      // Admin menetapkan parameter; Pimpinan hanya membuat disposisi dan memantau.
-      allow update: if isAdmin() || (
+      function canPimpinanCompleteMissingParameters() {
+        let oldArahan = resource.data.get('arahanTeknis', '');
+        let oldDeadline = resource.data.get('tenggatWaktu', '');
+        let newArahan = request.resource.data.get('arahanTeknis', '');
+        let newDeadline = request.resource.data.get('tenggatWaktu', '');
+        return isPimpinan()
+          && resource.data.get('diverifikasiAdminId', '') == ''
+          && resource.data.status == 'BELUM_DIBACA'
+          && resource.data.progress == 0
+          && resource.data.get('buktiPelaporan', null) == null
+          && resource.data.picId is string
+          && resource.data.picId.size() > 0
+          && oldArahan is string
+          && oldDeadline is string
+          && (oldArahan.size() == 0 || oldDeadline.size() == 0)
+          && newArahan is string
+          && newArahan.size() > 0
+          && (oldArahan.size() == 0 ? newArahan.size() > 0 : newArahan == oldArahan)
+          && newDeadline is string
+          && newDeadline.size() > 0
+          && (oldDeadline.size() == 0 ? newDeadline.size() > 0 : newDeadline == oldDeadline)
+          && request.resource.data.picId == resource.data.picId
+          && request.resource.data.diverifikasiAdminId == request.auth.uid
+          && request.resource.data.diverifikasiAdminNama == userDoc().data.displayName
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'arahanTeknis', 'tenggatWaktu', 'diverifikasiAdminId',
+            'diverifikasiAdminNama', 'updatedAt'
+          ]);
+      }
+      // Admin manages assignments; Pimpinan can only fill blank parameters on pending assignments.
+      allow update: if isAdmin() || canPimpinanCompleteMissingParameters() || (
         isPIC()
         && resource.data.picId == request.auth.uid
         && resource.data.diverifikasiAdminId is string

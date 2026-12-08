@@ -249,6 +249,7 @@ export function LaporanPage() {
               <table className="w-full min-w-[760px] text-sm">
                 <thead>
                   <tr className="border-b border-border/60 bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
                     <th className="px-4 py-3">PIC / Jabatan</th>
                     <th className="px-4 py-3 text-center">Total</th>
                     <th className="px-4 py-3 text-center">Tertindak Lanjuti</th>
@@ -259,10 +260,11 @@ export function LaporanPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {perPic.map((r) => {
+                  {perPic.map((r, index) => {
                     const pct = r.total === 0 ? 0 : Math.round((r.tertindakLanjuti / r.total) * 100);
                     return (
                       <tr key={r.user.id} className="border-b border-border/40 last:border-0">
+                        <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                         <td className="px-4 py-3">
                           <p className="font-semibold text-foreground">{r.user.displayName}</p>
                           <p className="text-xs text-muted-foreground">{r.user.jabatan}</p>

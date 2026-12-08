@@ -60,7 +60,7 @@ export interface Disposisi {
   picNama: string;
   picJabatan: string;
   // Timing
-  tenggatWaktu: string; // ISO datetime; empty while awaiting Admin assignment
+  tenggatWaktu: string; // ISO datetime; empty while awaiting assignment parameters
   // Status & progress
   status: DisposisiStatus;
   progress: number; // 0-100

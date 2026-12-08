@@ -12,9 +12,10 @@ interface Props {
 export function DisposisiTable({ items, onOpen }: Props) {
   return (
     <div className="hidden overflow-x-auto lg:block">
-      <table className="w-full min-w-[980px] text-sm">
+      <table className="w-full min-w-[1020px] text-sm">
         <thead>
           <tr className="border-b border-border/60 bg-muted/60 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
             <th className="px-4 py-3">No. Agenda / Surat</th>
             <th className="px-4 py-3">Perihal & PIC</th>
             <th className="px-4 py-3">Tenggat Waktu</th>
@@ -26,7 +27,7 @@ export function DisposisiTable({ items, onOpen }: Props) {
         <tbody>
           {items.length === 0 ? (
             <tr>
-              <td colSpan={6} className="px-4 py-14 text-center">
+              <td colSpan={7} className="px-4 py-14 text-center">
                 <div className="mx-auto max-w-sm">
                   <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                     <FileText className="h-5 w-5 text-muted-foreground" />
@@ -37,10 +38,11 @@ export function DisposisiTable({ items, onOpen }: Props) {
               </td>
             </tr>
           ) : (
-            items.map((d) => {
+            items.map((d, index) => {
               const cd = formatCountdown(d.tenggatWaktu);
               return (
                 <tr key={d.id} className="border-b border-border/40 align-top transition hover:bg-muted/40">
+                  <td className="px-4 py-4 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                   <td className="px-4 py-4">
                     <p className="font-semibold text-foreground">{d.nomorAgenda}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{d.nomorSurat}</p>

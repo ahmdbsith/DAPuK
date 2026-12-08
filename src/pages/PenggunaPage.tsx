@@ -370,16 +370,18 @@ export function PenggunaPage() {
               <div className="hidden overflow-x-auto border-t border-border/60 lg:block">
               <table className="w-full min-w-[1120px] table-fixed text-sm">
                 <colgroup>
-                  <col style={{ width: canManage ? "23%" : "26%" }} />
-                  <col style={{ width: canManage ? "20%" : "26%" }} />
+                  <col style={{ width: "6%" }} />
+                  <col style={{ width: canManage ? "21%" : "25%" }} />
+                  <col style={{ width: canManage ? "18%" : "25%" }} />
+                  <col style={{ width: "11%" }} />
+                  <col style={{ width: canManage ? "9%" : "11%" }} />
                   <col style={{ width: canManage ? "12%" : "12%" }} />
-                  <col style={{ width: canManage ? "10%" : "12%" }} />
-                  <col style={{ width: canManage ? "13%" : "14%" }} />
-                  <col style={{ width: canManage ? "9%" : "10%" }} />
-                  {canManage && <col style={{ width: "13%" }} />}
+                  <col style={{ width: canManage ? "8%" : "10%" }} />
+                  {canManage && <col style={{ width: "15%" }} />}
                 </colgroup>
                   <thead>
                     <tr className="bg-muted/40 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th scope="col" className="whitespace-nowrap px-4 py-3 text-center">No</th>
                     <th className="whitespace-nowrap px-4 py-3">Nama / NIP</th>
                     <th className="whitespace-nowrap px-4 py-3">Jabatan / Unit</th>
                     <th className="whitespace-nowrap px-4 py-3">Peran</th>
@@ -390,7 +392,7 @@ export function PenggunaPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredUsers.map((u) => {
+                    {filteredUsers.map((u, index) => {
                       const total = u.role === "PIC" ? disposisi.filter((d) => d.picId === u.id).length : null;
                       const active =
                         u.role === "PIC"
@@ -400,6 +402,7 @@ export function PenggunaPage() {
                           : null;
                       return (
                         <tr key={u.id} className="border-b border-border/40 align-middle transition-colors last:border-0 hover:bg-muted/30">
+                          <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
                               {u.avatar ? (

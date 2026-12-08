@@ -48,6 +48,7 @@ export function ArsipBuktiPage() {
               <table className="w-full min-w-[860px] text-sm">
                 <thead>
                   <tr className="border-b border-border/60 bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
                     <th className="px-4 py-3">Agenda</th>
                     <th className="px-4 py-3">Perihal</th>
                     <th className="px-4 py-3">PIC</th>
@@ -58,8 +59,9 @@ export function ArsipBuktiPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((d) => (
+                  {rows.map((d, index) => (
                     <tr key={d.id} className="border-b border-border/40 hover:bg-muted/20">
+                      <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                       <td className="px-4 py-3 font-semibold text-foreground">{d.nomorAgenda}</td>
                       <td className="px-4 py-3 text-muted-foreground"><span className="line-clamp-2">{d.perihal}</span></td>
                       <td className="px-4 py-3 text-muted-foreground">{d.picNama}</td>

@@ -72,11 +72,13 @@ export function RekapSuratKeluarPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-sm">
               <thead><tr className="border-b border-border/60 bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
                 <th className="px-4 py-3">Nomor</th><th className="px-4 py-3">Tanggal</th><th className="px-4 py-3">Perihal</th><th className="px-4 py-3">Kepada</th><th className="px-4 py-3">Status</th>
               </tr></thead>
               <tbody>
-                {scoped.map((d) => (
+                {scoped.map((d, index) => (
                   <tr key={d.id} className="border-b border-border/40 hover:bg-muted/20">
+                    <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                     <td className="px-4 py-3 font-medium">{d.nomorKeluar}</td>
                     <td className="px-4 py-3 text-muted-foreground">{d.tanggal}</td>
                     <td className="px-4 py-3 text-muted-foreground">{d.perihal}</td>

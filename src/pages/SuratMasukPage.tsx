@@ -71,6 +71,7 @@ export function SuratMasukPage() {
             <table className="w-full text-left text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
+                  <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
                   <th className="px-4 py-3">Nomor Surat</th>
                   <th className="px-4 py-3">Tanggal</th>
                   <th className="px-4 py-3">Asal Surat</th>
@@ -79,8 +80,9 @@ export function SuratMasukPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filtered.map((item) => (
+                {filtered.map((item, index) => (
                   <tr key={item.id} className="cursor-pointer hover:bg-muted/30" onClick={() => navigate(`/disposisi/${item.id}`)}>
+                    <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                     <td className="whitespace-nowrap px-4 py-3 font-semibold">{item.nomorSurat}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDate(item.tanggalSurat)}</td>
                     <td className="px-4 py-3">{item.asalSurat}</td>

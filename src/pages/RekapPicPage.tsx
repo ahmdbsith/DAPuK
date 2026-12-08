@@ -97,6 +97,7 @@ export function RekapPicPage() {
               <table className="w-full min-w-[980px] text-sm">
                 <thead>
                   <tr className="border-b border-border/60 bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
                     <th className="px-4 py-3">PIC</th>
                     <th className="px-4 py-3 text-center">Total</th>
                     <th className="px-4 py-3 text-center">Tertindak Lanjuti</th>
@@ -108,8 +109,9 @@ export function RekapPicPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => (
+                  {rows.map((r, index) => (
                     <tr key={r.u.id} className="border-b border-border/40 hover:bg-muted/20">
+                      <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                       <td className="px-4 py-3">
                         <p className="font-semibold text-foreground">{r.u.nama}</p>
                         <p className="text-xs text-muted-foreground">{r.u.jabatan}</p>

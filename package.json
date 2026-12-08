@@ -11,7 +11,7 @@
     "lint": "tsc --noEmit",
     "audit:prod": "npm audit --omit=dev",
     "emulators": "npx firebase-tools emulators:start --only auth,firestore,storage",
-    "test:rules": "npx firebase-tools emulators:exec --only firestore,storage --project dapuk-test \"npm run test:rules:run\"",
+    "test:rules": "npx firebase-tools emulators:exec --only auth,firestore,storage --project dapuk-test \"npm run test:rules:run\"",
     "test:rules:run": "node scripts/test-rules.ts",
     "typecheck:server": "tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --esModuleInterop --skipLibCheck server/firebaseAdmin.ts server/userAdminHandler.ts server/pushNotifications.ts server/pushNotificationsHandler.ts api/users.ts api/users/index.ts api/users/[uid].ts api/notifications.ts",
     "test:sop": "node --experimental-strip-types scripts/test-sop.ts",
@@ -64,6 +64,9 @@
   },
   "overrides": {
     "websocket-driver": "^0.8.3",
+    "@grpc/grpc-js": "^1.14.5",
+    "fast-xml-parser": "^5.12.1",
+    "uuid": "^11.1.1",
     "@firebase/auth": {
       "undici": "^6.29.2"
     },

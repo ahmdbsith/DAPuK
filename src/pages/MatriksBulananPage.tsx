@@ -93,16 +93,18 @@ export function MatriksBulananPage() {
             <table className="w-full min-w-[1100px] text-sm">
               <thead>
                 <tr className="border-b border-border/60 bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="px-3 py-3 sticky left-0 bg-muted/50">PIC</th>
+                  <th scope="col" className="sticky left-0 z-10 w-12 bg-muted/50 px-3 py-3 text-center">No</th>
+                  <th className="sticky left-12 z-[1] bg-muted/50 px-3 py-3">PIC</th>
                   {months.map((m) => <th key={m} className="px-2 py-3 text-center">{monthLabel(m)}</th>)}
                   <th className="px-3 py-3 text-center">Total</th>
                   <th className="px-3 py-3 text-center">Selesai</th>
                 </tr>
               </thead>
               <tbody>
-                {matrix.map((r) => (
+                {matrix.map((r, index) => (
                   <tr key={r.u.id} className="border-b border-border/40 hover:bg-muted/20">
-                    <td className="px-3 py-3 sticky left-0 bg-background">
+                    <td className="sticky left-0 z-[1] bg-background px-3 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
+                    <td className="sticky left-12 z-[1] bg-background px-3 py-3">
                       <p className="font-medium text-foreground">{r.u.nama}</p>
                       <p className="text-[11px] text-muted-foreground">{r.u.jabatan}</p>
                     </td>

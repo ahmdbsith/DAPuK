@@ -441,6 +441,7 @@ export function DashboardPage() {
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
                   <tr className="border-b border-border/60 bg-muted/60 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
                     <th className="px-4 py-3">PIC</th>
                     <th className="px-4 py-3 text-center">Total</th>
                     <th className="px-4 py-3 text-center">Aktif</th>
@@ -451,8 +452,9 @@ export function DashboardPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {perPic.map((r) => (
+                  {perPic.map((r, index) => (
                     <tr key={r.u.id} className="border-b border-border/40 last:border-0">
+                      <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                       <td className="px-4 py-3">
                         <p className="font-medium text-foreground">{r.u.displayName}</p>
                         <p className="text-xs text-muted-foreground">{r.u.jabatan}</p>

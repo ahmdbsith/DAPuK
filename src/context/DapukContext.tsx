@@ -38,6 +38,11 @@ export interface VerifyDisposisiInput {
   catatanAdmin?: string;
 }
 
+export interface CompleteMissingParametersInput {
+  arahanTeknis?: string;
+  tenggatWaktu?: string;
+}
+
 export interface UpsertUserInput {
   id?: string;
   nama: string;
@@ -67,6 +72,7 @@ interface DapukContextValue {
   createDisposisi: (input: CreateDisposisiInput) => Disposisi | Promise<Disposisi>;
   updateDisposisi: (id: string, input: Partial<CreateDisposisiInput>) => void | Promise<void>;
   verifyAndAssign: (id: string, input: VerifyDisposisiInput) => Promise<void>;
+  completeMissingParameters: (id: string, input: CompleteMissingParametersInput) => Promise<void>;
   markAsRead: (id: string) => void | Promise<void>;
   startProcess: (id: string) => void | Promise<void>;
   updateProgress: (id: string, progress: number, kendala: string) => void | Promise<void>;
@@ -445,6 +451,70 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     }
   }, [users, currentUser, disposisi, pushActivity]);
 
+  const completeMissingParameters = useCallback(async (id: string, input: CompleteMissingParametersInput) => {
+    if (currentUser.role !== "PIMPINAN") {
+      throw new Error("Hanya Pimpinan yang dapat melengkapi parameter tindak lanjut sebagai cadangan Admin.");
+    }
+    const existing = disposisi.find((d) => d.id === id);
+    if (!existing) throw new Error("Disposisi tidak ditemukan.");
+    if (existing.diverifikasiAdminId || existing.status !== "BELUM_DIBACA" || existing.progress !== 0 || existing.buktiPelaporan) {
+      throw new Error("Parameter hanya dapat dilengkapi sebelum disposisi diverifikasi dan mulai ditindaklanjuti.");
+    }
+    if (!existing.picId) throw new Error("PIC harus ditetapkan Admin sebelum Pimpinan melengkapi parameter.");
+
+    const needsArahan = !existing.arahanTeknis.trim();
+    const needsDeadline = !existing.tenggatWaktu;
+    if (!needsArahan && !needsDeadline) throw new Error("Arahan teknis dan tenggat waktu sudah terisi.");
+
+    const arahanTeknis = needsArahan ? input.arahanTeknis?.trim() ?? "" : existing.arahanTeknis;
+    const tenggatWaktu = needsDeadline ? input.tenggatWaktu ?? "" : existing.tenggatWaktu;
+    const deadline = tenggatWaktu ? new Date(tenggatWaktu).getTime() : Number.NaN;
+    if (!arahanTeknis || !Number.isFinite(deadline) || deadline <= Date.now()) {
+      throw new Error("Arahan teknis dan tenggat waktu yang akan datang wajib dilengkapi.");
+    }
+
+    const pic = users.find((user) => user.id === existing.picId && user.role === "PIC" && user.isActive);
+    if (!pic) throw new Error("PIC disposisi tidak ditemukan atau akunnya sedang nonaktif.");
+
+    const next: Disposisi = {
+      ...existing,
+      arahanTeknis,
+      tenggatWaktu,
+      diverifikasiAdminId: currentUser.id,
+      diverifikasiAdminNama: currentUser.displayName,
+      updatedAt: nowIso(),
+    };
+    if (canUseFirebase()) {
+      try {
+        await saveDisposisi(next);
+      } catch (error) {
+        window.dispatchEvent(new CustomEvent("dapuk-sync-error", { detail: { message: "Parameter tindak lanjut gagal disimpan ke server." } }));
+        throw error;
+      }
+    }
+    setDisposisi((prev) => prev.map((item) => item.id === id ? next : item));
+    pushActivity({
+      disposisiId: id,
+      userId: currentUser.id,
+      userName: currentUser.displayName,
+      userRole: currentUser.role,
+      action: "VERIFY",
+      description: `Melengkapi parameter tindak lanjut yang kosong dan meneruskan disposisi kepada PIC ${pic.displayName}: ${existing.perihal}`,
+    });
+    void createNotification({
+      userId: pic.id,
+      title: "Disposisi ditugaskan ke Anda",
+      description: `${next.nomorAgenda} - ${next.perihal}. Status: Belum Dibaca.`,
+      type: "WARNING",
+      route: `/disposisi/${id}`,
+      dedupeKey: `notif-assign-${id}-${pic.id}`,
+    }).catch(() => {
+      window.dispatchEvent(new CustomEvent("dapuk-sync-error", {
+        detail: { message: "Parameter tersimpan, tetapi notifikasi kepada PIC gagal dikirim." },
+      }));
+    });
+  }, [users, currentUser, disposisi, pushActivity]);
+
   const markAsRead = useCallback(async (id: string) => {
     const target = disposisi.find((d) => d.id === id);
     if (!target || !target.diverifikasiAdminId || target.status !== "BELUM_DIBACA" || currentUser.role !== "PIC" || currentUser.id !== target.picId) return;
@@ -541,7 +611,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const d = disposisi.find((x) => x.id === id);
     if (!d) return { ok: false, error: "Disposisi tidak ditemukan." };
     if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return { ok: false, error: "Anda tidak berhak mengubah disposisi ini." };
-    if (!d.diverifikasiAdminId) return { ok: false, error: "Disposisi belum diverifikasi Admin." };
+    if (!d.diverifikasiAdminId) return { ok: false, error: "Disposisi belum diverifikasi." };
     if (d.status !== "PROSES" && d.status !== "BELUM_SELESAI") return { ok: false, error: "Status harus 'Proses Tindak Lanjut' sebelum mengunggah bukti pelaporan." };
     if (!file.name) return { ok: false, error: "File bukti pelaporan wajib diunggah." };
     const deadline = new Date(d.tenggatWaktu);
@@ -648,6 +718,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     createDisposisi,
     updateDisposisi,
     verifyAndAssign,
+    completeMissingParameters,
     markAsRead,
     startProcess,
     updateProgress,

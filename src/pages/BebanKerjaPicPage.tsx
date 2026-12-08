@@ -70,6 +70,7 @@ export function BebanKerjaPicPage() {
                   <table className="w-full min-w-[860px] text-sm">
                     <thead>
                       <tr className="border-b border-border/60 bg-muted/50 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        <th scope="col" className="w-12 px-3 py-3 text-center">No</th>
                         <th className="px-3 py-3">Agenda</th>
                         <th className="px-3 py-3">Perihal</th>
                         <th className="px-3 py-3">Tenggat</th>
@@ -81,10 +82,11 @@ export function BebanKerjaPicPage() {
                     <tbody>
                       {r.aktif
                         .sort((a, b) => new Date(a.tenggatWaktu).getTime() - new Date(b.tenggatWaktu).getTime())
-                        .map((d) => {
+                        .map((d, index) => {
                           const cd = formatCountdown(d.tenggatWaktu);
                           return (
                             <tr key={d.id} className="border-b border-border/40 hover:bg-muted/20">
+                              <td className="px-3 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                               <td className="px-3 py-3 font-medium">{d.nomorAgenda}</td>
                               <td className="px-3 py-3 text-muted-foreground">{d.perihal}</td>
                               <td className="px-3 py-3 whitespace-nowrap text-muted-foreground">{formatDateTime(d.tenggatWaktu)}</td>

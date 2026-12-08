@@ -24,9 +24,10 @@ interface Props {
 export function SuratKeluarRegisterTable({ rows, canManage, onPreview, onHistory, onEdit, onDelete }: Props) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[1080px] text-left text-sm">
+      <table className="w-full min-w-[1120px] text-left text-sm">
         <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
           <tr>
+            <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
             <th className="px-4 py-3">Nomor Keluar</th>
             <th className="px-4 py-3">Tanggal</th>
             <th className="px-4 py-3">Perihal</th>
@@ -36,8 +37,9 @@ export function SuratKeluarRegisterTable({ rows, canManage, onPreview, onHistory
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {rows.map((d) => (
+          {rows.map((d, index) => (
             <tr key={d.id} className="hover:bg-muted/30">
+              <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
               <td className="whitespace-nowrap px-4 py-3 font-semibold">{d.nomorKeluar}</td>
               <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDate(d.tanggal)}</td>
               <td className="min-w-[220px] px-4 py-3">{d.perihal}</td>

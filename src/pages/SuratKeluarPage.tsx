@@ -378,6 +378,7 @@ export function SuratKeluarPage() {
             <table className="w-full text-left text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
+                  <th scope="col" className="w-14 px-4 py-3 text-center">No</th>
                   <th className="px-4 py-3">Agenda</th>
                   <th className="px-4 py-3">Perihal</th>
                   <th className="px-4 py-3">PIC</th>
@@ -386,8 +387,9 @@ export function SuratKeluarPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {selesai.map((d) => (
+                {selesai.map((d, index) => (
                   <tr key={d.id} className="hover:bg-muted/30">
+                    <td className="px-4 py-3 text-center text-xs tabular-nums text-muted-foreground">{index + 1}</td>
                     <td className="whitespace-nowrap px-4 py-3 font-semibold">{d.nomorAgenda}</td>
                     <td className="min-w-[220px] px-4 py-3">{d.perihal}</td>
                     <td className="px-4 py-3">{d.picNama}</td>

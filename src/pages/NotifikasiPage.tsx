@@ -99,32 +99,35 @@ export function NotifikasiPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="outline" onClick={handleMarkAll} disabled={unreadCount === 0} className="gap-2">
-          <CheckCheck className="h-4 w-4" /> Tandai semua dibaca
-        </Button>
-      </div>
+      <section className="space-y-3" aria-labelledby="notification-summary-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="notification-summary-title" className="text-sm font-bold text-foreground">Ringkasan Notifikasi</h2>
+          <Button variant="outline" onClick={handleMarkAll} disabled={unreadCount === 0} className="gap-2">
+            <CheckCheck className="h-4 w-4" /> Tandai semua dibaca
+          </Button>
+        </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
-        <Card className="border-border/60">
-          <CardContent className="p-2.5 sm:p-4">
-            <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground sm:text-xs">Total</p>
-            <p className="mt-1 text-xl font-black leading-none text-foreground sm:mt-1.5 sm:text-3xl">{items.length}</p>
-          </CardContent>
-        </Card>
-        <Card className="border-amber-200 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/30">
-          <CardContent className="p-2.5 sm:p-4">
-            <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-amber-700 dark:text-amber-300 sm:text-xs">Belum Dibaca</p>
-            <p className="mt-1 text-xl font-black leading-none text-amber-700 dark:text-amber-300 sm:mt-1.5 sm:text-3xl">{unreadCount}</p>
-          </CardContent>
-        </Card>
-        <Card className="border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-          <CardContent className="p-2.5 sm:p-4">
-            <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-emerald-700 dark:text-emerald-300 sm:text-xs">Sudah Dibaca</p>
-            <p className="mt-1 text-xl font-black leading-none text-emerald-700 dark:text-emerald-300 sm:mt-1.5 sm:text-3xl">{items.length - unreadCount}</p>
-          </CardContent>
-        </Card>
-      </div>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <Card className="border-border/60">
+            <CardContent className="p-2.5 sm:p-4">
+              <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-muted-foreground sm:text-xs">Total</p>
+              <p className="mt-1 text-xl font-black leading-none text-foreground sm:mt-1.5 sm:text-3xl">{items.length}</p>
+            </CardContent>
+          </Card>
+          <Card className="border-amber-200 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/30">
+            <CardContent className="p-2.5 sm:p-4">
+              <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-amber-700 dark:text-amber-300 sm:text-xs">Belum Dibaca</p>
+              <p className="mt-1 text-xl font-black leading-none text-amber-700 dark:text-amber-300 sm:mt-1.5 sm:text-3xl">{unreadCount}</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+            <CardContent className="p-2.5 sm:p-4">
+              <p className="text-[9px] font-semibold uppercase leading-tight tracking-wide text-emerald-700 dark:text-emerald-300 sm:text-xs">Sudah Dibaca</p>
+              <p className="mt-1 text-xl font-black leading-none text-emerald-700 dark:text-emerald-300 sm:mt-1.5 sm:text-3xl">{items.length - unreadCount}</p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
       <Card className="border-border/60">
         <CardHeader className="pb-3">
