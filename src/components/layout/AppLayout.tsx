@@ -74,7 +74,7 @@ function AppShellSkeleton({ collapsed }: { collapsed: boolean }) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-3 pb-6 pt-3 md:px-5 md:pt-4 lg:px-6">
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain bg-muted/30 px-4 pb-8 pt-5 md:px-6 md:pt-6 lg:px-8">
           <RouteSkeleton />
         </main>
       </div>
@@ -108,7 +108,7 @@ export function AppLayout() {
 
   if (!profile) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center">
+      <div className="flex h-full flex-col items-center justify-center gap-4 bg-background p-6 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <span className="text-2xl font-black">D</span>
         </div>
@@ -148,7 +148,7 @@ export function AppLayout() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="custom-scrollbar w-full flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6 pt-3 outline-none md:px-5 md:pt-4 lg:px-6"
+          className="custom-scrollbar min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain bg-muted/30 px-4 pb-8 pt-5 outline-none md:px-6 md:pt-6 lg:px-8"
         >
           <div key={location.pathname} className="min-w-0 animate-in fade-in slide-in-from-bottom-1 duration-300">
             <Suspense fallback={<RouteSkeleton />}>

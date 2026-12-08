@@ -6,8 +6,8 @@
 
 @layer base {
   :root {
-    --background: 210 20% 96%;
-    --foreground: 215 25% 12%;
+    --background: 210 20% 97%;
+    --foreground: 215 28% 16%;
 
     --card: 0 0% 100%;
     --card-foreground: 215 25% 12%;
@@ -15,17 +15,17 @@
     --popover: 0 0% 100%;
     --popover-foreground: 215 25% 12%;
 
-    --primary: 217 91% 60%;
+    --primary: 213 75% 34%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 215 20% 94%;
     --secondary-foreground: 215 25% 20%;
 
     --muted: 215 15% 94%;
-    --muted-foreground: 215 10% 46%;
+    --muted-foreground: 215 14% 42%;
 
-    --accent: 172 66% 50%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 210 60% 95%;
+    --accent-foreground: 213 75% 30%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
@@ -36,16 +36,16 @@
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 215 18% 83%;
-    --input: 215 18% 87%;
-    --ring: 217 91% 60%;
+    --border: 214 18% 79%;
+    --input: 214 18% 82%;
+    --ring: 213 75% 40%;
 
     --radius: 0.75rem;
 
     /* Sidebar navy gelap ala MesenAe (#0B1121) */
     --sidebar-background: 225 50% 9%;
     --sidebar-foreground: 215 20% 65%;
-    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary: 213 75% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 0 0% 100%;
@@ -63,7 +63,7 @@
     --popover: 220 24% 15%;
     --popover-foreground: 210 20% 95%;
 
-    --primary: 217 91% 60%;
+    --primary: 210 70% 66%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 215 20% 18%;
@@ -72,8 +72,8 @@
     --muted: 215 20% 18%;
     --muted-foreground: 215 15% 60%;
 
-    --accent: 172 66% 50%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 215 28% 20%;
+    --accent-foreground: 210 20% 95%;
 
     --destructive: 0 62% 30%;
     --destructive-foreground: 210 40% 98%;
@@ -84,13 +84,13 @@
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 215 20% 20%;
-    --input: 215 20% 20%;
-    --ring: 217 91% 60%;
+    --border: 215 20% 27%;
+    --input: 215 20% 29%;
+    --ring: 210 70% 66%;
 
     --sidebar-background: 225 50% 8%;
     --sidebar-foreground: 215 20% 65%;
-    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary: 210 70% 66%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 217 33% 15%;
     --sidebar-accent-foreground: 0 0% 100%;
@@ -100,6 +100,18 @@
 }
 
 @layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #root {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
   * {
     @apply border-border;
   }
@@ -107,6 +119,7 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5;
     -webkit-tap-highlight-color: transparent;
     -webkit-overflow-scrolling: touch;
   }
@@ -400,35 +413,25 @@
 
 .login-input:-webkit-autofill,
 .login-input:-webkit-autofill:hover,
-.login-input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset;
-  -webkit-text-fill-color: #0f172a;
-  caret-color: #0f172a;
-  transition: background-color 9999s ease-out 0s;
-}
-.login-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
-}
+.login-input:-webkit-autofill:active,
+.login-input:-webkit-autofill:focus,
 .login-input:autofill {
-  box-shadow: 0 0 0 1000px #f8fafc inset;
-  color: #0f172a;
+  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+  box-shadow: 0 0 0 1000px #f8fafc inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
   caret-color: #0f172a;
-}
-.login-input:autofill:focus {
-  box-shadow: 0 0 0 1000px #ffffff inset;
+  transition: background-color 0s;
 }
 .dark .login-input:-webkit-autofill,
 .dark .login-input:-webkit-autofill:hover,
 .dark .login-input:-webkit-autofill:active,
-.dark .login-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #0f172a inset;
-  -webkit-text-fill-color: #ffffff;
-  caret-color: #ffffff;
-}
-.dark .login-input:autofill,
-.dark .login-input:autofill:focus {
-  box-shadow: 0 0 0 1000px #0f172a inset;
-  color: #ffffff;
+.dark .login-input:-webkit-autofill:focus,
+.dark .login-input:autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0f172a inset !important;
+  box-shadow: 0 0 0 1000px #0f172a inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
   caret-color: #ffffff;
 }
 

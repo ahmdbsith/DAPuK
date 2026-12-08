@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils/cn";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk } from "@/context/DapukContext";
 import { MENU_GROUPS, type AppMenuItem } from "@/constants/menu";
-import { APP_NAME, APP_UNIT, ROLE_LABELS } from "@/constants";
+import { APP_NAME, APP_UNIT } from "@/constants";
 import type { UserRole } from "@/types";
 
 const NavItem = memo(
@@ -41,14 +41,14 @@ const NavItem = memo(
           "group relative my-1 flex items-center rounded-lg px-3 py-2.5 text-sm font-medium outline-none transition-all duration-300",
           isCollapsed ? "justify-center" : "gap-3",
           active
-            ? "bg-gradient-to-r from-amber-400/20 to-transparent font-bold text-white"
+            ? "bg-primary/15 font-bold text-white"
             : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100",
         )}
       >
         {active && (
           <div
             className={cn(
-              "absolute left-0 top-1/2 -translate-y-1/2 rounded-r-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.8)]",
+              "absolute left-0 top-1/2 -translate-y-1/2 rounded-r-full bg-sidebar-primary shadow-[0_0_10px_hsl(var(--sidebar-primary)/0.55)]",
               isCollapsed ? "h-5 w-1" : "h-6 w-1.5",
             )}
           />
@@ -56,7 +56,7 @@ const NavItem = memo(
         <Icon
           className={cn(
             "h-5 w-5 shrink-0 transition-all duration-300",
-            active ? "text-amber-300" : "text-slate-400 group-hover:text-slate-200",
+            active ? "text-sidebar-primary" : "text-slate-400 group-hover:text-slate-200",
           )}
         />
         {!isCollapsed && <span className="flex-1 truncate tracking-wide">{label}</span>}
@@ -64,7 +64,7 @@ const NavItem = memo(
           <span
             className={cn(
               "flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold",
-              active ? "bg-amber-400 text-slate-900" : "bg-red-500 text-white",
+              active ? "bg-sidebar-primary text-slate-950" : "bg-primary text-primary-foreground",
               isCollapsed && "absolute -right-1 -top-1 h-4 min-w-[16px] px-1 text-[8px] ring-2 ring-sidebar",
             )}
           >
@@ -96,7 +96,7 @@ interface SidebarProps {
 
 export function Sidebar({ role, collapsed, onToggle, onNavigate }: SidebarProps) {
   const { pathname } = useLocation();
-  const { profile, logout } = useAuth();
+  const { logout } = useAuth();
   const { unreadCountForCurrentUser } = useDapuk();
   const [isCollapsed, setIsCollapsed] = useState(collapsed);
 
@@ -124,7 +124,7 @@ export function Sidebar({ role, collapsed, onToggle, onNavigate }: SidebarProps)
         {!isCollapsed && (
           <div className="min-w-0">
             <p className="truncate text-sm font-extrabold tracking-wide text-white">
-              {APP_NAME} <span className="text-amber-400">Sampung</span>
+              {APP_NAME} <span className="text-sidebar-primary">Sampung</span>
             </p>
             <p className="truncate text-[10px] font-medium uppercase tracking-wider text-slate-400">
               {APP_UNIT}
@@ -156,29 +156,18 @@ export function Sidebar({ role, collapsed, onToggle, onNavigate }: SidebarProps)
 
       {/* User footer */}
       <div className="border-t border-slate-800/80 p-3">
-        <div className={cn("flex items-center gap-3 rounded-xl bg-slate-800/40 p-2.5", isCollapsed && "justify-center p-2")}>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 text-sm font-bold text-white">
-            {(profile?.displayName ?? "U").charAt(0)}
-          </div>
-          {!isCollapsed && (
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-white">{profile?.displayName ?? "-"}</p>
-              <p className="truncate text-[10px] font-medium text-amber-300/90">
-                {profile ? ROLE_LABELS[profile.role] : "-"}
-              </p>
-            </div>
+        <button
+          onClick={() => void logout()}
+          className={cn(
+            "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-red-500/10 hover:text-red-300",
+            isCollapsed && "justify-center px-2",
           )}
-          {!isCollapsed && (
-            <button
-              onClick={() => void logout()}
-              className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-700 hover:text-white"
-              title="Keluar"
-              aria-label="Keluar dari akun"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+          title={isCollapsed ? "Keluar" : undefined}
+          aria-label="Keluar dari akun"
+        >
+          <LogOut className="h-5 w-5 shrink-0" />
+          {!isCollapsed && <span>Keluar</span>}
+        </button>
       </div>
 
       {/* Collapse toggle */}

@@ -22,6 +22,7 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({ username: false, password: false });
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [dark, setDark] = useState(() =>
@@ -42,20 +43,38 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    const formData = new FormData(e.currentTarget as HTMLFormElement);
+    const submittedUsername = String(formData.get("username") ?? "").replace(/\s/g, "");
+    const submittedPassword = String(formData.get("password") ?? "");
+    setUsername(submittedUsername);
+    setPassword(submittedPassword);
+
+    const nextFieldErrors = {
+      username: submittedUsername.length < 4,
+      password: submittedPassword.length < 4,
+    };
+    setFieldErrors(nextFieldErrors);
+    if (nextFieldErrors.username || nextFieldErrors.password) {
+      setError("Username dan password wajib diisi minimal 4 karakter.");
+      return;
+    }
+
     setLoading(true);
     try {
-      await loginWithFirebase(username, password);
+      await loginWithFirebase(submittedUsername, submittedPassword);
       setLeaving(true);
       await new Promise((r) => setTimeout(r, 500));
       navigate("/dashboard");
     } catch (err: any) {
       setError(err?.message || "Gagal masuk. Periksa username dan password.");
+      setFieldErrors({ username: true, password: true });
       setLoading(false);
     }
   };
 
   return (
-    <div className={`relative flex min-h-screen items-center justify-center overflow-x-hidden bg-slate-100 p-4 transition-all duration-500 dark:bg-[#081120] sm:p-6 ${leaving ? "opacity-0 scale-[0.99]" : "opacity-100 scale-100"}`}>
+    <div className={`relative flex h-dvh items-center justify-center overflow-hidden bg-slate-100 p-4 transition-all duration-500 dark:bg-[#081120] sm:p-6 ${leaving ? "opacity-0 scale-[0.99]" : "opacity-100 scale-100"}`}>
       {/* Animated background */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="login-wave login-wave-a" />
@@ -155,7 +174,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                 aria-label={dark ? "Mode terang" : "Mode gelap"}
                 title={dark ? "Mode terang" : "Mode gelap"}
               >
@@ -163,7 +182,7 @@ export function LoginPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
               <div>
                 <label htmlFor="username" className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">Username</label>
                 <input
@@ -173,11 +192,21 @@ export function LoginPage() {
                   minLength={4}
                   maxLength={64}
                   value={username}
-                  onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
-                  className="login-input w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-500/10 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-slate-900 dark:focus:ring-sky-400/10"
+                  onChange={(e) => {
+                    setUsername(e.target.value.replace(/\s/g, ""));
+                    setFieldErrors((current) => ({ ...current, username: false }));
+                    setError("");
+                  }}
+                  aria-invalid={fieldErrors.username}
+                  aria-describedby={fieldErrors.username ? "username-error" : undefined}
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  className={`login-input w-full rounded-xl border bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 ${fieldErrors.username ? "border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-400 dark:focus:border-red-400" : "border-slate-200 focus:border-sky-500 focus:ring-sky-500/10 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/10"} focus:bg-white focus:ring-4 dark:focus:bg-slate-900`}
                   placeholder="Masukkan username"
                   autoComplete="username"
                 />
+                {fieldErrors.username && <p id="username-error" className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">Username minimal 4 karakter.</p>}
               </div>
 
               <div>
@@ -190,20 +219,27 @@ export function LoginPage() {
                     minLength={4}
                     type={showPass ? "text" : "password"}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="login-input w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-500/10 dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-slate-900 dark:focus:ring-sky-400/10"
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setFieldErrors((current) => ({ ...current, password: false }));
+                      setError("");
+                    }}
+                    aria-invalid={fieldErrors.password}
+                    aria-describedby={fieldErrors.password ? "password-error" : undefined}
+                    className={`login-input w-full rounded-xl border bg-slate-50 px-4 py-3 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 ${fieldErrors.password ? "border-red-500 focus:border-red-500 focus:ring-red-500/10 dark:border-red-400 dark:focus:border-red-400" : "border-slate-200 focus:border-sky-500 focus:ring-sky-500/10 dark:border-slate-700 dark:focus:border-sky-400 dark:focus:ring-sky-400/10"} focus:bg-white focus:ring-4 dark:focus:bg-slate-900`}
                     placeholder="Masukkan password"
                     autoComplete="current-password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPass((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700 dark:text-slate-300 dark:hover:text-white"
                     aria-label={showPass ? "Sembunyikan password" : "Tampilkan password"}
                   >
                     {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {fieldErrors.password && <p id="password-error" className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">Password minimal 4 karakter.</p>}
               </div>
 
               {error && (

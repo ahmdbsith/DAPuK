@@ -121,11 +121,11 @@ export function DashboardPage() {
     <div className="space-y-6">
       {/* Hero header */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0f2a4a] via-[#163a63] to-[#1e4d7b] p-5 text-white shadow-lg sm:p-6">
-        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl" />
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-primary/10 blur-2xl" />
         <div className="absolute bottom-0 right-20 h-24 w-24 rounded-full bg-white/5 blur-xl" />
         <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">Dashboard Pantau Kinerja</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">Dashboard Pantau Kinerja</p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{greeting}, {greetingName}</h1>
             <p className="mt-1.5 max-w-2xl text-sm text-slate-200">
               {isPic
@@ -151,35 +151,30 @@ export function DashboardPage() {
           value={stats.total}
           subtitle="Total tugas"
           icon={ClipboardList}
-          tone="slate"
         />
         <StatCard
           label="Tertindak Lanjuti"
           value={stats.tertindakLanjuti}
           subtitle="Selesai (Hijau + Oranye)"
           icon={CheckCircle2}
-          tone="green"
         />
         <StatCard
           label="Tidak Tertindak Lanjuti"
           value={stats.tidakTertindakLanjuti}
           subtitle="Belum dibaca / dibaca / proses / belum selesai"
           icon={Clock}
-          tone="amber"
         />
         <StatCard
           label="TL Tepat Waktu"
           value={stats.tepatWaktu}
           subtitle="Selesai (Hijau)"
           icon={TrendingUp}
-          tone="emerald"
         />
         <StatCard
           label="TL Melebihi Waktu"
           value={stats.melebihiWaktu}
           subtitle="Selesai oranye + Belum selesai merah"
           icon={AlertTriangle}
-          tone="red"
           className="col-span-2 xl:col-span-1"
         />
       </div>
@@ -479,11 +474,6 @@ export function DashboardPage() {
         </Card>
       )}
 
-      {showOverall && (
-        <p className="text-center text-[11px] text-muted-foreground">
-          * Dashboard menampilkan statistik keseluruhan seluruh PIC Kecamatan Sampung.
-        </p>
-      )}
       {isPic && (
         <p className="text-center text-[11px] text-muted-foreground">
           * Dashboard menampilkan statistik individu milik Anda ({profile?.displayName}).

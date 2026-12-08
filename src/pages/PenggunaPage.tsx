@@ -368,16 +368,25 @@ export function PenggunaPage() {
             <>
               {/* Tabel desktop */}
               <div className="hidden overflow-x-auto border-t border-border/60 lg:block">
-                <table className="w-full min-w-[980px] text-sm">
+              <table className="w-full min-w-[1120px] table-fixed text-sm">
+                <colgroup>
+                  <col style={{ width: canManage ? "23%" : "26%" }} />
+                  <col style={{ width: canManage ? "20%" : "26%" }} />
+                  <col style={{ width: canManage ? "12%" : "12%" }} />
+                  <col style={{ width: canManage ? "10%" : "12%" }} />
+                  <col style={{ width: canManage ? "13%" : "14%" }} />
+                  <col style={{ width: canManage ? "9%" : "10%" }} />
+                  {canManage && <col style={{ width: "13%" }} />}
+                </colgroup>
                   <thead>
                     <tr className="bg-muted/40 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      <th className="px-4 py-3">Nama / NIP</th>
-                      <th className="px-4 py-3">Jabatan / Unit</th>
-                      <th className="px-4 py-3">Peran</th>
-                      <th className="px-4 py-3">Username</th>
+                    <th className="whitespace-nowrap px-4 py-3">Nama / NIP</th>
+                    <th className="whitespace-nowrap px-4 py-3">Jabatan / Unit</th>
+                    <th className="whitespace-nowrap px-4 py-3">Peran</th>
+                    <th className="whitespace-nowrap px-4 py-3">Username</th>
                       <th className="px-4 py-3">Beban Disposisi</th>
-                      <th className="px-4 py-3">Status</th>
-                      {canManage && <th className="px-4 py-3 text-right">Aksi</th>}
+                    <th className="whitespace-nowrap px-4 py-3">Status</th>
+                    {canManage && <th className="whitespace-nowrap px-4 py-3 text-right">Aksi</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -407,15 +416,17 @@ export function PenggunaPage() {
                             </div>
                           </td>
                           <td className="px-4 py-3">
-                            <p className="text-foreground">{u.jabatan || "-"}</p>
-                            <p className="text-xs text-muted-foreground">{u.unitKerja || "-"}</p>
+                            <p className="break-words leading-snug text-foreground">{u.jabatan || "-"}</p>
+                            <p className="break-words text-xs leading-snug text-muted-foreground">{u.unitKerja || "-"}</p>
                           </td>
                           <td className="px-4 py-3">
                             <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${roleTone[u.role]}`}>
                               {ROLE_LABELS[u.role]}
                             </span>
                           </td>
-                          <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{u.username}</td>
+                          <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                            <span className="block truncate">{u.username}</span>
+                          </td>
                           <td className="px-4 py-3 text-xs">
                             {total !== null ? (
                               <span>

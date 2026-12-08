@@ -44,7 +44,7 @@ const PusatLaporanPage = lazy(() => import("@/pages/PusatLaporanPage").then((m) 
 
 function LoginLoadingSkeleton() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4 sm:p-6" role="status" aria-busy="true" aria-label="Memuat halaman login">
+    <div className="flex h-dvh items-center justify-center overflow-hidden bg-background p-4 sm:p-6" role="status" aria-busy="true" aria-label="Memuat halaman login">
       <div className="grid w-full max-w-[980px] overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xl sm:rounded-[24px] md:min-h-[560px] md:grid-cols-[1.04fr_0.96fr]">
         <div className="flex flex-col justify-between bg-muted/40 px-6 py-6 sm:px-10 sm:py-10">
           <div className="flex items-center gap-4">
