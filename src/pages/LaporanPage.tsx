@@ -32,7 +32,7 @@ export function LaporanPage() {
   const [picId, setPicId] = useState<string>("ALL");
   const [fromDate, setFromDate] = useState<string>("");
   const [toDate, setToDate] = useState<string>("");
-  const [tab, setTab] = useState<"rekap" | "rincian">(role === "PIC" ? "rincian" : "rekap");
+  const [tab, setTab] = useState<"rekap" | "rincian">("rincian");
 
   const base = isPic ? visibleDisposisi : disposisi;
   const picUsers = sortUsersByHierarchy(users.filter((u) => u.role === "PIC"));
@@ -120,19 +120,6 @@ export function LaporanPage() {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-3 gap-2 print:hidden sm:flex sm:justify-end">
-        <Button variant="outline" onClick={exportCsv} className="h-10 gap-2 px-2 sm:px-4">
-          <Download className="h-4 w-4" /> CSV
-        </Button>
-        <Button variant="outline" onClick={exportExcel} className="h-10 gap-2 px-2 sm:px-4">
-          <Download className="h-4 w-4" /> Excel
-        </Button>
-        <Button variant="outline" onClick={() => window.print()} className="h-10 gap-2 px-2 sm:px-4">
-          <Printer className="h-4 w-4" />
-          <span className="sm:hidden">Cetak PDF</span>
-          <span className="hidden sm:inline">Cetak / Simpan PDF</span>
-        </Button>
-      </div>
 
       {/* Print header */}
       <div className="hidden print:block">
@@ -149,8 +136,8 @@ export function LaporanPage() {
       {!isPic && (
         <div className="flex flex-wrap gap-2 rounded-xl border border-border/60 bg-card p-2 shadow-sm print:hidden">
           {([
-            { key: "rekap" as const, label: "Rekap per PIC (Seluruh Staf)" },
             { key: "rincian" as const, label: `Daftar Rincian Disposisi (${filtered.length})` },
+            { key: "rekap" as const, label: "Rekap per PIC (Seluruh Staf)" },
           ]).map((t) => {
             const active = tab === t.key;
             return (
@@ -267,6 +254,27 @@ export function LaporanPage() {
       <div className={`space-y-5 ${(isPic || tab === "rincian") ? "" : "hidden print:block"}`}>
       {/* Filters */}
       <Card className="border-border/60 print:hidden">
+        <CardHeader className="border-b border-border/50 pb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <CardTitle className="text-sm font-semibold">Filter & Ekspor Laporan</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">Sesuaikan filter, lalu unduh atau cetak rincian disposisi.</p>
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0">
+              <Button variant="outline" onClick={exportCsv} className="h-9 gap-2 px-2 sm:px-3">
+                <Download className="h-4 w-4" /> CSV
+              </Button>
+              <Button variant="outline" onClick={exportExcel} className="h-9 gap-2 px-2 sm:px-3">
+                <Download className="h-4 w-4" /> Excel
+              </Button>
+              <Button variant="outline" onClick={() => window.print()} className="h-9 gap-2 px-2 sm:px-3">
+                <Printer className="h-4 w-4" />
+                <span className="sm:hidden">Cetak</span>
+                <span className="hidden sm:inline">Cetak / PDF</span>
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
         <CardContent className="p-3 sm:p-4">
           <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:items-end">
             <div>
