@@ -88,11 +88,17 @@ export function subscribeActivities(
   if (!db) return () => {};
   const activities = collection(db, DAPUK_COLLECTIONS.ACTIVITIES);
   if (role === "PIC" && !userId) return () => {};
+
   // PIC hanya memuat aktivitas sendiri; Admin/Pimpinan dapat memantau seluruh aktivitas.
-  const constraints = role === "PIC" ? [where("userId", "==", userId!)] : [];
-  const activityQuery = query(activities, ...constraints, orderBy("timestamp", "desc"), limit(200));
+  // Query PIC sengaja tanpa orderBy agar tidak bergantung composite index (mencegah error berkala),
+  // lalu diurutkan di sisi klien.
+  const activityQuery = role === "PIC"
+    ? query(activities, where("userId", "==", userId!), limit(200))
+    : query(activities, orderBy("timestamp", "desc"), limit(200));
+
   return onSnapshot(activityQuery, (snap) => {
     const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ActivityLog, "id">) })) as ActivityLog[];
+    items.sort((a, b) => String(b.timestamp ?? "").localeCompare(String(a.timestamp ?? "")));
     onChange(items);
   }, (err) => onError?.(err));
 }
