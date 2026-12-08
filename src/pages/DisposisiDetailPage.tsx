@@ -339,12 +339,16 @@ export function DisposisiDetailPage() {
       </div>
 
       {/* Pending admin parameter banner */}
-      {canManage && (!d.picId || !d.tenggatWaktu || !d.arahanTeknis.trim()) && d.status === "BELUM_DIBACA" && (
+      {canManage && !d.diverifikasiAdminId && d.status === "BELUM_DIBACA" && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
           <div>
-            <p className="font-semibold">Menunggu parameter tindak lanjut Admin</p>
-            <p className="mt-0.5 text-sm text-amber-800 dark:text-amber-200">Disposisi ini perlu ditetapkan PIC, arahan teknis, dan tenggat waktu agar alur berjalan dan countdown aktif.</p>
+            <p className="font-semibold">Menunggu verifikasi/parameter Admin</p>
+            <p className="mt-0.5 text-sm text-amber-800 dark:text-amber-200">
+              {(!d.picId || !d.tenggatWaktu || !d.arahanTeknis.trim())
+                ? "Disposisi ini perlu dilengkapi PIC, arahan teknis, dan tenggat waktu agar alur berjalan dan countdown aktif."
+                : "Parameter awal sudah ada. Admin tetap perlu menyimpan/verifikasi parameter agar disposisi resmi diteruskan ke PIC."}
+            </p>
           </div>
         </div>
       )}

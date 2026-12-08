@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/useToast";
 import { Select } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
+import { validateFileSignature } from "@/lib/utils/disposisi";
 
 export function DisposisiFormPage() {
   const { id } = useParams<{ id: string }>();
@@ -93,6 +94,14 @@ export function DisposisiFormPage() {
     if (role === "ADMIN" && (!picId || !tenggatWaktu || !arahanTeknis.trim())) {
       setError("Sebagai Admin, PIC, arahan, dan tenggat waktu wajib diisi.");
       return;
+    }
+
+    if (suratDasarFile) {
+      const validPdf = await validateFileSignature(suratDasarFile, ".pdf").catch(() => false);
+      if (!validPdf) {
+        setError("File surat dasar bukan PDF yang valid atau file rusak.");
+        return;
+      }
     }
 
     setSaving(true);

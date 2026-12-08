@@ -75,7 +75,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? profile.email.trim().toLowerCase()
         : "";
       const derivedEmail = nextUsername ? `${nextUsername}@dapuk.sampung` : "";
-      const nextEmail = explicitEmail || derivedEmail;
+      // Prioritaskan email berbasis username agar mekanisme login tetap konsisten.
+      const nextEmail = derivedEmail || explicitEmail;
 
       const authUpdate: Record<string, unknown> = {};
       if (typeof isActive === "boolean") authUpdate.disabled = isActive === false;
