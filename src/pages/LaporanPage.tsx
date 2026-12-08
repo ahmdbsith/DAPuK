@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Printer, Download } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Printer, Download, X, FileText } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk, computeStats } from "@/context/DapukContext";
 import { APP_ORG, APP_UNIT, STATUS_LABELS, STATUS_BADGE_CLASSES, STATUS_DOT_CLASSES } from "@/constants";
@@ -22,6 +22,31 @@ const STATUS_OPTIONS: { value: "ALL" | DisposisiStatus; label: string }[] = [
   { value: "BELUM_SELESAI", label: "Belum Selesai" },
 ];
 
+function esc(v: unknown) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function statusTextColor(status: DisposisiStatus) {
+  switch (status) {
+    case "SELESAI_TEPAT":
+      return { bg: "#dcfce7", fg: "#166534", border: "#86efac" };
+    case "SELESAI_TERLAMBAT":
+      return { bg: "#fee2e2", fg: "#991b1b", border: "#fca5a5" };
+    case "BELUM_SELESAI":
+      return { bg: "#fee2e2", fg: "#991b1b", border: "#fca5a5" };
+    case "PROSES":
+      return { bg: "#ffedd5", fg: "#9a3412", border: "#fdba74" };
+    case "DIBACA":
+      return { bg: "#e0f2fe", fg: "#075985", border: "#7dd3fc" };
+    default:
+      return { bg: "#f1f5f9", fg: "#334155", border: "#cbd5e1" };
+  }
+}
+
 export function LaporanPage() {
   const { profile } = useAuth();
   const { visibleDisposisi, disposisi, users } = useDapuk();
@@ -33,41 +58,51 @@ export function LaporanPage() {
   const [fromDate, setFromDate] = useState<string>("");
   const [toDate, setToDate] = useState<string>("");
   const [tab, setTab] = useState<"rekap" | "rincian">("rincian");
+  const [showPdfPreview, setShowPdfPreview] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const base = isPic ? visibleDisposisi : disposisi;
   const picUsers = sortUsersByHierarchy(users.filter((u) => u.role === "PIC"));
 
   const filtered = useMemo(() => {
-    return base.filter((d) => {
-      if (status !== "ALL" && d.status !== status) return false;
-      if (!isPic && picId !== "ALL" && d.picId !== picId) return false;
-      if (fromDate) {
-        const from = new Date(fromDate + "T00:00:00").getTime();
-        if (new Date(d.tanggalDisposisi).getTime() < from) return false;
-      }
-      if (toDate) {
-        const to = new Date(toDate + "T23:59:59").getTime();
-        if (new Date(d.tanggalDisposisi).getTime() > to) return false;
-      }
-      return true;
-    }).sort((a, b) => new Date(a.tanggalDisposisi).getTime() - new Date(b.tanggalDisposisi).getTime());
+    return base
+      .filter((d) => {
+        if (status !== "ALL" && d.status !== status) return false;
+        if (!isPic && picId !== "ALL" && d.picId !== picId) return false;
+        if (fromDate) {
+          const from = new Date(fromDate + "T00:00:00").getTime();
+          if (new Date(d.tanggalDisposisi).getTime() < from) return false;
+        }
+        if (toDate) {
+          const to = new Date(toDate + "T23:59:59").getTime();
+          if (new Date(d.tanggalDisposisi).getTime() > to) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => new Date(a.tanggalDisposisi).getTime() - new Date(b.tanggalDisposisi).getTime());
   }, [base, status, picId, isPic, fromDate, toDate]);
 
   const stats = useMemo(() => computeStats(filtered), [filtered]);
 
   const perPic = useMemo(() => {
     if (isPic) return [];
-    return picUsers.map((u) => {
-      const list = base.filter((d) => d.picId === u.id);
-      const s = computeStats(list);
-      return { user: u, ...s };
-    }).filter((r) => r.total > 0 || true);
+    return picUsers
+      .map((u) => {
+        const list = base.filter((d) => d.picId === u.id);
+        const s = computeStats(list);
+        return { user: u, ...s };
+      })
+      .filter((r) => r.total > 0 || true);
   }, [isPic, picUsers, base]);
 
   const printedAt = new Date().toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" });
+  const printedDate = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const periodeLabel = `${fromDate ? formatDate(fromDate) : "-"} s/d ${toDate ? formatDate(toDate) : "-"}`;
+  const picFilterLabel = !isPic && picId !== "ALL" ? (picUsers.find((p) => p.id === picId)?.displayName || picId) : "Semua PIC";
+  const statusFilterLabel = status !== "ALL" ? STATUS_LABELS[status] : "Semua Status";
 
   const exportCsv = () => {
-    const header = ["No","Nomor Agenda","Nomor Surat","Perihal","Asal Surat","PIC","Jabatan","Tanggal Disposisi","Tenggat","Progress","Status","Bukti Pelaporan","Kendala"];
+    const header = ["No", "Nomor Agenda", "Nomor Surat", "Perihal", "Asal Surat", "PIC", "Jabatan", "Tanggal Disposisi", "Tenggat", "Progress", "Status", "Bukti Pelaporan", "Kendala"];
     const rows = filtered.map((d, i) => [
       i + 1,
       d.nomorAgenda,
@@ -83,55 +118,163 @@ export function LaporanPage() {
       d.buktiPelaporan?.name || "-",
       (d.kendala || "-").replace(/\n/g, " "),
     ]);
-    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const csv = [header, ...rows].map((r) => r.map(esc).join(",")).join("\n");
+    const csvEsc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = [header, ...rows].map((r) => r.map(csvEsc).join(",")).join("\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `rekap-disposisi-dapuk-${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `rekap-disposisi-dapuk-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast({ title: "CSV berhasil dibuat", description: `${rows.length} data berhasil diekspor.`, variant: "success" });
   };
 
-  const exportExcel = () => {
-    const header = ["No","Nomor Agenda","Nomor Surat","Perihal","Asal Surat","PIC","Jabatan","Tanggal Disposisi","Tenggat","Progress","Status","Bukti Pelaporan","Kendala"];
-    const rows = filtered.map((d, i) => [
-      i + 1, d.nomorAgenda, d.nomorSurat, d.perihal, d.asalSurat, d.picNama, d.picJabatan,
-      formatDateTime(d.tanggalDisposisi), formatDateTime(d.tenggatWaktu), `${d.progress}%`,
-      STATUS_LABELS[d.status], d.buktiPelaporan?.name || "-", (d.kendala || "-")
-    ]);
-    const esc = (v: unknown) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-    const html = `<!doctype html><html><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #999;padding:6px;font-size:12px}th{background:#e8eef7}</style></head><body>
-      <h3>Rekap Disposisi DAPuK - Kecamatan Sampung</h3>
-      <p>Dicetak: ${esc(printedAt)}</p>
-      <table><thead><tr>${header.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>
-      <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
-    const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `rekap-disposisi-dapuk-${new Date().toISOString().slice(0, 10)}.xls`;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast({ title: "Excel berhasil dibuat", description: `${rows.length} data berhasil diekspor.`, variant: "success" });
+  const buildReportHtml = () => {
+    const rowsHtml = filtered
+      .map((d, i) => {
+        const s = statusTextColor(d.status);
+        return `<tr>
+          <td class="c">${i + 1}</td>
+          <td>
+            <div class="main">${esc(d.perihal)}</div>
+            <div class="sub">${esc(d.nomorAgenda)} • ${esc(d.nomorSurat)}</div>
+            <div class="sub">Asal: ${esc(d.asalSurat)}</div>
+          </td>
+          <td>
+            <div class="main">${esc(d.picNama || "-")}</div>
+            <div class="sub">${esc(d.picJabatan || "-")}</div>
+          </td>
+          <td class="nowrap">
+            <div>${esc(formatDate(d.tanggalDisposisi, "dd/MM/yyyy"))}</div>
+            <div class="sub">Tenggat: ${esc(formatDate(d.tenggatWaktu, "dd/MM/yyyy HH:mm"))}</div>
+          </td>
+          <td class="c">${esc(d.progress)}%</td>
+          <td class="c"><span class="badge" style="background:${s.bg};color:${s.fg};border:1px solid ${s.border};">${esc(STATUS_LABELS[d.status])}</span></td>
+          <td class="c">${d.buktiPelaporan ? '<span class="ok">Ada</span>' : '<span class="muted">-</span>'}</td>
+        </tr>`;
+      })
+      .join("");
+
+    return `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rekap Disposisi DAPuK</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm 10mm 12mm 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 10px; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kop { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
+  .kop .org { font-size: 12px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; margin: 0; }
+  .kop .unit { font-size: 14px; font-weight: 800; text-transform: uppercase; margin: 2px 0 0; }
+  .kop .title { font-size: 12px; font-weight: 700; margin: 8px 0 0; text-transform: uppercase; letter-spacing: .2px; }
+  .kop .sub { font-size: 9px; color: #334155; margin: 3px 0 0; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin: 0 0 10px; font-size: 9.5px; }
+  .meta span { color: #334155; }
+  .meta b { color: #0f172a; }
+  .summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 10px; }
+  .stat { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #f8fafc; }
+  .stat .label { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: #475569; margin: 0; }
+  .stat .value { font-size: 18px; font-weight: 800; margin: 2px 0 0; color: #0f172a; line-height: 1; }
+  .stat.green { background: #ecfdf5; border-color: #a7f3d0; } .stat.green .value { color: #166534; }
+  .stat.amber { background: #fffbeb; border-color: #fde68a; } .stat.amber .value { color: #92400e; }
+  .stat.red { background: #fef2f2; border-color: #fecaca; } .stat.red .value { color: #991b1b; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  thead { display: table-header-group; }
+  tfoot { display: table-footer-group; }
+  th, td { border: 1px solid #94a3b8; padding: 5px 5px; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; }
+  th { background: #e8eef7; color: #0f172a; font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .2px; text-align: left; }
+  td { font-size: 9px; }
+  .c { text-align: center; }
+  .nowrap { white-space: nowrap; }
+  .main { font-weight: 700; color: #0f172a; margin: 0; }
+  .sub { color: #475569; font-size: 8.2px; margin-top: 2px; }
+  .muted { color: #64748b; }
+  .ok { color: #166534; font-weight: 700; }
+  .badge { display: inline-block; padding: 2px 5px; border-radius: 10px; font-size: 7.5px; font-weight: 700; line-height: 1.3; white-space: normal; }
+  .footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; page-break-inside: avoid; }
+  .note { font-size: 8.5px; color: #475569; max-width: 60%; }
+  .sign { text-align: center; font-size: 10px; min-width: 220px; }
+  .sign p { margin: 0; }
+  .sign .space { height: 56px; }
+  .sign .name { font-weight: 700; text-decoration: underline; }
+  .sign .nip { font-size: 9px; }
+  .empty { text-align: center; padding: 18px; color: #64748b; font-style: italic; }
+  tr { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+  <div class="kop">
+    <p class="org">${esc(APP_ORG)}</p>
+    <p class="unit">${esc(APP_UNIT)}</p>
+    <p class="title">Rekapitulasi Laporan Kinerja Tindak Lanjut Disposisi (DAPuK)</p>
+    <p class="sub">Dokumen cetak sistem DAPuK • Dicetak: ${esc(printedAt)}</p>
+  </div>
+
+  <div class="meta">
+    <div><span>Periode:</span> <b>${esc(periodeLabel)}</b></div>
+    <div><span>Dicetak oleh:</span> <b>${esc(profile?.displayName || "-")}</b></div>
+    <div><span>Status:</span> <b>${esc(statusFilterLabel)}</b></div>
+    <div><span>PIC:</span> <b>${esc(isPic ? (profile?.displayName || "PIC") : picFilterLabel)}</b></div>
+  </div>
+
+  <div class="summary">
+    <div class="stat"><p class="label">Jumlah Disposisi</p><p class="value">${stats.total}</p></div>
+    <div class="stat green"><p class="label">Tertindak Lanjuti</p><p class="value">${stats.tertindakLanjuti}</p></div>
+    <div class="stat amber"><p class="label">Tidak Tertindak Lanjuti</p><p class="value">${stats.tidakTertindakLanjuti}</p></div>
+    <div class="stat green"><p class="label">TL Tepat Waktu</p><p class="value">${stats.tepatWaktu}</p></div>
+    <div class="stat red"><p class="label">TL Melebihi Waktu</p><p class="value">${stats.melebihiWaktu}</p></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="c" style="width:28px;">No</th>
+        <th style="width:28%;">Perihal / Nomor Surat</th>
+        <th style="width:16%;">PIC / Jabatan</th>
+        <th style="width:15%;">Tanggal / Tenggat</th>
+        <th class="c" style="width:7%;">Progres</th>
+        <th class="c" style="width:16%;">Status</th>
+        <th class="c" style="width:7%;">Bukti</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml || '<tr><td colspan="7" class="empty">Tidak ada data disposisi untuk filter yang dipilih.</td></tr>'}
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <div class="note">Dokumen ini dihasilkan dari sistem DAPuK (${esc(APP_UNIT)}). Data yang tercetak menyesuaikan filter yang dipilih pada saat cetak.</div>
+    <div class="sign">
+      <p>Sampung, ${esc(printedDate)}</p>
+      <p>Mengetahui,</p>
+      <p><b>Pimpinan</b></p>
+      <div class="space"></div>
+      <p class="name">BAMBANG PRIYONO, S.Sos., M.M.</p>
+      <p class="nip">NIP. 197306151998031005</p>
+    </div>
+  </div>
+</body>
+</html>`;
+  };
+
+  const reportHtml = useMemo(() => {
+    if (!showPdfPreview) return "";
+    return buildReportHtml();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showPdfPreview, filtered, stats, printedAt, printedDate, periodeLabel, statusFilterLabel, picFilterLabel, profile?.displayName, isPic]);
+
+  const handlePrintPdf = () => {
+    const iframe = iframeRef.current;
+    if (!iframe?.contentWindow) return;
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
   };
 
   return (
     <div className="space-y-5">
-
-      {/* Print header */}
-      <div className="hidden print:block">
-        <div className="border-b-2 border-slate-800 pb-3 text-center">
-          <p className="text-sm font-bold uppercase tracking-wide">{APP_ORG}</p>
-          <p className="text-base font-extrabold uppercase">{APP_UNIT}</p>
-          <p className="mt-2 text-sm font-semibold">REKAPITULASI LAPORAN KINERJA TINDAK LANJUT DISPOSISI (DAPuK)</p>
-          <p className="mt-1 text-xs text-slate-600">Dicetak: {printedAt} • Oleh: {profile?.displayName}</p>
-          <p className="mt-1 text-xs text-slate-600">Periode: {fromDate ? formatDate(fromDate) : "-"} s/d {toDate ? formatDate(toDate) : "-"} {status !== "ALL" ? `• Status: ${STATUS_LABELS[status]}` : ""} {!isPic && picId !== "ALL" ? `• PIC: ${(picUsers.find(p=>p.id===picId)?.displayName || picId)}` : ""}</p>
-        </div>
-      </div>
-
 
       {!isPic && (
         <div className="flex flex-wrap gap-2 rounded-xl border border-border/60 bg-card p-2 shadow-sm print:hidden">
@@ -258,18 +401,15 @@ export function LaporanPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <CardTitle className="text-sm font-semibold">Filter & Ekspor Laporan</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">Sesuaikan filter, lalu unduh atau cetak rincian disposisi.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Sesuaikan filter, lalu unduh CSV atau cetak/simpan PDF rincian disposisi.</p>
             </div>
-            <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
               <Button variant="outline" onClick={exportCsv} className="h-9 gap-2 px-2 sm:px-3">
                 <Download className="h-4 w-4" /> CSV
               </Button>
-              <Button variant="outline" onClick={exportExcel} className="h-9 gap-2 px-2 sm:px-3">
-                <Download className="h-4 w-4" /> Excel
-              </Button>
-              <Button variant="outline" onClick={() => window.print()} className="h-9 gap-2 px-2 sm:px-3">
+              <Button variant="outline" onClick={() => setShowPdfPreview(true)} className="h-9 gap-2 px-2 sm:px-3">
                 <Printer className="h-4 w-4" />
-                <span className="sm:hidden">Cetak</span>
+                <span className="sm:hidden">Cetak PDF</span>
                 <span className="hidden sm:inline">Cetak / PDF</span>
               </Button>
             </div>
@@ -422,18 +562,58 @@ export function LaporanPage() {
       </Card>
       </div>
 
-      <div className="hidden print:block pt-8 text-sm">
-        <div className="flex justify-end">
-          <div className="text-center">
-            <p>Sampung, {new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>
-            <p className="mt-1">Mengetahui,</p>
-            <p className="font-semibold">Pimpinan</p>
-            <div className="h-20" />
-            <p className="font-semibold underline">BAMBANG PRIYONO, S.Sos., M.M.</p>
-            <p className="text-xs">NIP. 197306151998031005</p>
+      {showPdfPreview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-3 sm:p-5 print:hidden">
+          <div className="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-border/70 px-4 py-3 sm:px-5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <FileText className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-foreground">Preview Cetak / PDF Laporan</p>
+                    <p className="text-[11px] text-muted-foreground">Periksa tampilan laporan, lalu cetak atau simpan sebagai PDF.</p>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPdfPreview(false)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                aria-label="Tutup preview"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-4 py-2.5 sm:px-5">
+              <p className="text-[11px] text-muted-foreground">
+                {filtered.length} data • {periodeLabel} • {statusFilterLabel}{!isPic ? ` • ${picFilterLabel}` : ""}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" onClick={() => setShowPdfPreview(false)} className="h-9">
+                  Tutup
+                </Button>
+                <Button onClick={handlePrintPdf} className="h-9 gap-2">
+                  <Printer className="h-4 w-4" /> Cetak / Simpan PDF
+                </Button>
+              </div>
+            </div>
+
+            <div className="min-h-0 flex-1 bg-slate-200/70 p-2 sm:p-4 dark:bg-slate-900/60">
+              <div className="mx-auto h-full max-w-[1400px] overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm dark:border-slate-700">
+                <iframe
+                  ref={iframeRef}
+                  title="Preview PDF Laporan Disposisi"
+                  srcDoc={reportHtml}
+                  className="h-[68dvh] w-full bg-white"
+                />
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
