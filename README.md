@@ -246,6 +246,12 @@ cp .env.example .env
 
 > Jangan pernah menaruh `CLOUDINARY_API_SECRET` dengan prefix `VITE_`.
 
+### Cloudinary Admin (server)
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+
+> Dipakai server untuk membersihkan aset Cloudinary lama saat foto profil diganti atau akun pengguna dihapus. Bersifat best-effort dan tidak menggagalkan operasi utama bila tidak diisi.
+
 ### Web Push / VAPID
 - `VITE_VAPID_PUBLIC_KEY` (client)
 - `VAPID_PUBLIC_KEY` (server)
@@ -315,7 +321,7 @@ npm run preview
 - **In-app**: notifikasi disimpan di Firestore (`dapuk_notifications`) dan ditampilkan realtime.
 - **Push**: saat notifikasi dibuat, sistem mencoba mengirim push ke subscription user (best effort).
 - **Service Worker** (`public/sw.js`) menangani push event, click, dan cache.
-- Pengguna perlu mengaktifkan izin notifikasi di perangkat/browser.
+- Izin notifikasi diminta otomatis tepat setelah login berhasil. Pengguna tetap dapat mengaktifkan ulang atau menonaktifkan perangkat dari halaman Pengaturan.
 
 ### Cek cepat push
 ```bash

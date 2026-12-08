@@ -51,7 +51,7 @@ export function StatusSistemPage() {
       <Card className="border-sky-200 bg-sky-50/40 dark:border-sky-900/50 dark:bg-sky-950/20">
         <CardContent className="p-4 text-sm text-sky-900 dark:text-sky-200">
           <p className="flex items-center gap-2 font-semibold"><Cloud className="h-4 w-4" /> Catatan produksi</p>
-          <p className="mt-1 text-sky-800 dark:text-sky-300">Pastikan VAPID, Firebase Admin service account, Firestore Rules, dan konfigurasi Cloudinary sudah siap di environment production. Gunakan tombol Tes Push setelah aktivasi notifikasi di perangkat.</p>
+          <p className="mt-1 text-sky-800 dark:text-sky-300">Pastikan VAPID, Firebase Admin service account, Firestore Rules, dan konfigurasi Cloudinary sudah siap di environment production. Izin notifikasi diminta otomatis setelah login; gunakan tombol Tes Push untuk memverifikasi perangkat.</p>
         </CardContent>
       </Card>
     </div>

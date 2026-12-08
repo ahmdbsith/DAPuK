@@ -13,7 +13,7 @@
     "emulators": "npx firebase-tools emulators:start --only auth,firestore",
     "test:rules": "npx firebase-tools emulators:exec --only auth,firestore --project dapuk-test \"npm run test:rules:run\"",
     "test:rules:run": "node scripts/test-rules.ts",
-    "typecheck:server": "tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --esModuleInterop --skipLibCheck server/firebaseAdmin.ts server/userAdminHandler.ts server/pushNotifications.ts server/pushNotificationsHandler.ts api/users.ts api/users/index.ts api/users/[uid].ts api/notifications.ts",
+    "typecheck:server": "tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --esModuleInterop --skipLibCheck server/firebaseAdmin.ts server/cloudinaryAdmin.ts server/userAdminHandler.ts server/pushNotifications.ts server/pushNotificationsHandler.ts api/users.ts api/users/index.ts api/users/[uid].ts api/notifications.ts",
     "test:sop": "node --experimental-strip-types scripts/test-sop.ts",
     "tool:deadcode": "node --experimental-strip-types scripts/tools/check-deadcode.mts",
     "tool:firebase": "node --experimental-strip-types scripts/tools/check-firebase.mts",

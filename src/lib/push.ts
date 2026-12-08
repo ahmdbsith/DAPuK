@@ -2,6 +2,18 @@ import { auth } from "@/lib/firebase/auth";
 
 const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 const API_URL = "/api/notifications";
+const PUSH_OPTOUT_KEY = "dapuk_push_optout_v1";
+
+function isPushOptedOut() {
+  try { return localStorage.getItem(PUSH_OPTOUT_KEY) === "1"; } catch { return false; }
+}
+
+function setPushOptedOut(value: boolean) {
+  try {
+    if (value) localStorage.setItem(PUSH_OPTOUT_KEY, "1");
+    else localStorage.removeItem(PUSH_OPTOUT_KEY);
+  } catch { /* storage unavailable */ }
+}
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -52,6 +64,7 @@ export async function getPushPermissionState(): Promise<NotificationPermission |
 }
 
 export async function activatePush() {
+  setPushOptedOut(false);
   if (!vapidPublicKey) {
     throw new Error("VAPID public key belum dikonfigurasi (VITE_VAPID_PUBLIC_KEY).");
   }
@@ -81,7 +94,27 @@ export async function activatePush() {
   return subscription;
 }
 
+/**
+ * Dipanggil otomatis tepat setelah login berhasil.
+ * Meminta izin notifikasi sekali, lalu mendaftarkan perangkat bila diizinkan.
+ * Best-effort: kegagalan tidak boleh menghalangi proses masuk.
+ */
+export async function autoActivatePush(): Promise<NotificationPermission | "unsupported" | "error"> {
+  if (!vapidPublicKey || !isPushSupported() || isPushOptedOut()) return "unsupported";
+  try {
+    const permission = Notification.permission === "default"
+      ? await Notification.requestPermission()
+      : Notification.permission;
+    if (permission !== "granted") return permission;
+    await activatePush();
+    return "granted";
+  } catch {
+    return "error";
+  }
+}
+
 export async function deactivatePush() {
+  setPushOptedOut(true);
   if (!isPushSupported()) return;
   const registration = await navigator.serviceWorker.ready;
   const subscription = await registration.pushManager.getSubscription();

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogIn, Eye, EyeOff, Moon, Sun, MapPin } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { autoActivatePush } from "@/lib/push";
 import { APP_FULL_NAME, APP_NAME, APP_ORG, APP_UNIT } from "@/constants";
 
 export function LoginPage() {
@@ -50,6 +51,12 @@ export function LoginPage() {
     try {
       await loginWithFirebase(submittedUsername, submittedPassword);
       setLeaving(true);
+      // Langsung minta izin notifikasi setelah login berhasil (best-effort).
+      // Prompt tetap tampil walau navigasi dashboard sudah berjalan.
+      void Promise.race([
+        autoActivatePush(),
+        new Promise((resolve) => window.setTimeout(resolve, 1500)),
+      ]).catch(() => undefined);
       await new Promise((r) => setTimeout(r, 500));
       navigate("/dashboard");
     } catch (err: any) {

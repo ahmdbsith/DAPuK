@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { adminAuth, adminDb } from "./firebaseAdmin.js";
+import { deleteCloudinaryAsset } from "./cloudinaryAdmin.js";
 
 const roles = new Set(["PIMPINAN", "ADMIN", "PIC"]);
 
@@ -98,6 +99,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       delete (docUpdate as any).password;
 
       await targetRef.set(docUpdate, { merge: true });
+      const previousAvatar = typeof targetProfile?.avatar === "string" ? targetProfile.avatar : "";
+      const nextAvatar = typeof profile.avatar === "string" ? profile.avatar : previousAvatar;
+      if (previousAvatar && previousAvatar !== nextAvatar) {
+        await deleteCloudinaryAsset(previousAvatar);
+      }
       const timestamp = new Date().toISOString();
       await adminDb.collection("dapuk_activities").add({
         userId: actor.uid,
@@ -113,9 +119,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === "DELETE") {
       if (uid === actor.uid) return res.status(400).json({ error: "Akun admin yang sedang digunakan tidak dapat dihapus." });
       const targetSnapshot = await adminDb.collection("dapuk_users").doc(uid).get();
-      const targetName = readableUserLabel(targetSnapshot.data(), "Pengguna");
+      const targetData = targetSnapshot.data();
+      const targetName = readableUserLabel(targetData, "Pengguna");
+      const previousAvatar = typeof targetData?.avatar === "string" ? targetData.avatar : "";
       await adminAuth.deleteUser(uid);
       await adminDb.collection("dapuk_users").doc(uid).delete();
+      if (previousAvatar) await deleteCloudinaryAsset(previousAvatar);
       const timestamp = new Date().toISOString();
       await adminDb.collection("dapuk_activities").add({
         userId: actor.uid,

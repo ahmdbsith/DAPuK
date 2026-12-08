@@ -644,6 +644,10 @@ export function SettingsPage() {
                   {busy === "deactivate" ? "Memproses..." : "Nonaktifkan Perangkat Ini"}
                 </Button>
               </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Izin notifikasi diminta otomatis setiap kali Anda login. Tombol di atas digunakan
+                untuk mengaktifkan ulang atau menguji perangkat ini.
+              </p>
             </CardContent>
           </Card>
 
