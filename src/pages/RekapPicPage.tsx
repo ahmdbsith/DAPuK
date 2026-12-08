@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { computeStats } from "@/context/DapukContext";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 
 function downloadCsv(filename: string, rows: Array<Array<string | number>>) {
   const escape = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -30,7 +31,7 @@ export function RekapPicPage() {
   const [selectedPic, setSelectedPic] = useState<string>("ALL");
   const isPic = profile?.role === "PIC";
 
-  const picUsers = useMemo(() => users.filter((u) => u.role === "PIC"), [users]);
+  const picUsers = useMemo(() => sortUsersByHierarchy(users.filter((u) => u.role === "PIC")), [users]);
 
   const rows = useMemo(() => {
     const sourceUsers = isPic ? picUsers.filter((u) => u.id === profile?.id) : picUsers;

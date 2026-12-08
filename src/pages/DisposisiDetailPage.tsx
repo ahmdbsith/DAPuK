@@ -20,6 +20,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { Info } from "@/components/disposisi-detail/InfoRow";
 import { toLocalInput, sanitizeUploadName, readAsDataUrl, validateFileSignature } from "@/lib/utils/disposisi";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 import { FileViewer } from "@/components/shared/FileViewer";
 
 function StatusBadge({ status }: { status: DisposisiStatus }) {
@@ -55,6 +56,7 @@ export function DisposisiDetailPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewSuratDasarOpen, setPreviewSuratDasarOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   // Admin assignment form
@@ -183,8 +185,9 @@ export function DisposisiDetailPage() {
     }
     const allowed = [".pdf", ".jpg", ".jpeg", ".png", ".doc", ".docx"];
     const safeName = sanitizeUploadName(file.name);
-    const maxSize = 10 * 1024 * 1024;
+    const maxSize = 15 * 1024 * 1024;
     const lower = file.name.toLowerCase();
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
     if (lower.includes("..") || /[\\/]/.test(file.name)) {
       setUploadErr("Nama file tidak valid.");
       return;
@@ -193,8 +196,12 @@ export function DisposisiDetailPage() {
       setUploadErr("Format file tidak didukung. Gunakan PDF, JPG, PNG, DOC, atau DOCX.");
       return;
     }
-    if (file.size === 0 || file.size > maxSize) {
-      setUploadErr("Ukuran file harus lebih dari 0 dan maksimal 10 MB.");
+    if (file.size === 0) {
+      setUploadErr("File kosong atau gagal dibaca. Silakan pilih ulang file.");
+      return;
+    }
+    if (file.size > maxSize) {
+      setUploadErr(`Ukuran file melebihi batas 15 MB. Ukuran file Anda: ${sizeMb} MB.`);
       return;
     }
     if (file.size > 1.5 * 1024 * 1024 && !isFirebaseConfigured) {
@@ -277,7 +284,7 @@ export function DisposisiDetailPage() {
     }
   };
 
-  const picUsers = users.filter((u) => u.role === "PIC");
+  const picUsers = sortUsersByHierarchy(users.filter((u) => u.role === "PIC" && u.isActive !== false));
 
   return (
     <div className="space-y-5">
@@ -475,7 +482,7 @@ export function DisposisiDetailPage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-foreground">Unggah Bukti Pelaporan (Wajib untuk Selesai)</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Sistem <span className="font-semibold text-foreground">mengunci</span> perubahan status menjadi Selesai sebelum bukti pelaporan diunggah. Format: PDF/JPG/PNG/DOC/DOCX.
+                          Sistem <span className="font-semibold text-foreground">mengunci</span> perubahan status menjadi Selesai sebelum bukti pelaporan diunggah. Format: PDF/JPG/PNG/DOC/DOCX. Maksimal 15 MB.
                         </p>
                         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
                           <Input ref={fileRef} type="file" accept="application/pdf,image/jpeg,image/png,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,.jpg,.jpeg,.png,.doc,.docx" className="max-w-sm" />
@@ -491,7 +498,7 @@ export function DisposisiDetailPage() {
                         <p className="mt-2 text-[11px] text-muted-foreground">
                           Setelah diunggah, status otomatis menjadi <span className="font-semibold text-emerald-700 dark:text-emerald-300">Selesai (Hijau)</span> jika tepat waktu, atau <span className="font-semibold text-orange-700 dark:text-orange-300">Selesai (Oranye)</span> jika melewati tenggat.
                         </p>
-                        {uploadErr && <p className="mt-2 text-sm font-medium text-red-600 dark:text-red-300">{uploadErr}</p>}
+                        {uploadErr && <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200">{uploadErr}</p>}
                         {uploadOk && <p className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">{uploadOk}</p>}
                       </div>
                     </div>
@@ -626,6 +633,42 @@ export function DisposisiDetailPage() {
               </CardContent>
             </Card>
           )}
+
+          <Card className="border-border/60">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-semibold">Surat Dasar Disposisi</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {d.suratDasar ? (
+                <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-900/60 dark:bg-sky-950/25">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">
+                      <FileText className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="break-all text-sm font-semibold text-sky-950 dark:text-sky-100">{d.suratDasar.name}</p>
+                      <p className="mt-0.5 text-xs text-sky-700 dark:text-sky-300">Diunggah: {formatDateTime(d.suratDasar.uploadedAt)}</p>
+                      <p className="text-xs text-sky-700 dark:text-sky-300">{Math.round(d.suratDasar.size / 1024)} KB • PDF</p>
+                    </div>
+                  </div>
+                  {d.suratDasar.dataUrl && (
+                    <>
+                      <button type="button" onClick={() => setPreviewSuratDasarOpen(true)} className="mt-3 inline-flex text-xs font-semibold text-sky-800 underline dark:text-sky-300">
+                        Buka pratinjau / unduh surat dasar
+                      </button>
+                      <FileViewer url={d.suratDasar.dataUrl} open={previewSuratDasarOpen} onOpenChange={setPreviewSuratDasarOpen} title={d.suratDasar.name} />
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-border p-5 text-center">
+                  <FileText className="mx-auto h-6 w-6 text-muted-foreground" />
+                  <p className="mt-2 text-sm font-medium text-foreground">Belum ada surat dasar</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Surat sumber disposisi belum dilampirkan.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           <Card className="border-border/60">
             <CardHeader className="pb-3">

@@ -11,6 +11,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk } from "@/context/DapukContext";
 import { ROLE_LABELS, STATUS_LABELS, STATUS_BADGE_CLASSES, STATUS_DOT_CLASSES } from "@/constants";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 import type { DisposisiStatus } from "@/types";
 import { formatDate, formatCountdown, formatRelative } from "@/lib/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,7 +104,7 @@ export function DashboardPage() {
 
   const perPic = useMemo(() => {
     if (isPic) return [];
-    return users.filter((u) => u.role === "PIC").map((u) => {
+    return sortUsersByHierarchy(users.filter((u) => u.role === "PIC")).map((u) => {
       const list = disposisi.filter((d) => d.picId === u.id && !!d.diverifikasiAdminId);
       const total = list.length;
       const selesai = list.filter((d) => d.status === "SELESAI_TEPAT" || d.status === "SELESAI_TERLAMBAT").length;

@@ -9,6 +9,7 @@ import { StatCard } from "@/components/shared/StatCard";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { computeStats } from "@/context/DapukContext";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 
 function monthKey(dateStr: string) {
   const d = new Date(dateStr);
@@ -49,7 +50,7 @@ export function MatriksBulananPage() {
     return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
   }, [year]);
 
-  const picUsers = useMemo(() => users.filter((u) => u.role === "PIC").sort((a, b) => a.nama.localeCompare(b.nama)), [users]);
+  const picUsers = useMemo(() => sortUsersByHierarchy(users.filter((u) => u.role === "PIC")), [users]);
 
   const matrix = useMemo(() => {
     return picUsers.map((u) => {

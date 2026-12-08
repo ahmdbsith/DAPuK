@@ -71,6 +71,7 @@ export interface Disposisi {
   laporanDiverifikasiOleh?: string;
   perluRevisi?: boolean;
   // Evidence
+  suratDasar?: Lampiran;
   buktiPelaporan?: Lampiran;
   // Tracking timestamps
   dibacaAt?: string;

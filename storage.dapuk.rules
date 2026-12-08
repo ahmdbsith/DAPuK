@@ -18,6 +18,23 @@ service firebase.storage {
       allow delete: if signedIn() && (request.auth.uid == userId || request.auth.token.role == 'ADMIN');
     }
 
+    // Surat dasar disposisi (PDF) yang diunggah Pimpinan/Admin saat membuat disposisi.
+    match /dapuk/surat-dasar/{disposisiId}/{fileName} {
+      function isManager() { return userRole() == 'ADMIN' || userRole() == 'PIMPINAN'; }
+      function isAssignedPic() {
+        return signedIn()
+          && userRole() == 'PIC'
+          && firestore.exists(/databases/(default)/documents/dapuk_disposisi/$(disposisiId))
+          && firestore.get(/databases/(default)/documents/dapuk_disposisi/$(disposisiId)).data.picId == request.auth.uid;
+      }
+      allow read: if isManager() || isAssignedPic();
+      allow write: if isManager()
+        && request.resource.size > 0
+        && request.resource.size <= 15 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+      allow delete: if isManager();
+    }
+
     // Bukti pelaporan disposisi: hanya PIC yang ditugaskan pada disposisi terkait.
     match /dapuk/bukti/{disposisiId}/{fileName} {
       function isManager() { return userRole() == 'ADMIN' || userRole() == 'PIMPINAN'; }
@@ -32,7 +49,7 @@ service firebase.storage {
       allow write: if isAssignedPic()
         && firestore.get(/databases/(default)/documents/dapuk_disposisi/$(disposisiId)).data.status in ['PROSES', 'BELUM_SELESAI']
         && request.resource.size > 0
-        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.size <= 15 * 1024 * 1024
         && request.resource.contentType.matches('application/pdf|image/jpeg|image/png|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       allow delete: if isManager();
     }

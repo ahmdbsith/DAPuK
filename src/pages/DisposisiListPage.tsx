@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk } from "@/context/DapukContext";
 import { STATUS_LABELS } from "@/constants";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 import type { DisposisiStatus } from "@/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ export function DisposisiListPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [picFilter, setPicFilter] = useState<string>("ALL");
   const [sortBy, setSortBy] = useState<"terbaru" | "tenggat">("terbaru");
-  const picUsers = users.filter((u) => u.role === "PIC");
+  const picUsers = sortUsersByHierarchy(users.filter((u) => u.role === "PIC"));
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();

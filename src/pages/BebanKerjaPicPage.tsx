@@ -9,6 +9,7 @@ import { SectionCard } from "@/components/shared/SectionCard";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, STATUS_BADGE_CLASSES, STATUS_DOT_CLASSES } from "@/constants";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 import { formatDateTime, formatCountdown } from "@/lib/utils/format";
 
 export function BebanKerjaPicPage() {
@@ -16,7 +17,7 @@ export function BebanKerjaPicPage() {
   const { users, disposisi } = useDapuk();
   const [selectedPic, setSelectedPic] = useState("ALL");
 
-  const pics = useMemo(() => users.filter((u) => u.role === "PIC").sort((a, b) => a.nama.localeCompare(b.nama)), [users]);
+  const pics = useMemo(() => sortUsersByHierarchy(users.filter((u) => u.role === "PIC")), [users]);
 
   const rows = useMemo(() => {
     return pics

@@ -3,6 +3,7 @@ import { Printer, Download } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDapuk, computeStats } from "@/context/DapukContext";
 import { APP_ORG, APP_UNIT, STATUS_LABELS, STATUS_BADGE_CLASSES, STATUS_DOT_CLASSES } from "@/constants";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 import type { DisposisiStatus } from "@/types";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +34,7 @@ export function LaporanPage() {
   const [toDate, setToDate] = useState<string>("");
 
   const base = isPic ? visibleDisposisi : disposisi;
-  const picUsers = users.filter((u) => u.role === "PIC");
+  const picUsers = sortUsersByHierarchy(users.filter((u) => u.role === "PIC"));
 
   const filtered = useMemo(() => {
     return base.filter((d) => {

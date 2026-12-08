@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { Disposisi, DisposisiStatus, UserProfile, ActivityLog, DashboardStats } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { canUseFirebase, saveDisposisi, createActivity as createActivityRemote, subscribeDisposisi, subscribeUsers, subscribeActivities } from "@/services/dapukApi";
-import { uploadEvidenceFile } from "@/lib/firebase/storage";
+import { uploadEvidenceFile, uploadSuratDasarFile } from "@/lib/firebase/storage";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { isCloudinaryConfigured, uploadPhotoToCloudinary } from "@/lib/cloudinary";
 import { createManagedUser, updateManagedUser, setManagedUserActive, type ManagedUserInput } from "@/services/userAdminApi";
@@ -29,6 +29,7 @@ export interface CreateDisposisiInput {
   picId?: string;
   arahanTeknis?: string;
   tenggatWaktu?: string;
+  suratDasarFile?: File | null;
 }
 
 export interface VerifyDisposisiInput {
@@ -258,15 +259,44 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const pic = users.find((user) => user.id === input.picId && user.role === "PIC" && user.isActive);
     if (!pic) throw new Error("PIC tidak ditemukan atau akun PIC sedang nonaktif.");
     const adminAssignment = currentUser.role === "ADMIN";
-    if (adminAssignment) {
-      const deadline = input.tenggatWaktu ? new Date(input.tenggatWaktu).getTime() : Number.NaN;
-      if (!input.arahanTeknis?.trim() || !Number.isFinite(deadline) || deadline <= Date.now()) {
-        throw new Error("Admin wajib mengisi arahan teknis dan tenggat waktu yang akan datang.");
-      }
+    const arahanTeknis = input.arahanTeknis?.trim() ?? "";
+    const tenggatWaktu = input.tenggatWaktu?.trim() ?? "";
+    const deadline = tenggatWaktu ? new Date(tenggatWaktu).getTime() : Number.NaN;
+    const hasDeadline = Number.isFinite(deadline) && deadline > Date.now();
+    const hasCompleteParams = !!arahanTeknis && hasDeadline;
+
+    if (adminAssignment && !hasCompleteParams) {
+      throw new Error("Admin wajib mengisi arahan teknis dan tenggat waktu yang akan datang.");
     }
+    if (tenggatWaktu && !hasDeadline) {
+      throw new Error("Tenggat waktu harus tanggal/jam yang valid dan belum lewat.");
+    }
+
     const timestamp = nowIso();
+    const disposisiId = uid("dsp");
+
+    let suratDasar: Disposisi["suratDasar"] | undefined;
+    if (input.suratDasarFile) {
+      const file = input.suratDasarFile;
+      if (file.type !== "application/pdf") {
+        throw new Error("Surat dasar disposisi harus berupa file PDF.");
+      }
+      if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+        throw new Error(`Ukuran surat dasar maksimal 15 MB (ukuran file: ${(file.size / (1024 * 1024)).toFixed(2)} MB).`);
+      }
+      const res = await uploadSuratDasarFile(disposisiId, file);
+      suratDasar = {
+        id: uid("lamp"),
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        dataUrl: res.url,
+        uploadedAt: timestamp,
+      };
+    }
+
     const d: Disposisi = {
-      id: uid("dsp"),
+      id: disposisiId,
       nomorAgenda: `${seq}/DSP/SMP/${new Date().getFullYear()}`,
       nomorSurat: input.nomorSurat.trim(),
       tanggalSurat: input.tanggalSurat,
@@ -274,7 +304,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
       asalSurat: input.asalSurat.trim(),
       perihal: input.perihal.trim(),
       isiDisposisi: input.isiDisposisi.trim(),
-      arahanTeknis: input.arahanTeknis ?? "",
+      arahanTeknis,
       sifat: input.sifat,
       dibuatOlehId: currentUser.id,
       dibuatOlehNama: currentUser.displayName,
@@ -284,11 +314,12 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
       picId: pic.id,
       picNama: pic.displayName,
       picJabatan: pic.jabatan,
-      tenggatWaktu: adminAssignment ? input.tenggatWaktu! : "",
+      tenggatWaktu: hasDeadline ? tenggatWaktu : "",
       status: "BELUM_DIBACA",
       progress: 0,
       kendala: "",
       catatanAdmin: "",
+      ...(suratDasar ? { suratDasar } : {}),
       createdAt: timestamp,
       updatedAt: timestamp,
     };
@@ -300,7 +331,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
       userName: currentUser.displayName,
       userRole: currentUser.role,
       action: "CREATE",
-      description: `Membuat disposisi baru: ${d.perihal}${adminAssignment ? ` → PIC ${pic.displayName}` : ` → usulan PIC ${pic.displayName} (menunggu Admin)`}`,
+      description: `Membuat disposisi baru: ${d.perihal}${adminAssignment ? ` → PIC ${pic.displayName}` : hasCompleteParams ? ` → usulan PIC ${pic.displayName} (parameter awal dari Pimpinan, menunggu verifikasi Admin)` : ` → usulan PIC ${pic.displayName} (menunggu Admin melengkapi parameter)`}`,
     });
     if (adminAssignment) {
       void createNotification({
@@ -314,11 +345,13 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     }
     // Alur: disposisi dari Pimpinan otomatis diteruskan ke Admin (notifikasi).
     if (currentUser.role === "PIMPINAN") {
-      users.filter((u) => u.role === "ADMIN").forEach((admin) => {
+      users.filter((u) => u.role === "ADMIN" && u.isActive !== false).forEach((admin) => {
         void createNotification({
           userId: admin.id,
           title: "Disposisi baru dari Pimpinan",
-          description: `${d.nomorAgenda} - ${d.perihal}. Perlu menetapkan arahan teknis dan tenggat waktu.`,
+          description: hasCompleteParams
+            ? `${d.nomorAgenda} - ${d.perihal}. Parameter awal sudah diisi Pimpinan, silakan verifikasi.`
+            : `${d.nomorAgenda} - ${d.perihal}. Perlu menetapkan/melengkapi arahan teknis dan tenggat waktu.`,
           type: "INFO",
           route: `/disposisi/${d.id}`,
           dedupeKey: `notif-pimpinan-${d.id}-${admin.id}`,
@@ -614,6 +647,8 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     if (!d.diverifikasiAdminId) return { ok: false, error: "Disposisi belum diverifikasi." };
     if (d.status !== "PROSES" && d.status !== "BELUM_SELESAI") return { ok: false, error: "Status harus 'Proses Tindak Lanjut' sebelum mengunggah bukti pelaporan." };
     if (!file.name) return { ok: false, error: "File bukti pelaporan wajib diunggah." };
+    if (file.size <= 0) return { ok: false, error: "File bukti kosong atau gagal dibaca." };
+    if (file.size > 15 * 1024 * 1024) return { ok: false, error: `Ukuran file melebihi batas 15 MB (${(file.size / (1024 * 1024)).toFixed(2)} MB).` };
     const deadline = new Date(d.tenggatWaktu);
     if (!Number.isFinite(deadline.getTime())) return { ok: false, error: "Tenggat waktu belum ditetapkan Admin." };
 
@@ -630,9 +665,10 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
       try {
         const res = await uploadEvidenceFile(id, file.fileObj);
         uploadedUrl = res.url;
-      } catch {
+      } catch (error) {
         if (isFirebaseConfigured) {
-          return { ok: false, error: "Bukti gagal dikirim ke penyimpanan server. Silakan coba lagi." };
+          const detail = error instanceof Error ? error.message : "Terjadi kesalahan saat upload.";
+          return { ok: false, error: `Bukti gagal dikirim ke penyimpanan server. ${detail}` };
         }
         // Fallback: simpan data URL lokal untuk file kecil jika storage tidak tersedia.
       }

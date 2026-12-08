@@ -6,12 +6,13 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { SectionCard } from "@/components/shared/SectionCard";
 import { StatCard } from "@/components/shared/StatCard";
 import { Input } from "@/components/ui/input";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 
 export function KontakPicPage() {
   const { users, disposisi } = useDapuk();
   const [q, setQ] = useState("");
 
-  const pics = useMemo(() => users.filter((u) => u.role === "PIC"), [users]);
+  const pics = useMemo(() => sortUsersByHierarchy(users.filter((u) => u.role === "PIC")), [users]);
 
   const rows = useMemo(() => {
     const query = q.trim().toLowerCase();

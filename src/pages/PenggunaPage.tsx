@@ -21,6 +21,7 @@ import { useDapuk } from "@/context/DapukContext";
 import { deleteManagedUser } from "@/services/userAdminApi";
 import { ROLE_LABELS, ROLE_DESCRIPTIONS } from "@/constants";
 import type { UserRole, UserProfile } from "@/types";
+import { sortUsersByHierarchy } from "@/lib/utils/user";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,7 +103,7 @@ export function PenggunaPage() {
 
   const filteredUsers = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return users.filter((u) => {
+    const filtered = users.filter((u) => {
       const matchesQuery =
         !q ||
         [u.displayName, u.username, u.nip, u.jabatan, u.unitKerja].some((v) =>
@@ -113,6 +114,7 @@ export function PenggunaPage() {
         statusFilter === "ALL" || (statusFilter === "AKTIF" ? u.isActive : !u.isActive);
       return matchesQuery && matchesRole && matchesStatus;
     });
+    return sortUsersByHierarchy(filtered);
   }, [users, query, roleFilter, statusFilter]);
 
   if (role === "PIC") return <Navigate to="/dashboard" replace />;
@@ -186,15 +188,22 @@ export function PenggunaPage() {
       toast({ title: "Data belum lengkap", description: "Nama dan username wajib diisi.", variant: "destructive" });
       return;
     }
-    if (!editing && (!form.password || form.password.length < 4)) {
-      toast({ title: "Password belum valid", description: "Password minimal 4 karakter untuk akun baru.", variant: "destructive" });
+    if (!editing && (!form.password || form.password.length < 6)) {
+      toast({ title: "Password belum valid", description: "Password minimal 6 karakter untuk akun baru.", variant: "destructive" });
+      return;
+    }
+    if (editing && form.password && form.password.length < 6) {
+      toast({ title: "Password belum valid", description: "Password baru minimal 6 karakter.", variant: "destructive" });
       return;
     }
     setSaving(true);
     try {
+      const username = form.username.trim().toLowerCase();
       const res = await upsertUser({
         ...form,
-        email: form.username.includes("@") ? form.username : `${form.username}@sampung.ponorogo.go.id`,
+        username,
+        // Email login internal mengikuti username agar konsisten dengan autentikasi.
+        email: username.includes("@") ? username : `${username}@dapuk.sampung`,
         id: editing ? form.id : undefined,
       });
       if (!res.ok) {
@@ -715,7 +724,7 @@ export function PenggunaPage() {
                       type={showFormPass ? "text" : "password"}
                       value={form.password}
                       onChange={(e) => setForm({ ...form, password: e.target.value })}
-                      placeholder={editing ? "Password baru (opsional)" : "Minimal 4 karakter"}
+                      placeholder={editing ? "Password baru (opsional)" : "Minimal 6 karakter"}
                       autoComplete="new-password"
                       className="pr-10"
                     />

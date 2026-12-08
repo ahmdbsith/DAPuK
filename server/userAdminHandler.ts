@@ -31,8 +31,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === "POST" && !uid) {
       const { username, email, password, displayName, role, nama, nip, jabatan, unitKerja } = req.body ?? {};
       const cleanUsername = typeof username === "string" ? username.trim().toLowerCase() : "";
-      const loginEmail = typeof email === "string" && email.includes("@") ? email.trim().toLowerCase() : `${cleanUsername}@dapuk.sampung`;
-      if (!/^[a-z0-9._-]{4,64}$/.test(cleanUsername) || typeof password !== "string" || password.length < 4 || !roles.has(role)) return res.status(400).json({ error: "Username minimal 4 karakter, password minimal 4 karakter, dan role wajib valid." });
+      const explicitEmail = typeof email === "string" && email.includes("@") ? email.trim().toLowerCase() : "";
+      // Gunakan email canonical berbasis username agar konsisten dengan login username->email.
+      const loginEmail = cleanUsername ? `${cleanUsername}@dapuk.sampung` : explicitEmail;
+      if (!/^[a-z0-9._-]{4,64}$/.test(cleanUsername) || typeof password !== "string" || password.length < 6 || !roles.has(role)) return res.status(400).json({ error: "Username minimal 4 karakter, password minimal 6 karakter, dan role wajib valid." });
       const user = await adminAuth.createUser({ email: loginEmail, password, displayName, disabled: false });
       await adminAuth.setCustomUserClaims(user.uid, { role });
       await adminDb.collection("dapuk_users").doc(user.uid).set({ id: user.uid, uid: user.uid, username: cleanUsername, email: loginEmail, displayName, nama, nip, jabatan, unitKerja, role, isActive: true, createdAt: new Date().toISOString(), createdBy: actor.uid }, { merge: true });
@@ -57,18 +59,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const targetProfile = targetSnapshot.data();
       const targetName = readableUserLabel({ ...targetProfile, ...profile }, "Pengguna");
       if (role && !roles.has(role)) return res.status(400).json({ error: "Role tidak valid." });
-      if (typeof password === "string" && password.length > 0 && password.length < 4) {
-        return res.status(400).json({ error: "Password minimal 4 karakter." });
+      if (typeof password === "string" && password.length > 0 && password.length < 6) {
+        return res.status(400).json({ error: "Password minimal 6 karakter." });
       }
       if (uid === actor.uid && isActive === false) {
         return res.status(400).json({ error: "Akun sendiri tidak dapat dinonaktifkan." });
       }
 
+      const nextUsername = typeof profile.username === "string" ? profile.username.trim().toLowerCase() : "";
+      if (nextUsername && !/^[a-z0-9._-]{4,64}$/.test(nextUsername)) {
+        return res.status(400).json({ error: "Username minimal 4 karakter dan hanya boleh huruf kecil, angka, titik, underscore, atau strip." });
+      }
+
+      const explicitEmail = typeof profile.email === "string" && profile.email.includes("@")
+        ? profile.email.trim().toLowerCase()
+        : "";
+      const derivedEmail = nextUsername ? `${nextUsername}@dapuk.sampung` : "";
+      const nextEmail = explicitEmail || derivedEmail;
+
       const authUpdate: Record<string, unknown> = {};
       if (typeof isActive === "boolean") authUpdate.disabled = isActive === false;
       if (typeof password === "string" && password.length >= 4) authUpdate.password = password;
       if (typeof profile.displayName === "string" && profile.displayName.trim()) authUpdate.displayName = profile.displayName.trim();
-      if (typeof profile.email === "string" && profile.email.includes("@")) authUpdate.email = profile.email.trim().toLowerCase();
+      if (nextEmail) authUpdate.email = nextEmail;
       if (Object.keys(authUpdate).length > 0) {
         await adminAuth.updateUser(uid, authUpdate as any);
       }
@@ -76,6 +89,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (role) await adminAuth.setCustomUserClaims(uid, { role });
 
       const docUpdate: Record<string, unknown> = { ...profile, updatedAt: new Date().toISOString(), updatedBy: actor.uid };
+      if (nextUsername) docUpdate.username = nextUsername;
+      if (nextEmail) docUpdate.email = nextEmail;
       if (role) docUpdate.role = role;
       if (typeof isActive === "boolean") docUpdate.isActive = isActive;
       // jangan simpan password plaintext ke Firestore
@@ -114,6 +129,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     return res.status(405).json({ error: "Method tidak didukung." });
   } catch (error) {
+    const code = typeof error === "object" && error && "code" in error ? String((error as { code?: unknown }).code) : "";
+    if (code === "auth/email-already-exists") {
+      return res.status(409).json({ error: "Username/email sudah digunakan akun lain. Gunakan username berbeda." });
+    }
+    if (code === "auth/invalid-password") {
+      return res.status(400).json({ error: "Password tidak valid. Gunakan minimal 6 karakter untuk keamanan akun." });
+    }
+    if (code === "auth/user-not-found") {
+      return res.status(404).json({ error: "Akun Auth pengguna tidak ditemukan. Buat ulang akun dari menu Pengguna." });
+    }
     const message = error instanceof Error ? error.message : "INTERNAL_ERROR";
     return res.status(message === "AUTH_REQUIRED" ? 401 : message === "FORBIDDEN" ? 403 : 500).json({ error: message });
   }
