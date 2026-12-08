@@ -26,9 +26,10 @@ function detectKind(url: string): FileKind {
   const path = url.split("?")[0]!.toLowerCase();
   if (/\.(jpe?g|png|gif|webp|bmp|avif)$/.test(path)) return "image";
   if (/\.pdf$/.test(path)) return "pdf";
-  // URL Cloudinary tanpa ekstensi: tebak dari segment resource type
+  if (/\.(docx?|xlsx?|pptx?|txt|csv|zip|rar)$/.test(path)) return "other";
+  // URL Cloudinary: PDF biasanya berada di resource image, dokumen lain di raw.
   if (url.includes("/image/upload/") && !/\.pdf$/.test(path)) return "image";
-  if (url.includes("/raw/upload/")) return "pdf";
+  if (url.includes("/raw/upload/")) return "other";
   return "other";
 }
 

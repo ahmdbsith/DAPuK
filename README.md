@@ -124,9 +124,8 @@ Cakupan statistik:
 ### Backend / Service
 - **Firebase Auth** (autentikasi)
 - **Cloud Firestore** (database real-time)
-- **Firebase Storage** (dokumen/lampiran)
 - **Firebase Admin SDK** (server-side verifikasi/admin user/push)
-- **Cloudinary** (upload gambar/avatar/bukti foto)
+- **Cloudinary** (foto/avatar, bukti pelaporan, dan surat dasar PDF)
 - **Web Push (VAPID)** + Service Worker (notifikasi push)
 - **Vercel Serverless Functions** (`/api`) untuk endpoint push/user admin
 
@@ -210,7 +209,7 @@ DAPuK/
 ### Prasyarat
 - **Node.js >= 20**
 - **npm**
-- Project **Firebase** (Auth + Firestore + Storage)
+- Project **Firebase** (Auth + Firestore)
 - Akun **Cloudinary** (unsigned upload preset)
 - (Opsional) VAPID key pair untuk Web Push
 
@@ -232,7 +231,6 @@ cp .env.example .env
 - `VITE_FIREBASE_API_KEY`
 - `VITE_FIREBASE_AUTH_DOMAIN`
 - `VITE_FIREBASE_PROJECT_ID`
-- `VITE_FIREBASE_STORAGE_BUCKET`
 - `VITE_FIREBASE_MESSAGING_SENDER_ID`
 - `VITE_FIREBASE_APP_ID`
 - `VITE_FIREBASE_MEASUREMENT_ID` (opsional)
@@ -241,6 +239,8 @@ cp .env.example .env
 ### Cloudinary (public)
 - `VITE_CLOUDINARY_CLOUD_NAME`
 - `VITE_CLOUDINARY_UPLOAD_PRESET`
+
+> Preset harus **unsigned** dan mengizinkan format **PDF, JPG, PNG, DOC, DOCX** (maksimal 15 MB). Seluruh foto, bukti pelaporan, dan surat dasar PDF disimpan di Cloudinary.
 
 > Jangan pernah menaruh `CLOUDINARY_API_SECRET` dengan prefix `VITE_`.
 
@@ -280,7 +280,7 @@ npm run preview
 | `npm run lint` | Typecheck (`tsc --noEmit`) |
 | `npm run typecheck:server` | Typecheck kode server/API |
 | `npm run test:sop` | Test logika SOP |
-| `npm run test:rules` | Test Firestore/Storage rules via emulator |
+| `npm run test:rules` | Test Firestore rules via emulator |
 | `npm run emulators` | Jalankan Firebase emulators |
 | `npm run tool:env` | Cek env wajib/opsional |
 | `npm run tool:firebase` | Cek koneksi/ringkasan data Firebase |
@@ -304,7 +304,8 @@ npm run preview
   - `dapuk_surat_keluar`
   - `dapuk_templates`
   - `pushSubscriptions`
-- Rules tersedia di `firestore.rules` dan `storage.dapuk.rules`.
+- Rules tersedia di `firestore.rules`.
+- Seluruh lampiran (foto, bukti pelaporan, surat dasar PDF) disimpan di **Cloudinary**; Firebase Storage tidak digunakan.
 - Migrasi antar project Firebase tersedia via `scripts/tools/migrate-firebase.mts`.
 
 ## Notifikasi (In-App + Web Push)
@@ -330,7 +331,7 @@ Aplikasi dioptimalkan untuk tetap responsif dengan biaya baca Firebase yang efis
 - **Limit query** untuk data yang tumbuh (mis. aktivitas terbaru).
 - **Timer lokal** untuk hitung status/tenggat (tidak melakukan polling baca Firestore).
 - **Service Worker cache** untuk shell/aset dan **cache-first gambar Cloudinary**.
-- Upload Cloudinary/Storage hanya saat aksi user (bukan polling).
+- Upload Cloudinary hanya saat aksi user (bukan polling).
 
 ## Deploy ke Vercel
 
@@ -341,7 +342,7 @@ Langkah ringkas:
 2. Framework: **Vite**.
 3. Build command: `npm run build`, output: `dist`.
 4. Isi semua environment variable (client + server).
-5. Deploy rules Firebase/Storage sesuai kebutuhan.
+5. Deploy Firestore rules/indexes sesuai kebutuhan.
 6. Smoke test login, disposisi, notifikasi, dan push.
 
 
@@ -355,7 +356,7 @@ Langkah ringkas:
 npm run tool:security
 ```
 
-- Pastikan Firestore/Storage Rules sesuai role dan kebutuhan produksi.
+- Pastikan Firestore Rules sesuai role dan kebutuhan produksi.
 - Gunakan HTTPS (Vercel otomatis HTTPS).
 
 ## Pengembang

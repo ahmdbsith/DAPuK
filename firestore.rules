@@ -20,6 +20,11 @@ service cloud.firestore {
         signedIn()
         && request.auth.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar', 'updatedAt'])
+        && (
+          request.resource.data.get('avatar', '') == ''
+          || request.resource.data.get('avatar', '') == resource.data.get('avatar', '')
+          || request.resource.data.get('avatar', '').matches('https://res[.]cloudinary[.]com/.*')
+        )
       );
     }
 
@@ -28,7 +33,14 @@ service cloud.firestore {
       allow read: if isAdmin() || isPimpinan() || (isPIC() && resource.data.picId == request.auth.uid);
       allow create: if (isAdmin() || isPimpinan())
         && request.resource.data.dibuatOlehId == request.auth.uid
-        && request.resource.data.dibuatOlehRole == role();
+        && request.resource.data.dibuatOlehRole == role()
+        && (
+          request.resource.data.get('suratDasar', null) == null
+          || (
+            request.resource.data.suratDasar.dataUrl is string
+            && request.resource.data.suratDasar.dataUrl.matches('https://res[.]cloudinary[.]com/.*')
+          )
+        );
       function canPimpinanCompleteMissingParameters() {
         let oldArahan = resource.data.get('arahanTeknis', '');
         let oldDeadline = resource.data.get('tenggatWaktu', '');
@@ -93,6 +105,8 @@ service cloud.firestore {
             && (resource.data.status == 'PROSES' || resource.data.status == 'BELUM_SELESAI')
             && request.resource.data.progress == 100
             && request.resource.data.get('buktiPelaporan', null) is map
+            && request.resource.data.buktiPelaporan.dataUrl is string
+            && request.resource.data.buktiPelaporan.dataUrl.matches('https://res[.]cloudinary[.]com/.*')
             && request.resource.data.get('buktiPelaporan', null) != resource.data.get('buktiPelaporan', null)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'progress', 'buktiPelaporan', 'selesaiAt', 'updatedAt'])
           )

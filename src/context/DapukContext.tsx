@@ -2,9 +2,11 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { Disposisi, DisposisiStatus, UserProfile, ActivityLog, DashboardStats } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { canUseFirebase, saveDisposisi, createActivity as createActivityRemote, subscribeDisposisi, subscribeUsers, subscribeActivities } from "@/services/dapukApi";
-import { uploadEvidenceFile, uploadSuratDasarFile } from "@/lib/firebase/storage";
-import { isFirebaseConfigured } from "@/lib/firebase/config";
-import { isCloudinaryConfigured, uploadPhotoToCloudinary } from "@/lib/cloudinary";
+import {
+  isCloudinaryConfigured,
+  uploadEvidenceToCloudinary,
+  uploadSuratDasarToCloudinary,
+} from "@/lib/cloudinary";
 import { createManagedUser, updateManagedUser, setManagedUserActive, type ManagedUserInput } from "@/services/userAdminApi";
 import { createNotification } from "@/services/notifications";
 import { applyAutoStatus, computeStats } from "@/lib/utils/disposisi";
@@ -77,7 +79,7 @@ interface DapukContextValue {
   markAsRead: (id: string) => void | Promise<void>;
   startProcess: (id: string) => void | Promise<void>;
   updateProgress: (id: string, progress: number, kendala: string) => void | Promise<void>;
-  uploadBuktiAndComplete: (id: string, file: { name: string; type: string; size: number; dataUrl?: string; fileObj?: File }) => Promise<{ ok: boolean; error?: string }>;
+  uploadBuktiAndComplete: (id: string, file: { name: string; type: string; size: number; fileObj?: File }) => Promise<{ ok: boolean; error?: string }>;
   verifyReport: (id: string, approved: boolean, note?: string) => Promise<void>;
   addActivity: (entry: Omit<ActivityLog, "id" | "timestamp">) => void;
   upsertUser: (input: UpsertUserInput) => Promise<{ ok: boolean; error?: string }>;
@@ -278,17 +280,18 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     let suratDasar: Disposisi["suratDasar"] | undefined;
     if (input.suratDasarFile) {
       const file = input.suratDasarFile;
-      if (file.type !== "application/pdf") {
+      const isPdf = file.type === "application/pdf" || (!file.type && file.name.toLowerCase().endsWith(".pdf"));
+      if (!isPdf) {
         throw new Error("Surat dasar disposisi harus berupa file PDF.");
       }
       if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
         throw new Error(`Ukuran surat dasar maksimal 15 MB (ukuran file: ${(file.size / (1024 * 1024)).toFixed(2)} MB).`);
       }
-      const res = await uploadSuratDasarFile(disposisiId, file);
+      const res = await uploadSuratDasarToCloudinary(disposisiId, file);
       suratDasar = {
         id: uid("lamp"),
         name: file.name,
-        type: file.type,
+        type: file.type || "application/pdf",
         size: file.size,
         dataUrl: res.url,
         uploadedAt: timestamp,
@@ -640,7 +643,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     }
   }, [currentUser, disposisi, pushActivity]);
 
-  const uploadBuktiAndComplete = useCallback(async (id: string, file: { name: string; type: string; size: number; dataUrl?: string; fileObj?: File }): Promise<{ ok: boolean; error?: string }> => {
+  const uploadBuktiAndComplete = useCallback(async (id: string, file: { name: string; type: string; size: number; fileObj?: File }): Promise<{ ok: boolean; error?: string }> => {
     const d = disposisi.find((x) => x.id === id);
     if (!d) return { ok: false, error: "Disposisi tidak ditemukan." };
     if (currentUser.role !== "PIC" || currentUser.id !== d.picId) return { ok: false, error: "Anda tidak berhak mengubah disposisi ini." };
@@ -652,26 +655,18 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
     const deadline = new Date(d.tenggatWaktu);
     if (!Number.isFinite(deadline.getTime())) return { ok: false, error: "Tenggat waktu belum ditetapkan Admin." };
 
-    let uploadedUrl = file.dataUrl;
-    // Foto bukti menggunakan Cloudinary; dokumen tetap menggunakan Firebase Storage.
-    if (file.fileObj && file.fileObj.type.startsWith("image/") && isCloudinaryConfigured) {
-      try {
-        const res = await uploadPhotoToCloudinary(file.fileObj, `dapuk/bukti/${id}`);
-        uploadedUrl = res.secure_url;
-      } catch {
-        return { ok: false, error: "Foto gagal dikirim ke Cloudinary. Silakan coba lagi." };
-      }
-    } else if (canUseFirebase() && file.fileObj) {
-      try {
-        const res = await uploadEvidenceFile(id, file.fileObj);
-        uploadedUrl = res.url;
-      } catch (error) {
-        if (isFirebaseConfigured) {
-          const detail = error instanceof Error ? error.message : "Terjadi kesalahan saat upload.";
-          return { ok: false, error: `Bukti gagal dikirim ke penyimpanan server. ${detail}` };
-        }
-        // Fallback: simpan data URL lokal untuk file kecil jika storage tidak tersedia.
-      }
+    if (!file.fileObj) return { ok: false, error: "File bukti tidak terbaca. Silakan pilih ulang file." };
+    if (!isCloudinaryConfigured) {
+      return { ok: false, error: "Cloudinary belum dikonfigurasi. Hubungi Administrator." };
+    }
+
+    let uploadedUrl: string;
+    try {
+      const res = await uploadEvidenceToCloudinary(id, file.fileObj);
+      uploadedUrl = res.url;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Terjadi kesalahan saat upload.";
+      return { ok: false, error: `Bukti gagal dikirim ke Cloudinary. ${detail}` };
     }
 
     const now = new Date();
@@ -683,7 +678,7 @@ export function DapukProvider({ children }: { children: React.ReactNode }) {
       name: file.name,
       type: file.type,
       size: file.size,
-      ...(uploadedUrl ? { dataUrl: uploadedUrl } : {}),
+      dataUrl: uploadedUrl,
       uploadedAt: completedAt,
     };
     if (canUseFirebase()) {

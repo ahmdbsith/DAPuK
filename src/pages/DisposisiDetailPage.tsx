@@ -17,9 +17,9 @@ import { Progress } from "@/components/ui/progress";
 import { toast } from "@/hooks/useToast";
 import { Select } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
-import { isFirebaseConfigured } from "@/lib/firebase/config";
+import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { Info } from "@/components/disposisi-detail/InfoRow";
-import { toLocalInput, sanitizeUploadName, readAsDataUrl, validateFileSignature } from "@/lib/utils/disposisi";
+import { toLocalInput, sanitizeUploadName, validateFileSignature } from "@/lib/utils/disposisi";
 import { sortUsersByHierarchy } from "@/lib/utils/user";
 import { FileViewer } from "@/components/shared/FileViewer";
 
@@ -204,8 +204,8 @@ export function DisposisiDetailPage() {
       setUploadErr(`Ukuran file melebihi batas 15 MB. Ukuran file Anda: ${sizeMb} MB.`);
       return;
     }
-    if (file.size > 1.5 * 1024 * 1024 && !isFirebaseConfigured) {
-      setUploadErr("File lokal terlalu besar. Gunakan file maksimal 1,5 MB atau aktifkan penyimpanan Firebase.");
+    if (!isCloudinaryConfigured) {
+      setUploadErr("Cloudinary belum dikonfigurasi. Hubungi Administrator.");
       return;
     }
     const mimeByExtension: Record<string, string[]> = {
@@ -214,10 +214,13 @@ export function DisposisiDetailPage() {
       ".doc": ["application/msword"], ".docx": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
     };
     const extension = allowed.find((ext) => lower.endsWith(ext))!;
-    if (file.type && !mimeByExtension[extension].includes(file.type)) {
+    if (file.type && file.type !== "application/octet-stream" && !mimeByExtension[extension].includes(file.type)) {
       setUploadErr("Tipe MIME file tidak sesuai dengan ekstensi file.");
       return;
     }
+    const resolvedType = file.type && file.type !== "application/octet-stream"
+      ? file.type
+      : mimeByExtension[extension][0] || "application/octet-stream";
     const signatureValid = await validateFileSignature(file, extension);
     if (!signatureValid) {
       setUploadErr("Isi file tidak sesuai dengan format yang dipilih atau file rusak.");
@@ -226,13 +229,11 @@ export function DisposisiDetailPage() {
     setUploading(true);
     setUploadProgress(10);
     try {
-      const dataUrl = await readAsDataUrl(file);
       setUploadProgress(45);
       const res = await uploadBuktiAndComplete(d.id, {
         name: safeName,
-        type: file.type || "application/octet-stream",
+        type: resolvedType,
         size: file.size,
-        dataUrl,
         fileObj: file,
       });
       setUploadProgress(90);

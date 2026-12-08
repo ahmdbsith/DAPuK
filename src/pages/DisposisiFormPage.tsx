@@ -201,7 +201,7 @@ export function DisposisiFormPage() {
                           setSuratDasarError("");
                           if (!file) { setSuratDasarFile(null); return; }
                           const lower = file.name.toLowerCase();
-                          if (!lower.endsWith(".pdf") || (file.type && file.type !== "application/pdf")) {
+                          if (!lower.endsWith(".pdf") || (file.type && file.type !== "application/pdf" && file.type !== "application/octet-stream")) {
                             setSuratDasarError("Format surat dasar harus PDF.");
                             e.target.value = "";
                             setSuratDasarFile(null);

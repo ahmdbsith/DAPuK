@@ -71,15 +71,3 @@ export async function validateFileSignature(file: File, extension: string): Prom
   if (extension === ".png") return header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4e && header[3] === 0x47;
   return false;
 }
-
-export function readAsDataUrl(file: File): Promise<string | undefined> {
-  return new Promise((resolve) => {
-    // Batasi file lokal agar penyimpanan browser tetap ringan; file besar menggunakan Firebase Storage.
-    if (file.size > 1.5 * 1024 * 1024) { resolve(undefined); return; }
-    const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : undefined);
-    reader.onerror = () => resolve(undefined);
-    reader.onabort = () => resolve(undefined);
-    reader.readAsDataURL(file);
-  });
-}

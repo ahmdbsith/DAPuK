@@ -4,10 +4,8 @@ type FirestoreValue = { stringValue: string } | { integerValue: string };
 type FirestoreFields = Record<string, FirestoreValue>;
 
 const firestore = process.env.FIRESTORE_EMULATOR_HOST;
-const storage = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
 const auth = process.env.FIREBASE_AUTH_EMULATOR_HOST;
 assert.ok(firestore, "FIRESTORE_EMULATOR_HOST belum tersedia");
-assert.ok(storage, "FIREBASE_STORAGE_EMULATOR_HOST belum tersedia");
 assert.ok(auth, "FIREBASE_AUTH_EMULATOR_HOST belum tersedia");
 
 const projectId = process.env.GCLOUD_PROJECT ?? process.env.GCP_PROJECT ?? "dapuk-test";

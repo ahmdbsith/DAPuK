@@ -295,11 +295,7 @@ export function LoginPage() {
             </form>
 
             <div className="mt-6 border-t border-slate-200 pt-4 dark:border-slate-700/70">
-              <p className="text-center text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                Akun dikelola oleh Administrator Kecamatan. Hubungi administrator jika
-                mengalami kendala login.
-              </p>
-              <p className="mt-3 text-center text-[11px] text-slate-400 dark:text-slate-500">
+              <p className="text-center text-[11px] text-slate-400 dark:text-slate-500">
                 © {new Date().getFullYear()} {APP_UNIT}
               </p>
             </div>
